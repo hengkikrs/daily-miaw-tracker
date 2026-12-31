@@ -19,79 +19,79 @@ function closeGlobalSearch() {
   if (w) w.remove();
 }
 
-function gsMatches(text) {
-  const q = gsQuery.trim().toLowerCase();
-  if (!q) return true;
-  return String(text || '').toLowerCase().includes(q);
-}
-
-function gsRows(items, render) {
-  const list = items.slice(0, render.limit);
-  if (!list.length) return '';
-  return `<div class="gs-group"><div class="gs-group-name">${render.label} <em>${items.length}</em></div>${list.map(render.html).join('')}</div>`;
+// Hasil pencarian per kelompok: { label, items: [{ key, icon, title, sub }] }.
+function globalSearchResults(query) {
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return [];
+  const hit = (...parts) => parts.some((s) => String(s || '').toLowerCase().includes(q));
+  const join = (...parts) => parts.filter(Boolean).join(' · ');
+  const goals = loadGoals();
+  const goalTitle = (id) => (goals.find((g) => g.id === id) || {}).title || '';
+  const now = currentTrackingDate();
+  return [
+    { label: 'Goals', items: goals.filter((g) => hit(g.title, g.description, g.category, ...(g.milestones || []).map((m) => m.text)))
+      .map((g) => ({ key: `goal:${g.id}`, icon: uiIcon('target'), title: g.title, sub: join(g.category, `${goalProgress(g).pct}%`) })) },
+    { label: 'Proyek', items: loadProjects().filter((p) => hit(p.name, p.description, goalTitle(p.goalId)))
+      .map((p) => ({ key: `project:${p.id}`, icon: escapeHtml(p.icon || '📁'), title: p.name, sub: goalTitle(p.goalId) })) },
+    { label: 'Tugas proyek', items: loadTasks().filter((t) => hit(t.title, t.project, t.tag))
+      .map((t) => ({ key: `ptask:${t.id}`, icon: uiIcon('steps'), title: t.title, sub: join(t.project || 'Tanpa proyek', t.done ? 'Selesai' : '') })) },
+    { label: 'Kegiatan harian', items: loadDailyTasks().filter((t) => t && t.id && hit(t.title, t.category))
+      .map((t) => ({ key: `daily:${t.id}`, icon: uiIcon('check'), title: t.title, sub: join(taskDateRead(t.date), t.done ? 'Selesai' : '') })) },
+    { label: 'Rutinitas', items: loadDailyRoutines().filter((r) => hit(r.title, r.category))
+      .map((r) => ({ key: `routine:${r.id}`, icon: uiIcon('restore'), title: r.title, sub: dailyDaysLabel(r.days) })) },
+    { label: 'Kebiasaan', items: getAllHabits(ensureMonth(now.year, now.monthIndex), true).filter((h) => hit(h.name))
+      .map((h) => ({ key: 'habits', icon: uiIcon('heart'), title: h.name, sub: CATEGORY_CONFIG[h.categoryKey].shortLabel })) },
+    { label: 'Jadwal', items: loadJadwalEvents().filter((e) => hit(e.title, e.category))
+      .map((e) => ({ key: `jadwal:${e.id}`, icon: uiIcon('calendar'), title: e.title, sub: join(taskDateRead(e.date), e.time) })) },
+    { label: 'Catatan', items: loadNotes().filter((n) => hit(n.title, notePlain(n.body), n.category, ...(n.tags || [])))
+      .map((n) => ({ key: `note:${n.id}`, icon: uiIcon('note'), title: n.title || 'Tanpa judul', sub: join(n.category, n.archived ? 'Diarsipkan' : '') })) },
+    { label: 'Dokumen', items: (Array.isArray(state.documents) ? state.documents : []).filter((d) => hit(d.name, d.category, d.desc, ...(d.tags || [])))
+      .map((d) => ({ key: `doc:${d.id}`, icon: uiIcon(d.kind === 'file' ? 'file' : 'link'), title: d.name, sub: d.category || '' })) },
+    { label: 'Pengembangan diri', items: sdSearchItems(q) },
+  ].filter((g) => g.items.length);
 }
 
 function gsResultsHtml() {
-  if (!gsQuery.trim()) {
-    return `<div class="gs-empty">Ketik untuk mencari di seluruh tracker — goal, project, task, catatan, dokumen, agenda, dan kebiasaan.</div>`;
-  }
-  const q = gsQuery.trim().toLowerCase();
-  const hit = (s) => String(s || '').toLowerCase().includes(q);
-  const goalRes = loadGoals().filter((g) => hit(g.title) || hit(g.description) || hit(g.category));
-  const projRes = loadProjects().filter((p) => hit(p.name) || hit(p.goalId));
-  const taskRes = loadTasks().filter((t) => hit(t.title) || hit(t.project));
-  const dailyRes = loadDailyTasks().filter((t) => t && t.id && (hit(t.title) || hit(t.category)));
-  const noteRes = loadNotes().filter((n) => hit(n.title) || hit(n.body) || hit(n.category));
-  const docRes = (Array.isArray(state.documents) ? state.documents : []).filter((d) => hit(d.name) || hit(d.category) || hit(d.desc));
-  const jadRes = loadJadwalEvents().filter((e) => hit(e.title) || hit(e.category));
-
-  const html = [
-    gsRows(goalRes, {
-      label: 'Goals', limit: 5,
-      html: (g) => `<button type="button" class="gs-row" data-gs-open="goal:${g.id}"><span class="gs-row-ico">${uiIcon('target')}</span><span class="gs-row-main"><b>${escapeHtml(g.title)}</b><small>${escapeHtml(g.category || 'Goal')} · ${goalProgress(g).pct}%</small></span><span class="gs-row-go">→</span></button>`,
-    }),
-    gsRows(projRes, {
-      label: 'Project', limit: 5,
-      html: (p) => `<button type="button" class="gs-row" data-gs-open="project:${p.id}"><span class="gs-row-ico">${escapeHtml(p.icon || '📁')}</span><span class="gs-row-main"><b>${escapeHtml(p.name)}</b><small>Project</small></span><span class="gs-row-go">→</span></button>`,
-    }),
-    gsRows(noteRes, {
-      label: 'Catatan', limit: 5,
-      html: (n) => `<button type="button" class="gs-row" data-gs-open="note:${n.id}"><span class="gs-row-ico">${uiIcon('note')}</span><span class="gs-row-main"><b>${escapeHtml(n.title)}</b><small>Catatan${n.category ? ' · ' + escapeHtml(n.category) : ''}</small></span><span class="gs-row-go">→</span></button>`,
-    }),
-    gsRows(dailyRes, {
-      label: 'Kegiatan & Rutinitas', limit: 5,
-      html: (t) => `<button type="button" class="gs-row" data-gs-open="task"><span class="gs-row-ico">${uiIcon('check')}</span><span class="gs-row-main"><b>${escapeHtml(t.title)}</b><small>Daily Task${t.category ? ' · ' + escapeHtml(t.category) : ''}</small></span><span class="gs-row-go">→</span></button>`,
-    }),
-    gsRows(taskRes, {
-      label: 'Project Task', limit: 5,
-      html: (t) => `<button type="button" class="gs-row" data-gs-open="task"><span class="gs-row-ico">🧩</span><span class="gs-row-main"><b>${escapeHtml(t.title)}</b><small>${escapeHtml(t.project || 'Tanpa project')}</small></span><span class="gs-row-go">→</span></button>`,
-    }),
-    gsRows(docRes, {
-      label: 'Dokumen', limit: 5,
-      html: (d) => `<button type="button" class="gs-row" data-gs-open="dokumen"><span class="gs-row-ico">${uiIcon('link')}</span><span class="gs-row-main"><b>${escapeHtml(d.name)}</b><small>Dokumen${d.category ? ' · ' + escapeHtml(d.category) : ''}</small></span><span class="gs-row-go">→</span></button>`,
-    }),
-    gsRows(jadRes, {
-      label: 'Agenda', limit: 5,
-      html: (e) => `<button type="button" class="gs-row" data-gs-open="jadwal"><span class="gs-row-ico">${uiIcon('calendar')}</span><span class="gs-row-main"><b>${escapeHtml(e.title)}</b><small>${escapeHtml(e.date || '')}${e.time ? ' · ' + escapeHtml(e.time) : ''}</small></span><span class="gs-row-go">→</span></button>`,
-    }),
-  ].join('');
-
-  if (!html) return `<div class="gs-empty">Tidak ada hasil untuk “${escapeHtml(gsQuery)}”.</div>`;
-  return html;
+  if (!gsQuery.trim()) return '<div class="gs-empty">Ketik apa saja: goal, tugas, kebiasaan, catatan, dokumen, atau nama metode.</div>';
+  const groups = globalSearchResults(gsQuery);
+  if (!groups.length) return `<div class="gs-empty">Tidak ada hasil untuk “${escapeHtml(gsQuery)}”.</div>`;
+  return groups.map((g) => `<div class="gs-group"><div class="gs-group-name">${g.label} <em>${g.items.length}</em></div>${g.items.slice(0, 6).map((it) => `
+    <button type="button" class="gs-row" data-gs-open="${escapeHtml(it.key)}"><span class="gs-row-ico">${it.icon}</span><span class="gs-row-main"><b>${escapeHtml(it.title)}</b><small>${escapeHtml(it.sub)}</small></span><span class="gs-row-go">→</span></button>`).join('')}</div>`).join('');
 }
 
+// Buka item yang dipilih, bukan hanya halamannya.
 function handleGsOpen(el) {
   const key = el.getAttribute('data-gs-open') || '';
-  const [kind, id] = key.split(':');
-  if (kind === 'goal' && id) { goalsPage = 'detail'; goalsDetailId = id; activeView = 'goals'; }
-  else if (kind === 'project' && id) { projPage = 'detail'; projDetailId = id; projTab = 'overview'; activeView = 'project'; }
-  else if (kind === 'note' && id) { notePage = 'detail'; noteId = id; activeView = 'catatan'; }
-  else if (kind === 'task') { activeView = 'task'; }
-  else if (kind === 'dokumen') { activeView = 'dokumen'; }
-  else if (kind === 'jadwal') { activeView = 'jadwal'; }
-  else { activeView = 'dashboard'; }
-  if (typeof state !== 'undefined') { state.selectedView = activeView; saveState(); }
+  const cut = key.indexOf(':');
+  const kind = cut < 0 ? key : key.slice(0, cut);
+  const id = cut < 0 ? '' : key.slice(cut + 1);
   closeGlobalSearch();
+  resetSubPages();
+  if (kind === 'ptask') { openTaskDetail(id); return; }
+  if (kind === 'daily') { openDailyDetail(id); return; }
+  if (kind === 'routine') { openDailyDetail(`r:${id}`); return; }
+  if (kind === 'method' || kind === 'sheet') { sdOpen(kind, id); return; }
+  if (kind === 'goal') { goalsPage = 'detail'; goalsDetailId = id; activeView = 'goals'; }
+  else if (kind === 'project') { projPage = 'detail'; projDetailId = id; projTab = 'overview'; activeView = 'project'; }
+  else if (kind === 'note') { notePage = 'detail'; noteId = id; activeView = 'catatan'; }
+  else if (kind === 'habits') { habitNavYear = null; habitNavMonth = null; activeView = 'habits'; }
+  else if (kind === 'doc') {
+    docResetUi();
+    docSearch = ((state.documents || []).find((d) => d.id === id) || {}).name || '';
+    activeView = 'dokumen';
+  } else if (kind === 'jadwal') {
+    const ev = loadJadwalEvents().find((e) => e.id === id);
+    if (ev && ev.date) {
+      const now = new Date();
+      const [y, m] = ev.date.split('-').map(Number);
+      jadwalMode = 'kalender';
+      jadwalSelIso = ev.date;
+      jadwalMonthOffset = (y - now.getFullYear()) * 12 + (m - 1 - now.getMonth());
+    }
+    activeView = 'jadwal';
+  } else activeView = 'dashboard';
+  if (NAV_GROUP_OF[activeView]) openNavGroups.add(NAV_GROUP_OF[activeView]);
+  saveState();
   renderShell();
 }
 
@@ -118,10 +118,9 @@ function renderGlobalSearch() {
   });
   wrap.addEventListener('input', (event) => {
     if (event.target.id === 'gsInput') {
+      // hanya daftar hasil yang diganti; kotak ketik tidak dibuat ulang supaya kursor tidak melompat
       gsQuery = event.target.value;
-      renderGlobalSearch();
-      const inp = document.getElementById('gsInput');
-      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      wrap.querySelector('.gs-results').innerHTML = gsResultsHtml();
     }
   });
   wrap.addEventListener('keydown', (event) => {

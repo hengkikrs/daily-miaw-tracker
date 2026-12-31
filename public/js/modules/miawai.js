@@ -6,6 +6,9 @@
 
 function miawSiteContext() {
   try {
+    const todayIso = taskTodayIso();
+    const day = dailyDayList(todayIso).slice(0, 20).map((it) => `${it.title}${it.time ? ` ${it.time}` : ''}${it.done ? ' ✓' : ''}`).join('; ');
+    const sheets = loadSelfDev().slice(0, 10).map((s) => `${sdMethodName(s.method)}: ${sdTitle(s)}${sdSummary(s) ? ` (${sdSummary(s)})` : ''}`).join('; ');
     const goals = loadGoals().slice(0, 12).map((g) => `${g.title} [${(GOAL_TERMS[g.term] || {}).label || g.term || '-'}] ${g.status || ''}`).join('; ');
     const projs = loadProjects().slice(0, 12).map((p) => `${p.name || p.title} (${p.status || ''})`).join('; ');
     const tasks = loadTasks().slice(0, 15).map((t) => `${t.title}${t.done ? ' ✓' : ''} @${t.project || '-'}`).join('; ');
@@ -16,11 +19,14 @@ function miawSiteContext() {
     });
     const habits = [...new Set(habitLines)].slice(0, 25).join('; ');
     return [
-      'KONTEKS SINGKAT DATA USER (pakai hanya untuk menjawab seputar website/Habit/Goals):',
+      'KONTEKS SINGKAT DATA USER (pakai hanya untuk menjawab seputar website, kebiasaan, goals, dan pengembangan diri; jangan dijawab langsung, jawab pesan setelah ini):',
+      `Tanggal hari ini: ${todayIso}`,
+      `Kegiatan hari ini: ${day || '(belum ada)'}`,
       `Goals: ${goals || '(belum ada)'}`,
-      `Projects: ${projs || '(belum ada)'}`,
-      `Tasks: ${tasks || '(belum ada)'}`,
-      `Habits: ${habits || '(belum ada)'}`,
+      `Proyek: ${projs || '(belum ada)'}`,
+      `Tugas proyek: ${tasks || '(belum ada)'}`,
+      `Kebiasaan: ${habits || '(belum ada)'}`,
+      `Lembar metode pengembangan diri: ${sheets || '(belum ada)'}`,
     ].join('\n');
   } catch (e) {
     return 'Konteks data tidak tersedia.';
@@ -34,7 +40,7 @@ function miawBubble(msg) {
     ? '<span class="miaw-typing"><i></i><i></i><i></i></span>'
     : (msg.role === 'user' ? escapeHtml(msg.content).replace(/\n/g, '<br/>') : miawSimpleMarkdown(msg.content));
   const avatar = msg.role === 'assistant' ? `<span class="miaw-avatar">${art('cat-peek')}</span>` : '';
-  return `<div class="miaw-msg miaw-${who}">${avatar}<div class="miaw-bubble">${files}<div class="miaw-text">${inner}</div></div></div>`;
+  return `<div class="miaw-msg miaw-${who}">${avatar}<div class="miaw-bubble">${files}<div class="miaw-text" data-no-i18n>${inner}</div></div></div>`;
 }
 
 function miawSimpleMarkdown(text) {
@@ -81,11 +87,12 @@ function renderMiawAIView() {
     : `<div class="miaw-empty">
          <div class="miaw-empty-avatar">${art('cat-laptop')}</div>
          <b class="miaw-empty-title">MiawAI</b>
-         <p>Asisten khusus <strong>website ini</strong>, <strong>Habit</strong>, dan <strong>Goals</strong>.<br/>Tanya cara pakai fitur, minta saran kebiasaan, atau breakdown target — bisa lampirkan file untuk dianalisis.</p>
+         <p>Tanya cara memakai website ini, minta saran kebiasaan, atau minta bantuan memecah goal menjadi langkah. Kamu juga bisa melampirkan file teks.</p>
          <div class="miaw-suggests">
-           <button type="button" class="miaw-suggest" data-miaw-q="Bagaimana cara membuat Goals dan Project di website ini?"><span>${uiIcon('target')}</span> Cara pakai Goals &amp; Project</button>
-           <button type="button" class="miaw-suggest" data-miaw-q="Bantu aku bikin rencana kebiasaan pagi yang konsisten"><span>${uiIcon('sunrise')}</span> Saran Habit pagi</button>
-           <button type="button" class="miaw-suggest" data-miaw-q="Pecah goalsku jadi target jangka pendek yang realistis"><span>${uiIcon('steps')}</span> Breakdown Goals</button>
+           <button type="button" class="miaw-suggest" data-miaw-q="Bagaimana cara membuat goal dan proyek di website ini?"><span>${uiIcon('target')}</span> Cara membuat goal dan proyek</button>
+           <button type="button" class="miaw-suggest" data-miaw-q="Bantu aku bikin rencana kebiasaan pagi yang konsisten"><span>${uiIcon('sunrise')}</span> Saran kebiasaan pagi</button>
+           <button type="button" class="miaw-suggest" data-miaw-q="Pecah goalsku jadi langkah kecil yang realistis"><span>${uiIcon('steps')}</span> Pecah goal jadi langkah</button>
+           <button type="button" class="miaw-suggest" data-miaw-q="Metode pengembangan diri mana yang cocok untuk masalahku sekarang? Tanyakan dulu masalahku."><span>${uiIcon('bulb')}</span> Pilihkan metode</button>
          </div>
        </div>`;
   const files = miawFiles.length
@@ -97,7 +104,7 @@ function renderMiawAIView() {
         <div class="miaw-topbar">
           <div class="miaw-brand">
             <span class="miaw-brand-avatar">${art('cat-peek')}</span>
-            <span class="miaw-brand-text"><b>MiawAI</b><small>Website · Habit · Goals</small></span>
+            <span class="miaw-brand-text"><b>MiawAI</b><small>Asisten tracker</small></span>
           </div>
           <div class="miaw-tools">
             <label class="miaw-model-pick" title="Pilih model AI">
@@ -111,12 +118,46 @@ function renderMiawAIView() {
         <div class="miaw-composer">
           <input type="file" id="miawFile" hidden multiple accept=".txt,.md,.csv,.tsv,.json,.log,.html,.js,.xml,.yml,.yaml,text/plain,text/markdown,text/csv,application/json" />
           <button class="miaw-attach" type="button" data-action="miaw-attach" title="Lampirkan file untuk dianalisis" aria-label="Lampirkan file">${uiIcon('link')}</button>
-          <input id="miawInput" type="text" placeholder="Tanya seputar website, Habit, atau Goals…" value="${escapeHtml(miawDraft)}" autocomplete="off" />
+          <input id="miawInput" type="text" placeholder="Tulis pertanyaan…" value="${escapeHtml(miawDraft)}" autocomplete="off" />
           <button class="miaw-send" type="button" data-action="miaw-send" ${miawBusy ? 'disabled' : ''} aria-label="Kirim pesan">${miawBusy ? '<span class="miaw-spin"></span>' : '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>'}</button>
         </div>
       </section>
     </div>
   `;
+}
+
+// Server memotong tiap pesan pada 6.000 karakter dan hanya membaca 20 pesan terakhir,
+// jadi isi lampiran dikirim sebagai beberapa pesan dan konteks selalu diikutkan.
+const MIAW_PART_CHARS = 5800;
+const MIAW_PARTS_MAX = 10;
+const MIAW_HISTORY_MAX = 19;
+
+function miawFileParts(files) {
+  const text = files.map((f) => `--- FILE: ${f.name} ---\n${f.text}`).join('\n\n');
+  const parts = [];
+  for (let i = 0; i < text.length && parts.length < MIAW_PARTS_MAX; i += MIAW_PART_CHARS) parts.push(text.slice(i, i + MIAW_PART_CHARS));
+  if (text.length > MIAW_PART_CHARS * MIAW_PARTS_MAX) showToast('Lampiran terlalu panjang, hanya bagian awal yang dibaca.', true);
+  return parts;
+}
+
+function miawPayload() {
+  const list = [];
+  miawMessages.filter((m) => m.content && !m.failed).forEach((m) => {
+    (m.parts || []).forEach((part) => list.push({ role: 'user', content: part }));
+    list.push({ role: m.role, content: m.content });
+  });
+  return [{ role: 'user', content: miawSiteContext().slice(0, MIAW_PART_CHARS) }, ...list.slice(-MIAW_HISTORY_MAX)];
+}
+
+// Pesan yang gagal tetap terlihat, tetapi tidak ikut dikirim pada pertanyaan berikutnya.
+function miawFail(text) {
+  miawMessages[miawMessages.length - 1].content = `⚠️ ${text}`;
+  miawMessages.slice(-2).forEach((m) => { m.failed = true; });
+}
+
+function miawErrorText(status, code) {
+  if (status === 429) return 'Terlalu banyak pertanyaan dalam waktu singkat. Tunggu sebentar lalu coba lagi.';
+  return code && /\s/.test(code) ? code : 'MiawAI sedang tidak tersedia. Coba lagi.';
 }
 
 async function miawSend(text) {
@@ -125,22 +166,14 @@ async function miawSend(text) {
   const files = miawFiles.slice();
   miawFiles = [];
   miawDraft = '';
-  let userContent = content;
-  if (files.length) {
-    userContent += '\n\n' + files.map((f) => `--- FILE: ${f.name} ---\n${f.text.slice(0, MIAW_FILE_MAX)}`).join('\n\n');
-  }
-  if (!miawContextSent) {
-    userContent = miawSiteContext() + '\n\nPERTANYAAN USER:\n' + userContent;
-    miawContextSent = true;
-  }
-  miawMessages.push({ role: 'user', content, files: files.map((f) => f.name) });
+  const parts = miawFileParts(files);
+  miawMessages.push({ role: 'user', content, parts, files: files.map((f) => f.name) });
   miawMessages.push({ role: 'assistant', content: '' });
   miawBusy = true;
   renderShell();
   miawScrollBottom();
   try {
-    const payload = miawMessages.slice(0, -1).filter((m) => m.content).map((m) => ({ role: m.role, content: m.content }));
-    payload[payload.length - 1] = { role: 'user', content: userContent };
+    const payload = miawPayload();
     const res = await fetch('/api/miawai-chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -149,12 +182,12 @@ async function miawSend(text) {
     });
     const data = await res.json().catch(() => null);
     if (!res.ok || !data || typeof data.reply !== 'string') {
-      miawMessages[miawMessages.length - 1].content = '⚠️ ' + ((data && data.error) || 'MiawAI sedang tidak tersedia. Coba lagi.');
+      miawFail(miawErrorText(res.status, data && data.error));
     } else {
       miawMessages[miawMessages.length - 1].content = data.reply;
     }
   } catch (e) {
-    miawMessages[miawMessages.length - 1].content = '⚠️ Gagal terhubung ke MiawAI. Periksa koneksi lalu coba lagi.';
+    miawFail('Gagal terhubung ke MiawAI. Periksa koneksi lalu coba lagi.');
   } finally {
     miawBusy = false;
     renderShell();

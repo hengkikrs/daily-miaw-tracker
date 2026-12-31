@@ -13,6 +13,44 @@ function renderI18nStatic() {
   });
 }
 
+// Kembalikan tiap tab ke halaman utamanya: tutup detail, form, dan menu yang terbuka.
+function resetSubPages() {
+  if (notePage === 'editor') noteDropIfUntouched();
+  sdReset();
+  goalsPage = 'list';
+  goalsDetailId = null;
+  goalsEditId = null;
+  goalsMsAdding = false;
+  goalsConfirmDel = false;
+  projPage = 'list';
+  projMenuOpen = false;
+  projTaskEditId = null;
+  projTaskAdding = projNoteAdding = projFileAdding = projMsAdding = false;
+  taskDetailId = null;
+  taskDetailFrom = null;
+  taskEditing = false;
+  dailyDetailId = null;
+  dailyDetailFrom = null;
+  dailyLaterAll = false;
+  dailyAdding = false;
+  dailyDraft = null;
+  dailyEditingRoutineId = null;
+  dailyEditingTaskId = null;
+  jadwalAdding = false;
+  jadwalEditingId = null;
+  notePage = 'list';
+  noteId = null;
+  noteMenuId = null;
+  noteDetailMenu = false;
+  docMenuId = null;
+  docMoveOpen = false;
+  docModal = null;
+  docEditingId = null;
+  docPickedFile = null;
+  accountPage = 'main';
+  accountDeleteOpen = false;
+}
+
 function buildYearOptions() {
   const knownYears = Object.keys(state.years).map(Number).filter(Number.isFinite);
   const years = new Set([

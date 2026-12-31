@@ -16,6 +16,7 @@ let taskFilter = 'today';
 let taskAdding = false;
 let taskDetailId = null;
 let taskEditing = false;
+let taskDetailFrom = null;   // halaman asal, tujuan tombol kembali di detail task
 let taskPageAdding = false;
 let taskAddOptions = false;
 const taskAddDefaults = () => ({ title: '', date: taskTodayIso(), time: '19:00', priority: 'high', project: firstProjName(), category: 'Marketing', notes: '', memo: '', deadline: '', reminder: '', tag: '', recurring: '', estimate: '', checklist: [], attachments: [] });
@@ -42,7 +43,7 @@ function taskSeed() {
       activity: [
         { text: 'Checklist "Tulis copywriting" selesai', at: Date.now() - 40 * 60000 },
         { text: 'Sesi fokus 45 mnt selesai', at: Date.now() - 55 * 60000 },
-        { text: 'Task dibuat', at: Date.now() - 26 * 3600000 },
+        { text: 'Tugas dibuat', at: Date.now() - 26 * 3600000 },
       ] },
     { id: 't2', title: 'Follow up pelanggan', project: 'Marketing Batu Bata', tag: '', time: '20:00', priority: 'high', date: today, done: false },
     { id: 't3', title: 'Laporan keuangan', project: 'Otomasi Laporan Bulanan', tag: '', time: '21:00', priority: 'med', date: today, done: false },
@@ -69,7 +70,7 @@ function loadTasks() {
     state.tasks = demoSeedEnabled() ? taskSeed() : [];
   }
   // lengkapi field demo yang belum ada pada task lama (id cocok dengan seed)
-  const seedById = new Map(taskSeed().map((s) => [s.id, s]));
+  const seedById = new Map((demoSeedEnabled() ? taskSeed() : []).map((s) => [s.id, s]));
   state.tasks.forEach((t) => {
     const s = seedById.get(t.id);
     if (!s) return;
@@ -100,7 +101,7 @@ function taskDeadlineLabel(t) {
   const iso = t.deadlineDate || t.date;
   if (!iso) return '';
   const d = new Date(`${iso}T00:00:00`);
-  const label = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  const label = d.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
   return t.time ? `${label}&nbsp;·&nbsp;${escapeHtml(t.time)}` : label;
 }
 
@@ -147,14 +148,39 @@ function logTaskActivity(t, text) {
   if (t.activity.length > 30) t.activity = t.activity.slice(-30);
 }
 
+// Satu pintu untuk menandai task selesai/dibuka lagi: tanggal selesai dicatat
+// (dipakai grafik) dan sesi fokus yang masih berjalan dihentikan.
+function taskSetDone(t, done) {
+  t.done = done;
+  if (t.status) t.status = done ? 'done' : 'open';
+  if (done) {
+    t.completedAt = taskTodayIso();
+    if (t.focusAt) { focusTaskId = t.id; stopFocus(); }
+  } else {
+    delete t.completedAt;
+  }
+  logTaskActivity(t, done ? 'Tugas ditandai selesai' : 'Tugas dibuka kembali');
+}
+
+function openTaskDetail(id) {
+  taskDetailFrom = activeView;
+  taskDetailId = id;
+  taskEditing = false;
+  activeView = 'project-task';
+  if (NAV_GROUP_OF[activeView]) openNavGroups.add(NAV_GROUP_OF[activeView]);
+  saveState();
+  renderShell();
+}
+
 function focusTask() {
   return focusTaskId ? loadTasks().find((x) => x.id === focusTaskId) : null;
 }
 
 function startFocus() {
-  if (focusTaskId) return;
+  if (dailyFocusKey) dailyStopFocus(); // hanya satu sesi fokus pada satu waktu
   const t = loadTasks().find((x) => x.id === taskDetailId);
   if (!t) return;
+  if (focusTaskId) stopFocus(); // satu sesi pada satu waktu: sesi lama dihentikan, waktunya tersimpan
   t.actual = (t.actual || 0) + taskFocusElapsedMin(t);
   t.focusAt = Date.now();
   t.focusPausedSince = null;
@@ -212,10 +238,11 @@ function tickFocusDisplay() {
 function renderTaskDetail() {
   const t = loadTasks().find((x) => x.id === taskDetailId);
   if (!t) return '';
+  // sesi yang dimulai di perangkat lain / sebelum masuk: lanjutkan di sini
+  if (t.focusAt && !focusTaskId) { focusTaskId = t.id; if (!focusInterval) focusInterval = setInterval(tickFocusDisplay, 1000); }
   const prio = { high: ['Prioritas Tinggi', 'high'], med: ['Prioritas Sedang', 'med'], low: ['Prioritas Rendah', 'low'] }[t.priority || 'low'];
   const status = t.done ? ['Selesai', 'done'] : ['In Progres', 'prog'];
-  const projLabel = [t.project, t.tag].filter(Boolean).join(' ');
-  const deadline = taskDeadlineLabel(t);
+  const projLabel = [t.project, t.tag].filter(Boolean).join(', ');
   const desc = t.notes ? `<p class="task-detail-desc">${escapeHtml(t.notes)}</p>` : '';
 
   if (taskEditing) {
@@ -223,13 +250,13 @@ function renderTaskDetail() {
   <section class="task-page task-detail">
     <div class="task-detail-top">
       <button class="icon-button task-back" type="button" data-task-back aria-label="Kembali">←</button>
-      <strong>Edit Task</strong>
+      <strong>Ubah Tugas</strong>
     </div>
     <form class="task-card task-edit-form" id="taskEditForm">
       <label>Judul<input name="title" type="text" maxlength="120" required value="${escapeHtml(t.title)}" /></label>
-      <label>Project<select name="project" required><option value="">— Pilih project —</option>${projNameOptions(t.project || '')}</select></label>
+      <label>Proyek<select name="project" required><option value="">— Pilih proyek —</option>${projNameOptions(t.project || '')}</select></label>
       <div class="task-edit-row">
-        <label>Deadline<input name="date" type="date" value="${t.date || ''}" /></label>
+        <label>Tanggal<input name="date" type="date" value="${t.date || ''}" /></label>
         <label>Jam<input name="time" type="time" value="${t.time || ''}" /></label>
       </div>
       <label>Prioritas
@@ -252,25 +279,25 @@ function renderTaskDetail() {
   const clDone = cl.filter((c) => c.done).length;
   const clPct = cl.length ? Math.round((clDone / cl.length) * 100) : 0;
   const clItems = cl.length ? cl.map((c) => `
-      <label class="task-sub ${c.done ? 'done' : ''}">
+      <div class="goal-ms-row"><label class="task-sub ${c.done ? 'done' : ''}">
         <input class="task-check" type="checkbox" ${c.done ? 'checked' : ''} data-task-sub="${t.id}" data-sub-id="${c.id}" />
         <span>${escapeHtml(c.text)}</span>
-      </label>`).join('') : '<p class="task-empty">Belum ada subtask.</p>';
+      </label><button type="button" class="dt-tool" data-task-check-del="${c.id}" aria-label="Hapus langkah" title="Hapus langkah">${uiIcon('close')}</button></div>`).join('') : '<p class="task-empty">Pecah tugas ini menjadi langkah kecil supaya mudah dimulai.</p>';
   const atts = Array.isArray(t.attachments) ? t.attachments : [];
   const acts = Array.isArray(t.activity) ? [...t.activity].sort((a, b) => b.at - a.at) : [];
   const menu = `
       <div class="task-menu">
         <button class="icon-button task-menu-btn" type="button" data-task-menu aria-label="Menu">⋮</button>
         <div class="task-menu-pop" hidden>
-          <button type="button" data-task-edit>Edit Task</button>
-          <button type="button" class="danger" data-task-delete="${t.id}">Delete</button>
+          <button type="button" data-task-edit>Ubah Tugas</button>
+          <button type="button" class="danger" data-task-delete="${t.id}">Hapus</button>
         </div>
       </div>`;
   return `
   <section class="task-page task-detail">
     <div class="task-detail-top">
       <button class="icon-button task-back" type="button" data-task-back aria-label="Kembali">←</button>
-      <strong>Detail Task</strong>
+      <strong>Detail Tugas</strong>
       ${menu}
     </div>
     <div class="task-card task-detail-head">
@@ -283,21 +310,25 @@ function renderTaskDetail() {
     <div class="task-card task-detail-info">
       <div class="task-info-grid">
         <div class="task-info-cell">
-          <span class="task-info-label">Project</span>
+          <span class="task-info-label">Proyek</span>
           <span class="task-info-value">${escapeHtml(projLabel || '—')}</span>
         </div>
         <div class="task-info-cell">
-          <span class="task-info-label">Deadline</span>
-          <span class="task-info-value">${deadline || '—'}</span>
+          <span class="task-info-label">Tanggal</span>
+          <span class="task-info-value">${t.date ? taskDateRead(t.date) : '—'}${t.time ? `, ${escapeHtml(t.time)}` : ''}</span>
         </div>
       </div>
       <div class="task-info-grid">
-        <div class="task-info-cell">
+        ${t.deadlineDate ? `<div class="task-info-cell">
+          <span class="task-info-label">Batas akhir</span>
+          <span class="task-info-value">${taskDateRead(t.deadlineDate)}</span>
+        </div>` : ''}
+        ${t.estimate ? `<div class="task-info-cell">
           <span class="task-info-label">Estimasi</span>
           <span class="task-info-value">${taskMinutesLabel(t.estimate)}</span>
-        </div>
+        </div>` : ''}
         <div class="task-info-cell">
-          <span class="task-info-label">Aktual</span>
+          <span class="task-info-label">Waktu fokus</span>
           <span class="task-info-value">${focusTaskId === t.id && t.focusAt ? '<span class="task-actual-live" data-focus-live></span>' : taskMinutesLabel(t.actual)}</span>
         </div>
       </div>
@@ -309,36 +340,36 @@ function renderTaskDetail() {
     </section>` : ''}
     <section class="task-card task-detail-sec">
       <div class="task-sec-head">
-        <h2>Checklist</h2>
+        <h2>Daftar cek</h2>
         ${cl.length ? `<span class="task-sec-meta">${clDone} / ${cl.length} selesai</span>` : ''}
       </div>
       ${cl.length ? `<div class="task-bar slim"><span style="width:${clPct}%"></span></div>` : ''}
       <div class="task-sub-list">${clItems}</div>
+      <form class="proj-inline" id="taskSubForm"><input name="text" placeholder="Tambah langkah kecil" required maxlength="90" autocomplete="off" /><button type="submit" class="proj-inline-go">Tambah</button></form>
     </section>
-    <section class="task-card task-detail-sec">
+    ${t.memo ? `<section class="task-card task-detail-sec">
       <h2>Catatan</h2>
-      <p class="task-detail-desc">${t.memo ? escapeHtml(t.memo) : 'Belum ada catatan tambahan.'}</p>
-    </section>
-    <section class="task-card task-detail-sec">
-      <h2>Attachment</h2>
-      <div class="task-attach-list">
-        ${atts.length ? atts.map((a) => `<span class="task-chip att">${uiIcon('link')} ${escapeHtml(String(a))}</span>`).join('') : '<p class="task-empty">Belum ada lampiran.</p>'}
-      </div>
-    </section>
+      <p class="task-detail-desc">${escapeHtml(t.memo)}</p>
+    </section>` : ''}
+    ${atts.length ? `<section class="task-card task-detail-sec">
+      <h2>Lampiran</h2>
+      <div class="task-attach-list">${atts.map((a) => `<span class="task-chip att">${uiIcon('link')} ${escapeHtml(String(a))}</span>`).join('')}</div>
+    </section>` : ''}
     <div class="task-detail-actions">
+      ${t.done ? '' : `<button class="secondary-button" type="button" data-task-toggle="${t.id}">Tandai Selesai</button>`}
       ${t.done ? `<button class="primary-button" type="button" data-task-toggle="${t.id}">Tandai Belum Selesai</button>`
     : focusTaskId === t.id && t.focusAt ? `
       <div class="task-focus-timer-card">
         <div class="task-focus-timer ${t.focusPausedSince ? 'paused' : ''}"><span class="task-focus-dotpulse"></span><span class="task-focus-state">${t.focusPausedSince ? 'Fokus dijeda' : 'Sesi fokus berjalan'}</span><strong data-focus-live>${focusSecondsLabel(focusElapsedMs(t))}</strong></div>
         <div class="task-focus-btns">
           <button class="secondary-button" type="button" data-task-focus-pause>${t.focusPausedSince ? 'Lanjut' : 'Jeda'}</button>
-          <button class="primary-button" type="button" data-task-focus="${t.id}">Stop</button>
+          <button class="primary-button" type="button" data-task-focus="${t.id}">Selesai fokus</button>
         </div>
       </div>`
     : `<button class="primary-button task-focus-btn" type="button" data-task-focus="${t.id}">Mulai Fokus</button>`}
     </div>
     <section class="task-card task-detail-sec">
-      <h2>Activity</h2>
+      <h2>Riwayat</h2>
       <ul class="task-activity">
         ${acts.length ? acts.map((a) => `<li><span>${escapeHtml(a.text)}</span><time>${taskRelTime(a.at)}</time></li>`).join('') : '<li class="task-empty">Belum ada aktivitas.</li>'}
       </ul>
@@ -363,7 +394,7 @@ function renderTaskView() {
   const totalCount = todayAll.length;
   const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
   const now = new Date();
-  const dateLabel = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const dateLabel = now.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const h = now.getHours();
   const greet = h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 19 ? 'Selamat sore' : 'Selamat malam';
 
@@ -383,14 +414,14 @@ function renderTaskView() {
         <span class="task-name">${escapeHtml(t.title)}</span>
         <span class="task-meta">${chip(t.project)}${t.tag ? chip(t.tag, 'tag') : ''}${t.time ? `<span class="task-time">${uiIcon('clock')} ${escapeHtml(t.time)}</span>` : ''}</span>
       </span>
-      <button class="task-del icon-button" type="button" data-task-delete="${t.id}" aria-label="Hapus task">${uiIcon('close')}</button>
+      <button class="task-del icon-button" type="button" data-task-delete="${t.id}" aria-label="Hapus tugas">${uiIcon('close')}</button>
     </div>`;
 
   const composer = taskAdding ? `
     <form class="task-composer" id="taskComposer">
-      <input id="taskQuickInput" type="text" maxlength="120" placeholder="Nama task…" autocomplete="off" />
+      <input id="taskQuickInput" type="text" maxlength="120" placeholder="Nama tugas…" autocomplete="off" />
       <input id="taskQuickWhen" type="date" value="${todayIso}" />
-      <select id="taskQuickProj"><option value="">— Project —</option>${projNameOptions(taskAddDraft.project)}</select>
+      <select id="taskQuickProj"><option value="">— Proyek —</option>${projNameOptions(taskAddDraft.project)}</select>
       <div class="task-composer-actions">
         <button type="button" class="ghost-button" data-task-cancel>Batal</button>
         <button type="submit" class="primary-button">Simpan</button>
@@ -412,7 +443,7 @@ function renderTaskView() {
     <section class="task-card task-section">
       <h2>Fokus Hari Ini</h2>
       <div class="task-list">
-        ${active.length ? active.map(row).join('') : '<p class="task-empty">Belum ada task di sini. Tambah satu lewat tombol +.</p>'}
+        ${active.length ? active.map(row).join('') : '<p class="task-empty">Belum ada tugas di sini. Tambah satu lewat tombol +.</p>'}
       </div>
     </section>
     ${done.length ? `
@@ -420,7 +451,7 @@ function renderTaskView() {
       <h2>Selesai</h2>
       <div class="task-list">${done.map(row).join('')}</div>
     </section>` : ''}
-    <button class="task-fab" type="button" data-task-add aria-label="Tambah task baru">+</button>
+    <button class="task-fab" type="button" data-task-add aria-label="Tambah tugas baru">+</button>
   </section>`;
 }
 
@@ -456,7 +487,7 @@ function renderTaskAddPage() {
       <div class="task-add-opt-sep"></div>
       <label class="task-add-row task-add-desk">
         <span class="task-add-label">Deskripsi</span>
-        <textarea name="opt-notes" rows="2" maxlength="400" placeholder="Jelaskan task ini… (opsional)">${escapeHtml(d.notes)}</textarea>
+        <textarea name="opt-notes" rows="2" maxlength="400" placeholder="Jelaskan tugas ini (opsional)">${escapeHtml(d.notes)}</textarea>
       </label>
       <label class="task-add-row task-add-desk">
         <span class="task-add-label">Catatan</span>
@@ -500,7 +531,7 @@ function renderTaskAddPage() {
         </select></span>
       </div>
       <div class="task-add-block">
-        <div class="task-add-block-head"><span>Checklist Subtask</span>${d.checklist.length ? `<em>${d.checklist.length} item</em>` : ''}</div>
+        <div class="task-add-block-head"><span>Daftar cek</span>${d.checklist.length ? `<em>${d.checklist.length} item</em>` : ''}</div>
         ${d.checklist.map((c, i) => `<div class="task-add-block-row"><span>${escapeHtml(c.text)}</span><button type="button" class="task-add-x" data-task-sub-del="${i}" aria-label="Hapus subtask">×</button></div>`).join('')}
         <div class="task-add-inline">
           <input name="opt-sub-new" type="text" maxlength="60" placeholder="Tambah subtask…" autocomplete="off" />
@@ -508,7 +539,7 @@ function renderTaskAddPage() {
         </div>
       </div>
       <div class="task-add-block">
-        <div class="task-add-block-head"><span>Attachment</span></div>
+        <div class="task-add-block-head"><span>Lampiran</span></div>
         ${d.attachments.length ? `<div class="task-add-att-chips">${d.attachments.map((a, i) => `<span class="task-chip att">${uiIcon('link')} ${escapeHtml(a.text || '')}<button type="button" class="task-add-x" data-task-att-del="${i}" aria-label="Hapus lampiran">×</button></span>`).join('')}</div>` : '<p class="task-empty">Belum ada lampiran.</p>'}
         <div class="task-add-inline">
           <input name="opt-att-new" type="text" maxlength="60" placeholder="Nama file / link…" autocomplete="off" />
@@ -519,7 +550,7 @@ function renderTaskAddPage() {
   <section class="task-page task-add-page">
     <div class="task-detail-top">
       <button class="icon-button task-back" type="button" data-task-add-close aria-label="Kembali">←</button>
-      <strong>Tambah Task</strong>
+      <strong>Tambah Tugas</strong>
     </div>
     <form class="task-add-form" id="taskAddForm">
       <div class="task-card task-add-title-card">
@@ -530,7 +561,7 @@ function renderTaskAddPage() {
         ${row(cal, 'Tanggal', `<span class="task-add-native-wrap"><span class="task-add-read">${taskDateRead(d.date)}</span><input name="date" type="date" value="${escapeHtml(d.date)}" data-add-sync="date" /></span>`)}
         ${row(clock, 'Jam', `<span class="task-add-native-wrap"><span class="task-add-read">${taskTimeRead(d.time)}</span><input name="time" type="time" value="${d.time}" data-add-sync="time" /></span>`)}
         ${row(`<span class="task-add-ico prio">${prioIco}</span>`, 'Prioritas', `<span class="task-dot dot-red"></span><select name="priority"><option value="high" ${d.priority === 'high' ? 'selected' : ''}>High</option><option value="med" ${d.priority === 'med' ? 'selected' : ''}>Medium</option><option value="low" ${d.priority === 'low' ? 'selected' : ''}>Low</option></select>`)}
-        ${row(board, 'Project', `<span class="task-dot dot-red"></span><select name="project" required><option value="">— Pilih project —</option>${projNameOptions(d.project)}</select>`)}
+        ${row(board, 'Proyek', `<span class="task-dot dot-red"></span><select name="project" required><option value="">— Pilih proyek —</option>${projNameOptions(d.project)}</select>`)}
         ${row(grid, 'Kategori', `<span class="task-dot dot-ring"></span><input name="category" type="text" maxlength="24" value="${escapeHtml(d.category)}" list="taskAddCats" />`)}
         <datalist id="taskAddCats"><option value="Marketing"></option><option value="Operasional"></option><option value="Keuangan"></option><option value="Konten"></option></datalist>
         <button class="task-add-row task-add-more" type="button" data-task-options>
@@ -588,7 +619,7 @@ function submitTaskAdd(form, again) {
     el.focus();
     return false;
   }
-  if (!data.project) { showToast('Pilih project terlebih dahulu — semua task harus berdasarkan project.', true); return false; }
+  if (!data.project) { showToast('Pilih proyek untuk tugas ini.', true); return false; }
   const checklist = taskAddDraft.checklist.map((c, i) => ({ id: `s${Date.now()}${i}`, text: c.text, done: false }));
   const attachments = taskAddDraft.attachments.map((a) => a.text);
   loadTasks().push({
@@ -613,28 +644,16 @@ function logActivityLastTask(text) {
   if (t) logTaskActivity(t, text);
 }
 
-function mountTaskSearch() {
-  const input = document.querySelector('#taskSearchInput');
-  if (!input || input.dataset.taskBound === '1') return;
-  input.dataset.taskBound = '1';
-  input.addEventListener('input', () => {
-    const q = input.value.trim().toLowerCase();
-    document.querySelectorAll('.task-page .task-row').forEach((el) => {
-      const text = el.textContent.toLowerCase();
-      el.style.display = !q || text.includes(q) ? '' : 'none';
-    });
-  });
-}
-
 function handleTaskAction(actionButton) {
   if (actionButton.matches('[data-task-open]')) {
-    taskDetailId = actionButton.dataset.taskOpen;
-    renderShell();
+    openTaskDetail(actionButton.dataset.taskOpen);
     return true;
   }
   if (actionButton.matches('[data-task-back]')) {
     if (taskEditing) { taskEditing = false; renderShell(); return true; }
     taskDetailId = null;
+    if (taskDetailFrom && taskDetailFrom !== activeView) { activeView = taskDetailFrom; saveState(); }
+    taskDetailFrom = null;
     renderShell();
     return true;
   }
@@ -684,7 +703,7 @@ function handleTaskAction(actionButton) {
   if (actionButton.matches('[data-task-add-again]')) {
     const form = document.querySelector('#taskAddForm');
     if (form && submitTaskAdd(form, true)) {
-      logActivityLastTask('Task dibuat');
+      logActivityLastTask('Tugas dibuat');
       taskAddOptions = false;
       renderShell();
       setTimeout(() => document.querySelector('#taskAddTitle')?.focus(), 50);
@@ -718,7 +737,7 @@ function handleTaskAction(actionButton) {
     return true;
   }
   if (actionButton.matches('[data-task-focus]')) {
-    if (focusTaskId) stopFocus(); else startFocus();
+    if (focusTaskId === actionButton.dataset.taskFocus) stopFocus(); else startFocus();
     renderShell();
     return true;
   }
@@ -737,18 +756,25 @@ function handleTaskAction(actionButton) {
   if (actionButton.matches('[data-task-toggle]')) {
     const t = loadTasks().find((x) => x.id === actionButton.dataset.taskToggle);
     if (t) {
-      t.done = !t.done;
-      logTaskActivity(t, t.done ? 'Task ditandai selesai' : 'Task dibuka kembali');
+      taskSetDone(t, !t.done);
       saveTasks();
       renderShell();
     }
     return true;
   }
+  if (actionButton.matches('[data-task-check-del]')) {
+    const t = loadTasks().find((x) => x.id === taskDetailId);
+    if (t) { t.checklist = (t.checklist || []).filter((c) => c.id !== actionButton.dataset.taskCheckDel); saveTasks(); renderShell(); }
+    return true;
+  }
   if (actionButton.matches('[data-task-delete]')) {
     const id = actionButton.dataset.taskDelete;
+    const gone = loadTasks().find((x) => x.id === id);
+    if (gone && !askConfirm(`Hapus tugas "${gone.title}"?`)) return true;
+    if (focusTaskId === id) stopFocus();
     state.tasks = loadTasks().filter((x) => x.id !== id);
     saveTasks();
-    if (taskDetailId === id) { taskDetailId = null; taskEditing = false; }
+    if (taskDetailId === id) { taskDetailId = null; taskEditing = false; taskDetailFrom = null; }
     renderShell();
     return true;
   }

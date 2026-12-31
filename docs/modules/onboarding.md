@@ -22,7 +22,7 @@ Menu **Akun → panel “Tutorial” → `Putar Ulang Tutorial`** (`data-action=
 Lewat console: `openOnboarding(0);`
 
 ## Isi tutorial
-7 langkah: pembuka → 📅 Kebiasaan → ✅ Daily Task & Jadwal → 🎯 Goals & Project → 🗂️ Catatan & Dokumen → 📊 Laporan → 🚀 “Mulai dari tiga hal ini”.
+8 langkah (ui160): pembuka → 1. Mulai dari hari ini (Kegiatan Harian) → 2. Bangun kebiasaan → 3. Tetapkan goal → 4. Pakai metode pengembangan diri → 5. Simpan catatan dan dokumen → 6. Lihat hasilnya → penutup.
 - Tiap langkah **memindahkan halaman di belakang pop-up** (`activeView = step.view`).
 - Navigasi: `Lanjut →`, `← Kembali`, **`Lewati tutorial`** (di bawah tombol), `Esc` = lewati, `←`/`→` = pindah langkah, langkah terakhir `Mulai pakai tracker`.
 

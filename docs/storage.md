@@ -26,6 +26,8 @@ scopedKey(key) = authSession?.user?.id ? `${key}:${authSession.user.id}` : key
 | `miaw-tracker.daily-tasks.v1` | kegiatan sekali (satu tanggal) | Daily Tasks |
 | `miaw-tracker.daily-tasks.v1.log` | log centang rutinitas (streak) | Daily Tasks |
 | `miaw-tracker.daily-tasks.v1.routines` | daftar rutinitas kustom (dibuat hanya setelah user mengubah daftar) | Daily Tasks |
+| `miaw-tracker.selfdev.v1` | lembar metode Pengembangan Diri: `{ id, method, title, data, done, createdAt, updated }` | Self Dev |
+| `miaw-tracker.pomodoro.v1` | timer Pomodoro yang sedang berjalan; hanya di perangkat ini, tidak ikut sinkron | Self Dev |
 | `miaw-tracker.sync-base.v1` (+`.rev`) | catatan versi server terakhir, untuk menggabungkan data antar perangkat | core/sync-merge |
 | `miaw-tracker.theme` | tema terang/gelap (**tidak** di-scope) | core/theme |
 | `miaw-tracker.auth-session.v1` | sesi Supabase (**tidak** di-scope) | auth/session |
@@ -39,9 +41,10 @@ scopedKey(key) = authSession?.user?.id ? `${key}:${authSession.user.id}` : key
 - `loadState()` (L437): parse `scopedKey(STORAGE_KEY)`; valid bila `schemaVersion === SCHEMA_VERSION (1)` **dan** ada `years`; jika tidak → `createFreshState()`.
 - `saveState()` (L450): menyelaraskan `state.selectedYear/selectedView/selectedMonth/openNavGroups` dari variabel runtime, `localStorage.setItem(scopedKey(STORAGE_KEY), …)`, lalu `queueRemoteSave()`.
 - `readStoreJson(key, fallback)` (L460): baca store terpisah dengan fallback aman.
-- `buildStoresPayload()` (L469): `{ jadwal, goals, projects, notes, dailyTasks, dailyLog, dailyRoutines, savedAt }`.
+- `buildStoresPayload()` (L469): `{ jadwal, goals, projects, notes, dailyTasks, dailyLog, dailyRoutines, selfDev, savedAt }`.
 - `applyStoresPayload(stores)` (L483): menulis balik store-store tersebut via `scopedKey`.
 - Store terpisah per modul: `loadDailyTasks/saveDailyTasks`, `loadJadwalEvents/saveJadwalEvents`, `loadTasks/saveTasks`, `loadGoals/saveGoals`, `loadProjects/saveProjects`, `loadNotes/saveNotes`.
+- `state.helpClosed` (daftar tab yang penjelasannya sudah ditutup) dan `state.hideStart` (kartu "Mulai dari sini" disembunyikan) hidup di `state` inti.
 - Dokumen (`ensureDocStore`) tidak memakai kunci sendiri: sub-store-nya hidup di dalam `state` lalu ikut `saveState()`.
 - Data keuangan lama (`state.transactions`, `state.accounts`, `state.budgets`, `state.savings`, `state.savingsTx`, `state.repHist`, `goal.savingsId`) tidak dibaca lagi sejak ui150, tetapi tetap ikut tersimpan & tersinkron. Menghapusnya perlu persetujuan pemilik.
 
@@ -67,6 +70,11 @@ scopedKey(key) = authSession?.user?.id ? `${key}:${authSession.user.id}` : key
 Perangkat tanpa catatan versi (baru, atau dari versi lama aplikasi) mengikuti data server, sama seperti perilaku sebelumnya. Bila penyimpanan browser penuh, catatan versi dibuang dan yang dikirim hanya hasil gabungan utuh.
 
 Keluar akun: perubahan tertunda dikirim dulu. Bila gagal, data akun **tidak** dihapus dari perangkat dan digabung saat masuk lagi.
+
+## Cadangan manual (`js/modules/backup.js`)
+Tab Ekspor & Laporan: **Unduh cadangan** menulis `syncSnapshot()` ke berkas JSON. **Pulihkan dari file** memeriksa bentuknya, meminta konfirmasi, lalu menggabung lewat `syncMerge(undefined, sekarang, cadangan)`: item yang hilang kembali, data yang ada tidak dihapus. Kolom teknis dari file disaring dulu oleh `backupClean()` karena kolom itu dipakai langsung di HTML.
+
+Klien versi lama yang belum mengenal `selfDev` tidak menghapusnya: kunci yang tidak ada di server dianggap "belum tahu", bukan "dihapus".
 
 ## Validasi yang relevan
 - Uji baseline membuktikan penulisan 7 kunci ber-scope (`…:audit-user`) dan tidak ada kunci tak ber-scope yang bocor saat login.

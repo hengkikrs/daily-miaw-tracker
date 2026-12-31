@@ -162,10 +162,10 @@ function bindEvents() {
 
     const jadwalCheckEl = event.target.closest('[data-jadwal-check]');
     if (jadwalCheckEl) { handleJadwalAction(jadwalCheckEl); return; }
-    const jadwalBtn = event.target.closest('[data-jadwal-mode],[data-jadwal-prev],[data-jadwal-next],[data-jadwal-day],[data-jadwal-add],[data-jadwal-cancel],[data-jadwal-del],[data-jadwal-ev],[data-jadwal-task],[data-jadwal-goal]');
+    const jadwalBtn = event.target.closest('[data-jadwal-mode],[data-jadwal-today],[data-jadwal-prev],[data-jadwal-next],[data-jadwal-day],[data-jadwal-add],[data-jadwal-cancel],[data-jadwal-del],[data-jadwal-ev],[data-jadwal-task],[data-jadwal-goal]');
     if (jadwalBtn && event.target.tagName !== 'INPUT' && handleJadwalAction(jadwalBtn)) return;
 
-  const goalBtn = event.target.closest('[data-goal-add],[data-goal-back],[data-goal-filter],[data-goal-open],[data-goal-cat],[data-goal-term],[data-goal-add-again],[data-goal-ms-add],[data-goal-ms-cancel],[data-goal-ms-del],[data-goal-edit],[data-goal-del],[data-goal-del-cancel],[data-goal-del-confirm],[data-goal-cal-prev],[data-goal-cal-next],[data-goal-cal-day],[data-goal-cal-page],[data-goal-proj]');
+  const goalBtn = event.target.closest('[data-goal-add],[data-goal-back],[data-goal-filter],[data-goal-open],[data-goal-cat],[data-goal-term],[data-goal-add-again],[data-goal-ms-add],[data-goal-ms-cancel],[data-goal-ms-del],[data-goal-edit],[data-goal-del],[data-goal-del-cancel],[data-goal-del-confirm],[data-goal-finish],[data-goal-cal-prev],[data-goal-cal-next],[data-goal-cal-day],[data-goal-cal-page],[data-goal-proj]');
   if (goalBtn && handleGoalAction(goalBtn)) return;
 
   const progBtn = event.target.closest('[data-progress-tab]');
@@ -174,28 +174,38 @@ function bindEvents() {
   const habitPeriodBtn = event.target.closest('[data-habit-period]');
   if (habitPeriodBtn && handleHabitPeriodAction(habitPeriodBtn)) return;
 
-  const projBtn = event.target.closest('[data-proj-add],[data-proj-form-back],[data-proj-filter],[data-proj-open],[data-proj-back],[data-proj-tab],[data-proj-tfilter],[data-proj-menu],[data-proj-icon],[data-proj-color],[data-proj-status],[data-proj-edit],[data-proj-archive],[data-proj-del],[data-proj-task-add],[data-proj-note-add],[data-proj-file-add],[data-proj-note-del],[data-proj-file-del],[data-goal-from-proj],[data-pt-add-task],[data-pt-edit],[data-pt-edit-cancel],[data-pt-del],[data-proj-setstatus]');
+  const projBtn = event.target.closest('[data-proj-add],[data-proj-form-back],[data-proj-filter],[data-proj-open],[data-proj-back],[data-proj-tab],[data-proj-tfilter],[data-proj-menu],[data-proj-icon],[data-proj-color],[data-proj-status],[data-proj-edit],[data-proj-archive],[data-proj-del],[data-proj-task-add],[data-proj-note-add],[data-proj-file-add],[data-proj-note-del],[data-proj-file-del],[data-goal-from-proj],[data-pt-add-task],[data-pt-edit],[data-pt-edit-cancel],[data-pt-del],[data-proj-setstatus],[data-proj-new],[data-proj-need-goal],[data-proj-ms-add],[data-proj-ms-cancel],[data-proj-ms-del]');
   if (projBtn && handleProjectAction(projBtn)) return;
 
   const noteBtn = event.target.closest('[data-note-new],[data-note-tab],[data-note-tagfil],[data-note-tag],[data-note-open],[data-note-menu],[data-note-menu-close],[data-note-sheet-close],[data-note-dmenu],[data-note-back],[data-note-tpl],[data-note-edit],[data-note-edit2],[data-note-pin],[data-note-fav],[data-note-arch],[data-note-del],[data-note-epin],[data-note-efav],[data-note-cat],[data-note-cmd]');
   if (noteBtn && event.target.tagName !== 'INPUT' && handleNoteAction(noteBtn)) return;
 
-  const docBtn = event.target.closest('button[data-doc-new],button[data-doc-link],button[data-doc-upload],button[data-doc-import],div[data-doc-pickfile],button[data-doc-pickfile],button[data-doc-addcat],button[data-doc-tab],button[data-doc-favfil],button[data-doc-mtype],button[data-doc-menu],button[data-doc-menu-close],button[data-doc-closeform],div[data-doc-closeform],div[data-doc-sheet-close],button[data-doc-moveopen],button[data-doc-open2],button[data-doc-move],button[data-doc-edit],button[data-doc-fav],button[data-doc-del],tr[data-doc-open]');
+  const docBtn = event.target.closest('button[data-doc-new],button[data-doc-link],button[data-doc-upload],button[data-doc-import],button[data-doc-export],button[data-doc-delcat],div[data-doc-pickfile],button[data-doc-pickfile],button[data-doc-addcat],button[data-doc-tab],button[data-doc-favfil],button[data-doc-mtype],button[data-doc-menu],button[data-doc-menu-close],button[data-doc-closeform],div[data-doc-closeform],div[data-doc-sheet-close],button[data-doc-moveopen],button[data-doc-open2],button[data-doc-move],button[data-doc-edit],button[data-doc-fav],button[data-doc-del],tr[data-doc-open]');
   if (docBtn && event.target.tagName !== 'INPUT' && event.target.tagName !== 'SELECT' && !(docBtn.classList.contains('doc-modal-wrap') && event.target.closest('.doc-modal')) && !(docBtn.classList.contains('note-sheet-wrap') && event.target.closest('.note-sheet')) && handleDocAction(docBtn)) return;
+
+  const helpBtn = event.target.closest('[data-help]');
+  if (helpBtn) { handleTabHelp(helpBtn); return; }
+
+  const sdBtn = event.target.closest('[data-sd]');
+  if (sdBtn && handleSelfDevAction(sdBtn)) return;
+
+  const backupBtn = event.target.closest('[data-backup]');
+  if (backupBtn && handleBackupAction(backupBtn)) return;
 
   const lapBtn = event.target.closest('[data-lap-mode],[data-lap-sec],[data-lap-all],[data-lap-ai],[data-lap-dl]');
   if (lapBtn && handleLaporanAction(lapBtn)) return;
 
-    const dailyBtn = event.target.closest('[data-daily-tab],[data-daily-add],[data-daily-cancel],[data-daily-toggle],[data-daily-open],[data-daily-jadwal],[data-daily-delete],[data-daily-back],[data-daily-rtedit],[data-daily-rtdel],[data-daily-rt-toggle],[data-daily-edit],[data-daily-focus-start],[data-daily-focus-pause],[data-daily-focus-stop]');
+    const dailyBtn = event.target.closest('[data-daily-tab],[data-daily-more],[data-daily-move],[data-daily-add],[data-daily-cancel],[data-daily-toggle],[data-daily-open],[data-daily-jadwal],[data-daily-delete],[data-daily-back],[data-daily-rtedit],[data-daily-rtdel],[data-daily-rt-toggle],[data-daily-edit],[data-daily-focus-start],[data-daily-focus-pause],[data-daily-focus-stop]');
     if (dailyBtn && handleDailyAction(dailyBtn)) return;
-    const dashBtn = event.target.closest('[data-dash-go]');
+    const dashBtn = event.target.closest('[data-dash-go],[data-dash-hidestart]');
     if (dashBtn && handleDashAction(dashBtn)) return;
 
-    const taskBtn = event.target.closest('[data-task-open],[data-task-back],[data-task-toggle],[data-task-filter],[data-task-delete],[data-task-add],[data-task-cancel],[data-task-menu],[data-task-edit],[data-task-cancel-edit],[data-task-focus],[data-task-focus-pause],[data-task-add-close],[data-task-options],[data-task-add-again],[data-task-sub-add],[data-task-sub-del],[data-task-att-add],[data-task-att-del]');
+    const taskBtn = event.target.closest('[data-task-open],[data-task-back],[data-task-toggle],[data-task-filter],[data-task-delete],[data-task-add],[data-task-cancel],[data-task-menu],[data-task-edit],[data-task-cancel-edit],[data-task-focus],[data-task-focus-pause],[data-task-add-close],[data-task-options],[data-task-add-again],[data-task-sub-add],[data-task-sub-del],[data-task-att-add],[data-task-att-del],[data-task-check-del]');
     if (taskBtn && event.target.tagName !== 'INPUT' && event.target.tagName !== 'SELECT' && event.target.tagName !== 'TEXTAREA' && handleTaskAction(taskBtn)) return;
 
     const viewButton = event.target.closest('[data-view]');
     if (viewButton) {
+      resetSubPages(); // menu selalu membuka halaman utama tab, bukan form/detail yang tertinggal
       activeView = viewButton.dataset.view;
       const groupKey = NAV_GROUP_OF[activeView];
       if (groupKey) openNavGroups.add(groupKey);
@@ -263,6 +273,11 @@ function bindEvents() {
     if (action === 'delete-habit') deleteHabit(category, habitId);
     if (action === 'reset-month') resetMonthChecks();
     if (action === 'habit-copy-open') { habitCopyToggleOpen(); return; }
+    if (action === 'habit-copy-prev') {
+      const period = activeView === 'habits' ? habitPeriod() : { year: activeYear, monthIndex: activeMonth };
+      habitCopyFromPrev(period.year, period.monthIndex);
+      return;
+    }
     if (action === 'habit-copy-all') { habitCopySetAll(); return; }
     if (action === 'habit-copy-none') { habitCopySetNone(); return; }
     if (action === 'habit-copy-run') { habitCopyExecute(); return; }
@@ -304,7 +319,7 @@ function bindEvents() {
       return;
     }
     /* --- MiawAI --- */
-    if (action === 'miaw-new') { miawMessages = []; miawFiles = []; miawDraft = ''; miawContextSent = false; renderShell(); return; }
+    if (action === 'miaw-new') { miawMessages = []; miawFiles = []; miawDraft = ''; renderShell(); return; }
     if (action === 'miaw-attach') { dom.content.querySelector('#miawFile')?.click(); return; }
     if (action === 'miaw-send') {
       const inp = dom.content.querySelector('#miawInput');
@@ -340,6 +355,9 @@ function bindEvents() {
     if (lapModelSel) { lapAiModel = lapModelSel.value; renderShell(); return; }
     const miawFileEl = event.target.closest('#miawFile');
     if (miawFileEl) { handleMiawFiles(miawFileEl); return; }
+    // form kegiatan: tampilkan isian yang sesuai jenis (tanggal atau hari pengulangan)
+    const dailyKind = event.target.closest('#dailyAddForm [name=kind], #dailyAddForm [name=days]');
+    if (dailyKind) { dailyKind.form.dataset[dailyKind.name] = dailyKind.value; return; }
     const dailyRt = event.target.closest('[data-daily-rt]');
     if (dailyRt) { handleDailyAction(dailyRt); return; }
     const dailyTgl = event.target.closest('[data-daily-toggle]');
@@ -352,6 +370,8 @@ function bindEvents() {
       const tid = projChk.dataset.ptMove; const dest = projChk.value;
       if (dest) { const tasks = loadTasks(); const t = tasks.find((x) => x.id === tid); if (t) { t.project = dest; saveTasks(); } renderShell(); }
     } else if (projChk) handleProjectChange(projChk);
+    if (handleSelfDevChange(event.target)) return;
+    if (event.target.id === 'backupFile') { handleBackupFile(event.target); return; }
     const noteSortEl = event.target.closest('[data-note-sort]');
     if (noteSortEl) { noteSort = noteSortEl.value; renderShell(); }
     const docTypeEl = event.target.closest('[data-doc-ftype]');
@@ -375,6 +395,12 @@ function bindEvents() {
       const host = dom.content.querySelector('.note-editor');
       if (host) { noteEditorSave({ body: sanitizeNoteHtml(host.innerHTML) }); }
     }
+    // tanggal diisi sendiri → pilihan jangka waktu ikut menyesuaikan
+    const goalDl = event.target.closest('#goalAddForm [name=deadline]');
+    if (goalDl && goalDl.value) {
+      goalsAddTerm = goalTermOf({ deadline: goalDl.value });
+      dom.content.querySelectorAll('[data-goal-term]').forEach((b) => b.classList.toggle('on', b.dataset.goalTerm === goalsAddTerm));
+    }
     const goalMs = event.target.closest('[data-goal-ms]');
     if (goalMs) {
       const [gid, mid] = goalMs.dataset.goalMs.split(':');
@@ -384,9 +410,10 @@ function bindEvents() {
         const mi = (g.milestones || []).find((x) => x.id === mid);
         if (mi) {
           mi.done = goalMs.checked;
-          if (g.status !== 'selesai' && (g.milestones || []).length && g.milestones.every((x) => x.done)) g.status = 'selesai';
-          if (g.status === 'selesai' && !g.milestones.every((x) => x.done)) g.status = 'aktif';
+          const before = g.status;
+          goalSyncStatus(g);
           saveGoals(items);
+          if (g.status === 'selesai' && before !== 'selesai') showToast('Selamat, goal tercapai!');
           renderShell();
         }
       }
@@ -401,6 +428,8 @@ function bindEvents() {
       const go = dom.content.querySelector('#acctDelGo');
       if (go) go.disabled = delInp.value.trim().toLowerCase() !== 'ya, saya ingin hapus akun';
     }
+    if (event.target.id === 'miawInput') { miawDraft = event.target.value; return; }
+    if (handleSelfDevInput(event.target)) return;
     const projSearch = event.target.closest('[data-proj-search]');
     if (projSearch) handleProjectChange(projSearch);
     const noteEl = event.target.closest('[data-note-search],[data-note-title],[data-note-tags],[data-note-body]');
@@ -411,6 +440,7 @@ function bindEvents() {
 
   dom.content.addEventListener('submit', (event) => {
     event.preventDefault();
+    if (event.target.matches('[data-sd-add]')) { handleSelfDevSubmit(event.target); return; }
     if (event.target.id === 'projForm') { submitProjectForm(event.target); return; }
     if (event.target.id === 'docForm') { submitDocForm(event.target); return; }
     if (event.target.id === 'noteCaptureForm') {
@@ -423,14 +453,14 @@ function bindEvents() {
       renderShell();
       return;
     }
-    if (event.target.id === 'projTaskForm' || event.target.id === 'projNoteForm' || event.target.id === 'projFileForm' || event.target.id === 'ptEditForm') { submitProjectSubForm(event.target); return; }
+    if (event.target.id === 'projTaskForm' || event.target.id === 'projNoteForm' || event.target.id === 'projFileForm' || event.target.id === 'projMsForm' || event.target.id === 'ptEditForm') { submitProjectSubForm(event.target); return; }
     if (event.target.id === 'taskComposer') {
       const form = event.target;
       const title = form.querySelector('#taskQuickInput').value.trim();
       if (!title) { taskAdding = false; renderShell(); return; }
       const date = form.querySelector('#taskQuickWhen').value || taskTodayIso();
       const project = form.querySelector('#taskQuickProj').value.trim() || firstProjName();
-      if (!project) { showToast('Buat project dulu — task harus berdasarkan project.', true); return; }
+      if (!project) { showToast('Buat proyek dulu, lalu tambahkan tugasnya.', true); return; }
       loadTasks().push({ id: `t${Date.now()}`, title, project, tag: '', time: '', priority: 'low', date, done: false });
       taskAdding = false;
       if (date !== taskTodayIso()) taskFilter = 'all';
@@ -442,9 +472,20 @@ function bindEvents() {
       const form = event.target;
       if (submitTaskAdd(form, false)) {
         taskPageAdding = false;
-        logActivityLastTask('Task dibuat');
+        logActivityLastTask('Tugas dibuat');
         renderShell();
       }
+      return;
+    }
+    if (event.target.id === 'taskSubForm') {
+      const text = event.target.querySelector('[name=text]').value.trim();
+      const t = loadTasks().find((x) => x.id === taskDetailId);
+      if (!text || !t) return;
+      t.checklist = Array.isArray(t.checklist) ? t.checklist : [];
+      t.checklist.push({ id: `s${Date.now()}`, text, done: false });
+      saveTasks();
+      renderShell();
+      setTimeout(() => document.querySelector('#taskSubForm [name=text]')?.focus(), 30);
       return;
     }
     if (event.target.id === 'goalAddForm') {
@@ -472,10 +513,10 @@ function bindEvents() {
       const date = val('date') || taskTodayIso();
       if (jadwalEditingId) {
         const ev = items.find((x) => x.id === jadwalEditingId);
-        if (ev) { ev.title = title; ev.date = date; ev.time = val('time') || '09:00'; ev.category = val('category') || 'Pribadi'; ev.kind = val('kind') === 'task' ? 'task' : 'event'; }
+        if (ev) { ev.title = title; ev.date = date; ev.time = val('time'); ev.category = val('category') || 'Pribadi'; ev.kind = val('kind') === 'task' ? 'task' : 'event'; }
         jadwalEditingId = null;
       } else {
-        items.push({ id: `j${Date.now()}`, title, date, time: val('time') || '09:00', category: val('category') || 'Pribadi', kind: val('kind') === 'task' ? 'task' : 'event' });
+        items.push({ id: `j${Date.now()}`, title, date, time: val('time'), category: val('category') || 'Pribadi', kind: val('kind') === 'task' ? 'task' : 'event' });
       }
       saveJadwalEvents(items);
       jadwalSelIso = date;
@@ -490,11 +531,11 @@ function bindEvents() {
         const title = form.querySelector('[name=title]').value.trim();
         if (title && title !== t.title) { t.title = title; logTaskActivity(t, 'Judul diubah'); }
         const proj = form.querySelector('[name=project]').value.trim();
-        if (!proj) { showToast('Task harus berdasarkan project — pilih project.', true); return; }
-        if (proj !== (t.project || '')) { t.project = proj; logTaskActivity(t, 'Project diubah'); }
+        if (!proj) { showToast('Pilih proyek untuk tugas ini.', true); return; }
+        if (proj !== (t.project || '')) { t.project = proj; logTaskActivity(t, 'Proyek diubah'); }
         const date = form.querySelector('[name=date]').value;
         const time = form.querySelector('[name=time]').value;
-        if (date !== (t.date || '') || time !== (t.time || '')) { t.date = date; t.time = time; logTaskActivity(t, 'Deadline diubah'); }
+        if (date !== (t.date || '') || time !== (t.time || '')) { t.date = date; t.time = time; logTaskActivity(t, 'Tanggal diubah'); }
         const prio = form.querySelector('[name=priority]').value;
         if (prio !== t.priority) { t.priority = prio; logTaskActivity(t, 'Prioritas diubah'); }
         const notes = form.querySelector('[name=notes]').value.trim();

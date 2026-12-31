@@ -12,7 +12,7 @@ Lokasi: `/opt/tracker-daily` · Branch utama: `main` · Remote: `github.com/heng
 - `public/app.js` = shim 3 baris; jangan menambah kode di sana.
 - **Tidak ada bundler, lint, test, atau typecheck.** Tidak ada dependency runtime.
 - HTML statis `public/index.html`; `<script>` **classic** di akhir `<body>` (bukan `type="module"`); tidak ada inline handler.
-- CSS, urutan muat: `styles.css` (struktur) → `theme.css` (token & gaya umum) → `css/art.css` (ilustrasi) → `css/views.css` (dashboard & halaman daftar) → `css/landing.css` (halaman depan & masuk) → `css/habits.css` → `css/habit-copy.css`.
+- CSS, urutan muat: `styles.css` (struktur) → `theme.css` (token & gaya umum) → `css/art.css` (ilustrasi) → `css/views.css` (dashboard & halaman daftar) → `css/self-dev.css` (Pengembangan Diri, bantuan tab) → `css/landing.css` (halaman depan & masuk) → `css/habits.css` → `css/habit-copy.css`.
 - Ilustrasi & ikon: `js/core/06c-art.js` → `art(nama, kelas)`, `habitArt(namaKebiasaan)`, `uiIcon(nama)`. Pakai ini, bukan emoji, untuk ikon antarmuka.
 - Server lokal: `server.js` (HTTP native). Serverless: `api/lookup-user.js`, `api/miawai-chat.js`, `api/schedule-deletion.js`.
 - Supabase (Auth + tabel `tracker_daily_states`) — opsional; bila `remoteEnabled=false` aplikasi jalan penuh offline.
@@ -31,7 +31,7 @@ Struktur `public/js/**` yang direncanakan + pemetaan LOC: `docs/architecture.md`
 
 ## Entry point & arsitektur
 - `renderShell()` (`js/core/09-router.js`) = **router**: cabang `activeView` mengganti `#content`.
-- `bindEvents()` (`js/events/20-bind-events.js`) = **satu delegasi event global** → 20 handler `handle*Action`.
+- `bindEvents()` (`js/events/20-bind-events.js`) = **satu delegasi event global** → handler `handle*Action` tiap modul.
 - `showToast()` (`js/core/06-toast.js`) = notifikasi global.
 - `init()` (`js/bootstrap/30-init.js`) = bootstrap, **dipanggil sekali di baris terakhir file itu**.
 - Hanya 2 pemanggilan top-level: `migrateLegacyStores()` (`js/core/03-state.js`) dan `init();` (`js/bootstrap/30-init.js`).
@@ -39,7 +39,7 @@ Struktur `public/js/**` yang direncanakan + pemetaan LOC: `docs/architecture.md`
 
 ## Storage & sinkronisasi
 - Semua akses lewat `scopedKey()` → kunci data jadi `<key>:<user-id>` saat login.
-- Kunci: `miaw-tracker.state.v1` (state inti + sub-store dokumen; sub-store keuangan lama `transactions/accounts/budgets/savings/savingsTx/repHist` tidak dipakai lagi tetapi **jangan dihapus** tanpa persetujuan), `jadwal.v1`, `tasks.v1`, `goals.v1`, `proj-tracker.projects.v1`, `notes.v1`, `daily-tasks.v1` (+`.log`), `theme`, `auth-session.v1`, `client-id`, `oauth-verifier.v1`, `username-map.v1`.
+- Kunci: `miaw-tracker.state.v1` (state inti + sub-store dokumen; sub-store keuangan lama `transactions/accounts/budgets/savings/savingsTx/repHist` tidak dipakai lagi tetapi **jangan dihapus** tanpa persetujuan), `jadwal.v1`, `tasks.v1`, `goals.v1`, `proj-tracker.projects.v1`, `notes.v1`, `daily-tasks.v1` (+`.log`), `selfdev.v1` (lembar metode), `pomodoro.v1` (timer berjalan, tidak disinkronkan), `theme`, `auth-session.v1`, `client-id`, `oauth-verifier.v1`, `username-map.v1`.
 - Remote: `queueRemoteSave` (debounce **150 ms**) → `syncWithRemote` → cek versi server → gabungkan per item (`syncMerge`, `js/core/05c-sync-merge.js`) → `saveRemoteState` (POST `?on_conflict=client_id`). **Jangan mengirim snapshot tanpa memeriksa versi server lebih dulu.** Detail: `docs/storage.md`.
 
 ## Auth
@@ -90,6 +90,8 @@ Checklist validasi lengkap (17 route + storage + build): `docs/decisions/refacto
 ## Konvensi menulis kode
 - Gaya saat ini: 2 spasi indent, `function` declaration (bukan class), string template untuk HTML, komentar bahasa Indonesia.
 - Render = string HTML → `dom.content.innerHTML = ...`; jangan menambahkan framework virtual DOM.
+- Dialog konfirmasi lewat `askConfirm()`, format tanggal lewat `dateLocale()` (`js/core/06-lang.js`), supaya ikut bahasa aktif. Tulisan pengguna tidak pernah diterjemahkan (`protectUserText`).
+- Istilah antarmuka: Kegiatan (harian), Tugas (bagian proyek), Acara (jadwal), Kebiasaan, Goal, Langkah, Proyek, Metode. Jangan campur dengan Task/Project/Habit/Milestone.
 - Simpan state lewat `save*` modul yang sudah memanggil `queueRemoteSave()`; jangan menulis `localStorage` langsung.
 - `'use strict';` wajib di setiap file baru (menggantikan mode strict IIFE).
 - Urutan `<script>` di `index.html` mengikuti urutan section asli app.js; `init()` harus tetap paling akhir. Naikkan query `?v=` saat mengubah aset.

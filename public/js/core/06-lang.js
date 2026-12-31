@@ -13,15 +13,16 @@ const LANG_KEY = 'miaw-tracker.lang';
 const APP_STRINGS = {
   'nav.dashboard': { en: 'Dashboard', id: 'Dashboard' },
   'nav.month': { en: 'Monthly Tracker', id: 'Pelacakan Bulanan' },
-  'nav.activity': { en: 'Activity', id: 'Activity' },
-  'nav.daily': { en: 'Daily Task', id: 'Daily Task' },
+  'nav.activity': { en: 'Activity', id: 'Aktivitas' },
+  'nav.daily': { en: 'Daily activities', id: 'Kegiatan Harian' },
   'nav.jadwal': { en: 'Schedule', id: 'Jadwal' },
-  'nav.goals': { en: 'Goals & Habit', id: 'Goals & Habit' },
+  'nav.goals': { en: 'Goals & Habits', id: 'Goals & Kebiasaan' },
   'nav.goals-sub': { en: 'Goals', id: 'Goals' },
-  'nav.project': { en: 'Project', id: 'Project' },
-  'nav.project-task': { en: 'Project Task', id: 'Project Task' },
-  'nav.habit': { en: 'Habit', id: 'Habit' },
-  'nav.organization': { en: 'Organization', id: 'Organization' },
+  'nav.project': { en: 'Projects', id: 'Proyek' },
+  'nav.project-task': { en: 'Project tasks', id: 'Tugas Proyek' },
+  'nav.habit': { en: 'Habits', id: 'Kebiasaan' },
+  'nav.selfdev': { en: 'Self-development', id: 'Pengembangan Diri' },
+  'nav.organization': { en: 'Notes & Documents', id: 'Catatan & Dokumen' },
   'nav.notes': { en: 'Notes', id: 'Catatan' },
   'nav.docs': { en: 'Documents', id: 'Dokumen' },
   'nav.export': { en: 'Export & Reports', id: 'Ekspor & Laporan' },
@@ -30,28 +31,32 @@ const APP_STRINGS = {
   'page.login': { en: 'Sign in', id: 'Masuk' },
   'page.login-sub': { en: 'Login required to open the tracker', id: 'Login diperlukan untuk membuka tracker' },
   'page.dashboard': { en: 'Dashboard', id: 'Dashboard' },
-  'page.dashboard-sub': { en: 'Habit summary throughout', id: 'Ringkasan kebiasaan sepanjang' },
+  'page.dashboard-sub': { en: 'What matters today, all in one place', id: 'Yang penting hari ini, dalam satu halaman' },
   'page.habits': { en: 'Habits', id: 'Kebiasaan' },
   'page.account': { en: 'Account', id: 'Akun' },
   'page.account-sub': { en: 'Profile & security settings', id: 'Pengaturan profil dan keamanan' },
-  'page.task': { en: 'Daily Task', id: 'Daily Task' },
-  'page.task-sub': { en: 'Daily routines outside projects', id: 'Kegiatan rutin harian di luar project' },
+  'page.task': { en: 'Daily activities', id: 'Kegiatan Harian' },
+  'page.task-sub': { en: 'Everything to do today', id: 'Semua yang perlu dikerjakan hari ini' },
   'page.jadwal': { en: 'Schedule', id: 'Jadwal' },
-  'page.jadwal-sub': { en: 'Daily & weekly plans', id: 'Rencana waktu harian & mingguan' },
-  'page.progress': { en: 'Goals and Habit Progress', id: 'Goals and Habit Progress' },
-  'page.progress-sub': { en: 'Track your consistency and growth', id: 'Grafik perkembangan dirimu' },
-  'page.project': { en: 'Project', id: 'Project' },
-  'page.project-sub': { en: 'Goal-based projects', id: 'Project berbasis goal' },
-  'page.project-task': { en: 'Project Task', id: 'Project Task' },
+  'page.jadwal-sub': { en: 'Events with a date and time', id: 'Acara yang punya tanggal dan jam' },
+  'page.progress': { en: 'Progress', id: 'Perkembangan' },
+  'page.progress-sub': { en: 'Your consistency and growth', id: 'Konsistensi dan pertumbuhanmu' },
+  'page.project': { en: 'Projects', id: 'Proyek' },
+  'page.project-sub': { en: 'The work behind your goals', id: 'Pekerjaan untuk mencapai goal' },
+  'page.project-task': { en: 'Project tasks', id: 'Tugas Proyek' },
+  'page.project-task-sub': { en: 'All tasks from every project', id: 'Semua tugas dari tiap proyek' },
   'page.goals': { en: 'Goals', id: 'Goals' },
+  'page.goals-sub': { en: 'Results you want to reach', id: 'Hasil yang ingin kamu capai' },
+  'page.selfdev': { en: 'Self-development', id: 'Pengembangan Diri' },
+  'page.selfdev-sub': { en: 'Pick a method and put it to work', id: 'Pilih satu metode, lalu langsung terapkan' },
   'page.notes': { en: 'Notes', id: 'Catatan' },
-  'page.notes-sub': { en: 'Personal notes & ideas', id: 'Catatan pribadi & ide' },
+  'page.notes-sub': { en: 'Ideas, journals, and things to remember', id: 'Ide, jurnal, dan hal yang ingin diingat' },
   'page.docs': { en: 'Documents', id: 'Dokumen' },
-  'page.docs-sub': { en: 'Document archive', id: 'Arsip dokumen' },
+  'page.docs-sub': { en: 'Important links and files', id: 'Tautan dan berkas penting' },
   'page.ai': { en: 'MiawAI', id: 'MiawAI' },
-  'page.ai-sub': { en: 'AI assistant', id: 'Asisten AI' },
+  'page.ai-sub': { en: 'AI assistant for your tracker', id: 'Asisten AI untuk tracker-mu' },
   'page.reports': { en: 'Export & Reports', id: 'Ekspor & Laporan' },
-  'page.reports-sub': { en: 'Cross-module reports', id: 'Laporan lintas modul' },
+  'page.reports-sub': { en: 'Summary to download, plus data backup', id: 'Rangkuman untuk diunduh dan cadangan data' },
   'acct.profile': { en: 'Account Profile', id: 'Profil Akun' },
   'acct.profile-sub': { en: 'Data used to sign in and appear in the app.', id: 'Data yang dipakai untuk masuk dan tampil di aplikasi.' },
   'acct.name': { en: 'Name', id: 'Nama' },
@@ -63,7 +68,7 @@ const APP_STRINGS = {
   'acct.security-sub': { en: 'Password used to sign in to this account.', id: 'Password digunakan untuk masuk ke akun ini.' },
   'acct.changepw': { en: 'Change Password', id: 'Ubah Password' },
   'acct.tutorial': { en: 'Tutorial', id: 'Tutorial' },
-  'acct.tutorial-sub': { en: 'Short guide on filling the tracker: habits, tasks, goals, notes, and reports.', id: 'Panduan singkat cara mengisi tracker: kebiasaan, task, goals, catatan, sampai laporan.' },
+  'acct.tutorial-sub': { en: 'A short guide to filling in the tracker, from daily activities to reports.', id: 'Panduan singkat mengisi tracker, dari kegiatan harian sampai laporan.' },
   'acct.replay': { en: 'Replay Tutorial', id: 'Putar Ulang Tutorial' },
   'acct.appearance': { en: 'Appearance', id: 'Tampilan' },
   'acct.appearance-sub': { en: 'Pick a website theme that suits your taste. Choice is saved per device.', id: 'Pilih tema website sesuai selera. Pilihan tersimpan di perangkat ini.' },
@@ -111,7 +116,48 @@ const I18N_RULES = [
   [/^Berkas terlalu besar \((.+)\)\. Maks 2 MB\.$/i, 'File too large ($1). Max 2 MB.'],
   [/^Hapus "(.+)" dari (.+)\?$/i, 'Delete "$1" from $2?'],
   [/^Hapus dokumen “(.+)”\?$/i, 'Delete document “$1”?'],
-  [/^Hapus project "(.+)"\? Task yang terhubung tidak ikut terhapus\.$/i, 'Delete project "$1"? Linked tasks are not deleted.'],
+  [/^Sampai (\d.*)$/, (m) => `Until ${m[1]}`],
+  [/^Lewat deadline$/, () => 'Past the deadline'],
+  [/^(\d+)\/(\d+) langkah selesai \+ (\d+)\/(\d+) goal tanpa langkah$/, (m) => `${m[1]}/${m[2]} step${m[2] === '1' ? '' : 's'} done + ${m[3]}/${m[4]} goal${m[4] === '1' ? '' : 's'} without steps`],
+  [/^Goal:$/, () => 'Goal:'],
+  [/^Ringkasan (\S+ \d{4})$/, (m) => `${m[1]} summary`],
+  [/^Tren Kebiasaan (\d{4})$/, (m) => `Habit trend ${m[1]}`],
+  [/^Detail Bulan (\S+)$/, (m) => `${m[1]} in detail`],
+  [/^Kebiasaan (January|February|March|April|May|June|July|August|September|October|November|December)$/, (m) => `${m[1]} habits`],
+  [/^(\d+)\/(\d+) goal selesai$/, (m) => `${m[1]}/${m[2]} goals done`],
+  [/^(\d+) goals?$/, (m) => `${m[1]} goal${m[1] === '1' ? '' : 's'}`],
+  [/^([≤>]? ?[\d–]+) bulan(?: \u00b7 (\d+) goal)?$/, (m) => `${m[1]} month${m[1] === '1' ? '' : 's'}${m[2] ? ` \u00b7 ${m[2]} goal${m[2] === '1' ? '' : 's'}` : ''}`],
+  [/^(\d+) ?\/ ?(\d+) (langkah|tugas|kegiatan)( selesai| hari ini)?((?: \u00b7 \d+%)?)$/, (m) => `${m[1]}/${m[2]} ${{ langkah: 'step', tugas: 'task', kegiatan: 'activit' }[m[3]]}${m[3] === 'kegiatan' ? (m[2] === '1' ? 'y' : 'ies') : (m[2] === '1' ? '' : 's')}${{ ' selesai': ' done', ' hari ini': ' today' }[m[4]] || ''}${m[5]}`],
+  [/^(\d+)% dari periode ini$/, (m) => `${m[1]}% of this period`],
+  [/^(\d+) belum selesai$/, (m) => `${m[1]} not done yet`],
+  [/^(\d+) catatan total$/, (m) => `${m[1]} note${m[1] === '1' ? '' : 's'} in total`],
+  [/^(.*?)Minggu (\d): (.+)$/, (m) => `${m[1]}Week ${m[2]}: ${m[3]}`],
+  [/^Buka ([\uE000-\uE0FF].*)$/, (m) => `Open ${m[1]}`],
+  [/^Hapus proyek "(.+)"\? Tugas di dalamnya tidak ikut terhapus\.$/i, (m) => `Delete project "${m[1]}"? Its tasks are not deleted.`],
+  [/^Hapus tugas "(.+)"\?$/i, (m) => `Delete task "${m[1]}"?`],
+  [/^Tugas "(.+)" dihapus\.$/i, (m) => `Task "${m[1]}" deleted.`],
+  [/^Hapus kegiatan "(.+)"\?$/i, (m) => `Delete activity "${m[1]}"?`],
+  [/^Hapus rutinitas "(.+)" beserta riwayatnya\?$/i, (m) => `Delete routine "${m[1]}" and its history?`],
+  [/^Rutinitas "(.+)" dihapus\.$/i, (m) => `Routine "${m[1]}" deleted.`],
+  [/^Rutinitas "(.+)" dibatalkan\.$/i, (m) => `Routine "${m[1]}" undone.`],
+  [/^Hapus dokumen “(.+)”\? Berkas yang tersimpan ikut terhapus\.$/i, (m) => `Delete document “${m[1]}”? The saved file is deleted too.`],
+  [/^Hapus kategori “(.+)”\?(?: (\d+) dokumen di dalamnya dipindah ke Referensi\.)?$/i, (m) => `Delete category “${m[1]}”?${m[2] ? ` Its ${m[2]} documents move to References.` : ''}`],
+  [/^Dipindahkan ke “(.+)”\.$/i, (m) => `Moved to “${m[1]}”.`],
+  [/^(\d+) langkah belum selesai dan akan ikut ditandai selesai\. Lanjutkan\?$/i, (m) => `${m[1]} unfinished steps will be marked as done too. Continue?`],
+  [/^Pulihkan cadangan tanggal (.+)\? Isinya digabung dengan data yang ada sekarang\.$/i, (m) => `Restore the backup from ${m[1]}? It is merged with your current data.`],
+  [/^(\d+) kegiatan dipindah ke hari ini\.$/i, (m) => `${m[1]} activit${m[1] === '1' ? 'y' : 'ies'} moved to today.`],
+  [/^(\d+) kebiasaan disalin dari (.+)\.$/i, (m) => `${m[1]} habits copied from ${m[2]}.`],
+  [/^Status proyek: (.+)$/i, (m) => `Project status: ${translateString(m[1])}`],
+  [/^(\d+) kegiatan lagi$/i, (m) => `${m[1]} to go`],
+  [/^(\d+)(?: kegiatan)? terlewat$/i, (m) => `${m[1]} missed`],
+  [/^(\d+)x beruntun$/i, (m) => `${m[1]} in a row`],
+  [/^Salin (\d+) kebiasaan dari (.+) ke (.+)\?$/i, (m) => `Copy ${m[1]} habits from ${m[2]} to ${m[3]}?`],
+  [/^(?:(\d+) kebiasaan sudah ada di bulan tujuan dan akan dilewati\. )?Centangnya tidak ikut disalin\.$/i, (m) => `${m[1] ? `${m[1]} habits already exist in that month and are skipped. ` : ''}Ticks are not copied.`],
+  [/^Miaw-keren! (\d+) kebiasaan disalin ke (.+?)\.(?: (\d+) dilewati.*)?$/i, (m) => `Miaw-nice! ${m[1]} habits copied to ${m[2]}.${m[3] ? ` ${m[3]} skipped (already there).` : ''}`],
+  [/^Salin ke (.+)$/i, (m) => `Copy to ${m[1]}`],
+  [/^Salin (\d+) Kebiasaan$/i, (m) => `Copy ${m[1]} habit${m[1] === '1' ? '' : 's'}`],
+  [/^(.+) \u00b7 Tanpa deskripsi$/, (m) => `${m[1]} \u00b7 No description`],
+  [/^(.+) \u00b7 Jangka (Pendek|Menengah|Panjang)$/, (m) => `${m[1]} \u00b7 ${{ Pendek: 'Short', Menengah: 'Medium', Panjang: 'Long' }[m[2]]} term`],
   [/^Strip tingkat penyelesaian harian (.+)$/i, 'Daily completion for $1'],
   [/^(\d+) kebiasaan harian masuk rumus harian$/i, '$1 daily habits count toward the daily formula'],
   [/^Hapus jadwal "(.+)"\?$/i, 'Delete event "$1"?'],
@@ -155,7 +201,7 @@ const I18N_WORDS = {
   'goals aktif': 'active goals', 'blok data': 'data blocks',
   'bulan lalu': 'last month', 'bulan ini': 'this month', 'hari ini': 'today', 'tahun ini': 'this year',
   'minggu ini': 'this week', 'rutinitas': 'routines', 'kegiatan': 'activities', 'kebiasaan': 'habits',
-  'milestone': 'milestones', 'task': 'tasks', 'poin': 'points',
+  'milestone': 'milestones', 'langkah': 'steps', 'task': 'tasks', 'poin': 'points',
   'slot': 'slots', 'target': 'targets', 'goal': 'goals', 'catatan': 'notes', 'dokumen': 'documents',
   'jadwal': 'schedules', 'bulan': 'months', 'tahun': 'years', 'kategori': 'categories',
   'tercapai': 'achieved', 'aktif': 'active', 'selesai': 'done', 'dari': 'of', 'dan': 'and',
@@ -200,7 +246,7 @@ const I18N_WORD_KEYS = Object.keys(I18N_WORDS).sort((a, b) => b.length - a.lengt
 // Bentuk tunggal untuk hasil terjemahan (dipakai setelah angka 1).
 const EN_SINGULAR = {
   tasks: 'task', points: 'point', days: 'day', months: 'month', years: 'year',
-  weeks: 'week', hours: 'hour', minutes: 'minute', slots: 'slot', milestones: 'milestone',
+  weeks: 'week', hours: 'hour', minutes: 'minute', slots: 'slot', milestones: 'milestone', steps: 'step',
   activities: 'activity', routines: 'routine', habits: 'habit',
   notes: 'note', documents: 'document', targets: 'target', goals: 'goal', reports: 'report',
   categories: 'category', schedules: 'schedule', lines: 'line', projects: 'project',
@@ -233,6 +279,79 @@ function translateWords(raw) {
 
 function translateString(s) {
   if (!s) return s;
+  const own = protectUserText(s);
+  if (!own) return translateUi(s);
+  if (own.whole) return s;
+  return translateUi(own.text).replace(/[\uE000-\uE0FF]/g, (c) => own.kept[c.charCodeAt(0) - 0xE000]);
+}
+
+// Tulisan pengguna (judul, nama, isi) tidak pernah diterjemahkan. Semua teksnya
+// diindeks menurut kata pertama; indeks dibuat ulang hanya bila datanya berubah.
+const USER_TEXT_FIELDS = new Set(['title', 'name', 'text', 'description', 'desc', 'notes', 'note', 'memo', 'content']);
+const USER_LABEL_FIELDS = new Set(['category', 'project', 'tag', 'tags']);
+const USER_TEXT_SKIP = new Set(['activity', 'transactions', 'accounts', 'budgets', 'savings', 'savingsTx', 'repHist', 'deleted', 'slots']);
+let userTextCache = { sig: null, index: new Map() };
+
+function userTextIndex() {
+  const keys = [GOALS_STORE_KEY, PROJ_STORE_KEY, DAILY_TASK_STORE_KEY, JADWAL_STORE_KEY, NOTES_STORE_KEY, SELFDEV_STORE_KEY, STORAGE_KEY].map(scopedKey);
+  const raws = keys.map((key) => localStorage.getItem(key) || '');
+  if (userTextCache.sig && raws.every((raw, i) => raw === userTextCache.sig[i])) return userTextCache.index;
+  const dict = dictEn();
+  const index = new Map();
+  const add = (value, isLabel) => {
+    const flat = String(value).replace(/\s+/g, ' ').trim();
+    if (!flat || flat.length > 200) return;
+    const known = Boolean(dict[flat] || I18N_WORDS[flat.toLowerCase()]);
+    // label bawaan (kategori) dan isi contoh mode lokal tetap diterjemahkan
+    if (known && (isLabel || demoSeedEnabled())) return;
+    const first = flat.match(/[\p{L}\p{N}]+/u);
+    if (!first) return;
+    const list = index.get(first[0].toLowerCase()) || [];
+    if (!list.some((x) => x.flat === flat)) list.push({ flat, known });
+    index.set(first[0].toLowerCase(), list);
+  };
+  const walk = (node) => {
+    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (!node || typeof node !== 'object') return;
+    Object.entries(node).forEach(([key, value]) => {
+      if (USER_TEXT_SKIP.has(key)) return;
+      if (typeof value === 'string') {
+        if (USER_TEXT_FIELDS.has(key)) add(value, false);
+        else if (USER_LABEL_FIELDS.has(key)) add(value, true);
+      } else walk(value);
+    });
+  };
+  raws.forEach((raw) => { try { walk(JSON.parse(raw || 'null')); } catch { /* data rusak: abaikan */ } });
+  index.forEach((list) => list.sort((a, b) => b.flat.length - a.flat.length));
+  userTextCache = { sig: raws, index };
+  return index;
+}
+
+// null: tidak ada tulisan pengguna · { whole } : seluruhnya milik pengguna ·
+// { text, kept } : bagian milik pengguna diganti penanda selama penerjemahan.
+function protectUserText(s) {
+  const index = userTextIndex();
+  if (!index.size) return null;
+  let text = s.replace(/\s+/g, ' ').trim();
+  const kept = [];
+  for (const word of new Set(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])) {
+    for (const { flat, known } of index.get(word) || []) {
+      if (flat === text) return { whole: true };
+      if (known || flat.length < 3 || kept.length > 200) continue;
+      const rx = new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRx(flat)}(?![\\p{L}\\p{N}])`, 'gu');
+      if (!rx.test(text)) continue;
+      const mark = String.fromCharCode(0xE000 + kept.length);
+      kept.push(flat);
+      text = text.replace(rx, (m, pre) => pre + mark);
+    }
+  }
+  if (!kept.length) return null;
+  const lead = s.match(/^\s*/)[0];
+  const tail = s.match(/\s*$/)[0];
+  return { text: lead + text + tail, kept };
+}
+
+function translateUi(s) {
   const dict = dictEn();
   const trimmed = s.trim();
   if (!trimmed) return s;
@@ -291,6 +410,7 @@ function translateCore(text, dict) {
 
 const I18N_SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'CODE', 'PRE', 'TEXTAREA', 'SVG', 'PATH', 'CANVAS']);
 const I18N_ATTRS = ['placeholder', 'title', 'aria-label'];
+const i18nDone = new WeakMap(); // hasil terakhir per node, supaya tidak diterjemahkan dua kali
 
 function i18nSkipNode(el) {
   for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
@@ -317,22 +437,34 @@ function translateDom(root) {
   i18nApplying = true;
   try {
     for (const n of nodes) {
+      if (i18nDone.get(n) === n.nodeValue) continue;
       const out = translateString(n.nodeValue);
       if (out !== n.nodeValue) n.nodeValue = out;
+      i18nDone.set(n, out);
     }
     const els = scope.querySelectorAll('[placeholder],[title],[aria-label]');
     els.forEach((el) => {
-      if (i18nSkipNode(el)) return;
+      if (i18nSkipNode(el.tagName === 'TEXTAREA' ? el.parentElement : el)) return; // isi textarea milik pengguna, placeholder-nya bukan
       I18N_ATTRS.forEach((a) => {
         const v = el.getAttribute(a);
-        if (!v) return;
+        const done = i18nDone.get(el) || {};
+        if (!v || done[a] === v) return;
         const out = translateString(v);
         if (out !== v) el.setAttribute(a, out);
+        i18nDone.set(el, { ...done, [a]: out });
       });
     });
   } finally {
     i18nApplying = false;
   }
+}
+
+// Format tanggal mengikuti bahasa yang sedang aktif.
+function dateLocale() { return APP_LANG === 'en' ? 'en-GB' : 'id-ID'; }
+
+// Dialog konfirmasi memakai bahasa yang sedang aktif.
+function askConfirm(text) {
+  return window.confirm(APP_LANG === 'en' ? text.split('\n').map(translateString).join('\n') : text);
 }
 
 let i18nObserver = null;

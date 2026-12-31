@@ -69,6 +69,7 @@ function buildStoresPayload() {
     goals: readStoreJson(GOALS_STORE_KEY, []),
     projects: readStoreJson(PROJ_STORE_KEY, []),
     notes: readStoreJson(NOTES_STORE_KEY, []),
+    selfDev: readStoreJson(SELFDEV_STORE_KEY, []),
     dailyTasks: dailyRows,
     dailyLog: (daily && daily.__dailyLog) || {},
     // null bila pengguna belum pernah mengubah daftar rutinitas → jangan menimpa bawaan di perangkat lain
@@ -88,6 +89,7 @@ function applyStoresPayload(stores) {
   if (Array.isArray(stores.goals)) write(GOALS_STORE_KEY, stores.goals);
   if (Array.isArray(stores.projects)) write(PROJ_STORE_KEY, stores.projects);
   if (Array.isArray(stores.notes)) write(NOTES_STORE_KEY, stores.notes);
+  if (Array.isArray(stores.selfDev)) write(SELFDEV_STORE_KEY, stores.selfDev);
   if (Array.isArray(stores.dailyTasks)) {
     write(DAILY_TASK_STORE_KEY, stores.dailyTasks);
     write(`${DAILY_TASK_STORE_KEY}.log`, stores.dailyLog && typeof stores.dailyLog === 'object' ? stores.dailyLog : {});

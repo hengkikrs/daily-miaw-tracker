@@ -84,16 +84,16 @@ function authLandingHtml() {
   const line = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const fitur = [
     { nama: 'Kebiasaan', teks: 'Centang per hari, skor bulanan dihitung otomatis.', tone: 'mint', art: 'd-flame', icon: line('<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>') },
-    { nama: 'Task & Jadwal', teks: 'Agenda harian dengan jam, kategori, dan sesi fokus.', tone: 'peach', art: 'd-clock', icon: line('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/>') },
+    { nama: 'Kegiatan & Jadwal', teks: 'Agenda harian dengan jam, kategori, dan sesi fokus.', tone: 'peach', art: 'd-clock', icon: line('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/>') },
     { nama: 'Goals & Proyek', teks: 'Target besar dipecah menjadi langkah yang terukur.', tone: 'butter', art: 'd-mountain', icon: line('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>') },
     { nama: 'Catatan & Dokumen', teks: 'Ide dan berkas tersimpan rapi dalam kategori.', tone: 'lav', art: 'd-paper', icon: line('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>') },
-    { nama: 'Progress', teks: 'Skor, rentetan, dan tren tiap bulan terlihat dalam satu grafik.', tone: 'rose', art: 'i-sprout', icon: line('<path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>') },
+    { nama: 'Pengembangan Diri', teks: 'Pareto, Pomodoro, 5 Mengapa, dan 35 metode lain yang langsung bisa dipakai.', tone: 'rose', art: 'i-sprout', icon: line('<path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>') },
     { nama: 'Laporan & Miaw AI', teks: 'Unduh rekap PDF atau DOC, lalu minta Miaw AI merangkumnya.', tone: 'aqua', art: 'd-chat', icon: line('<path d="M3 3v18h18"/><path d="M8 17v-4M13 17V8M18 17v-6"/>') },
   ];
   const minggu = [['Sen', 1], ['Sel', 1], ['Rab', 2], ['Kam', 2], ['Jum', 2], ['Sab', 1], ['Min', 0]];
   const keseharian = [
-    { waktu: 'Pagi', teks: 'Buka Daily Task. Agenda dan rutinitas hari ini sudah tersusun per jam.', tone: 'butter', art: 'i-sun' },
-    { waktu: 'Siang', teks: 'Mulai sesi fokus, lalu centang tugas yang selesai. Progres project langsung ikut naik.', tone: 'mint', art: 'i-food' },
+    { waktu: 'Pagi', teks: 'Buka Kegiatan Harian. Agenda dan rutinitas hari ini sudah tersusun per jam.', tone: 'butter', art: 'i-sun' },
+    { waktu: 'Siang', teks: 'Mulai sesi fokus, lalu centang tugas yang selesai. Progres proyek langsung ikut naik.', tone: 'mint', art: 'i-food' },
     { waktu: 'Malam', teks: 'Centang kebiasaan, tulis catatan pendek, lalu tidur. Besok tinggal lanjut.', tone: 'lav', art: 'i-moon' },
   ];
 
@@ -378,7 +378,7 @@ function renderAuthPanel() {
   dom.authPanel.innerHTML = `
     <div class="auth-card signed-in">
       <span class="auth-kicker">Akun aktif</span>
-      <span class="auth-identity">
+      <span class="auth-identity" data-no-i18n>
         <strong title="${escapeHtml(authEmail())}">${escapeHtml(authDisplayName())}</strong>
         <p>${escapeHtml(authEmail())}</p>
       </span>
@@ -512,7 +512,7 @@ function renderAccountTab() {
         <div class="section-heading">
           <div>
             <h2>Tutorial</h2>
-            <p>Panduan singkat cara mengisi tracker: kebiasaan, task, goals, catatan, sampai laporan.</p>
+            <p>Panduan singkat mengisi tracker, dari kegiatan harian sampai laporan.</p>
           </div>
         </div>
         <button class="primary-button" type="button" data-action="replay-onboarding">Putar Ulang Tutorial</button>

@@ -79,7 +79,7 @@ async function habitCopyExecute() {
     : all.filter((habit) => habitCopySelection.get(habitCopyKey(habit.category, habit.id)));
 
   if (selected.length === 0) {
-    showToast('Pilih minimal satu kebiasaan untuk dicopy.');
+    showToast('Pilih minimal satu kebiasaan untuk disalin.');
     return;
   }
 
@@ -108,16 +108,16 @@ async function habitCopyExecute() {
   if (moreCount > 0) summaryLines.push(`- dan ${moreCount} lainnya`);
 
   const confirmText = [
-    `Copy ${toCopy.length} kebiasaan dari ${MONTHS[source.monthIndex]} ${source.year} ke ${MONTHS[target.monthIndex]} ${target.year}?`,
+    `Salin ${toCopy.length} kebiasaan dari ${MONTHS[source.monthIndex]} ${source.year} ke ${MONTHS[target.monthIndex]} ${target.year}?`,
     '',
     summaryLines.join('\n'),
     '',
     duplicateCount > 0
-      ? `${duplicateCount} kebiasaan nama-sama sudah ada di bulan tujuan dan akan dilewati. Centang tidak ikut dicopy.`
-      : 'Centang tidak ikut dicopy — bulan tujuan mulai bersih.',
+      ? `${duplicateCount} kebiasaan sudah ada di bulan tujuan dan akan dilewati. Centangnya tidak ikut disalin.`
+      : 'Centangnya tidak ikut disalin.',
   ].join('\n');
 
-  if (!confirm(confirmText)) return;
+  if (!askConfirm(confirmText)) return;
 
   let copiedCount = 0;
   let skippedCount = 0;
@@ -140,9 +140,9 @@ async function habitCopyExecute() {
   saveState();
 
   if (copiedCount > 0) {
-    showToast(`Miaw-keren! ${copiedCount} kebiasaan dicopy ke ${MONTHS[target.monthIndex]} ${target.year}.${skippedCount > 0 ? ` ${skippedCount} dilewati (sudah ada).` : ''}`);
+    showToast(`Miaw-keren! ${copiedCount} kebiasaan disalin ke ${MONTHS[target.monthIndex]} ${target.year}.${skippedCount > 0 ? ` ${skippedCount} dilewati (sudah ada).` : ''}`);
   } else {
-    showToast('Semua kebiasaan terpilih sudah ada di bulan tujuan — tidak ada yang dicopy.');
+    showToast('Semua kebiasaan terpilih sudah ada di bulan tujuan — tidak ada yang disalin.');
   }
 
   habitCopyOpen = false;
@@ -150,10 +150,40 @@ async function habitCopyExecute() {
   renderShell();
 }
 
+// Bulan terakhir (maks. 12 bulan ke belakang) yang punya daftar kebiasaan.
+function habitCopyPrevSource(year, monthIndex) {
+  for (let i = 1; i <= 12; i += 1) {
+    const d = new Date(year, monthIndex - i, 1);
+    const months = (state.years[String(d.getFullYear())] || {}).months || {};
+    const data = months[String(d.getMonth())];
+    if (!data) continue;
+    const habits = getAllHabits(ensureMonth(d.getFullYear(), d.getMonth()), true);
+    if (habits.length) return { year: d.getFullYear(), monthIndex: d.getMonth(), habits };
+  }
+  return null;
+}
+
+// Bulan masih kosong → isi dari bulan terakhir, tanpa centang.
+function habitCopyFromPrev(year, monthIndex) {
+  const prev = habitCopyPrevSource(year, monthIndex);
+  if (!prev) return;
+  const target = ensureMonth(year, monthIndex);
+  prev.habits.forEach((habit) => {
+    const list = target.categories[habit.categoryKey];
+    if (list.some((x) => x.name.toLowerCase() === habit.name.toLowerCase())) return;
+    const created = createHabit(habit.name, habit.categoryKey, year, monthIndex, habit.points);
+    created.active = habit.active;
+    list.push(created);
+  });
+  saveState();
+  showToast(`${prev.habits.length} kebiasaan disalin dari ${MONTHS[prev.monthIndex]} ${prev.year}.`);
+  renderShell();
+}
+
 function habitCopyPanelHtml() {
   if (!habitCopyOpen) {
     return `
-      <button class="small-button habit-copy-open" type="button" data-action="habit-copy-open" title="Copy kebiasaan ke bulan berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V5a1 1 0 0 1 1-1h10v1"/></svg><span>Copy ke Bulan Berikutnya</span></button>
+      <button class="small-button habit-copy-open" type="button" data-action="habit-copy-open" title="Salin kebiasaan ke bulan berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V5a1 1 0 0 1 1-1h10v1"/></svg><span>Salin ke Bulan Berikutnya</span></button>
     `;
   }
 
@@ -185,7 +215,7 @@ function habitCopyPanelHtml() {
   return `
     <div class="habit-copy-panel" data-copy-panel>
       <div class="habit-copy-head">
-        <strong>Copy ke ${MONTHS[target.monthIndex]} ${target.year}</strong>
+        <strong>Salin ke ${MONTHS[target.monthIndex]} ${target.year}</strong>
         <button class="icon-action" type="button" data-action="habit-copy-open" aria-label="Tutup panel copy">
           <svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
@@ -196,9 +226,9 @@ function habitCopyPanelHtml() {
         <span class="habit-copy-count">${selectedCount}/${habits.length} dipilih</span>
       </div>
       <div class="habit-copy-list">${itemsHtml}</div>
-      <p class="habit-copy-note">Centang tidak ikut dicopy. Habit nama-sama di bulan tujuan dilewati.</p>
+      <p class="habit-copy-note">Centangnya tidak ikut disalin. Kebiasaan yang sudah ada di bulan tujuan dilewati.</p>
       <button class="primary-button" type="button" data-action="habit-copy-run" ${habits.length === 0 || selectedCount === 0 ? 'disabled' : ''}>
-        Copy ${selectedCount} Kebiasaan
+        Salin ${selectedCount} Kebiasaan
       </button>
     </div>
   `;

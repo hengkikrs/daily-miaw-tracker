@@ -163,3 +163,17 @@ Tidak dihapus: data keuangan yang sudah tersimpan (lihat `docs/storage.md`), kat
 Disetujui pemilik. Akar masalah: seluruh snapshot dikirim tanpa memeriksa isi server, sehingga tab lama, muatan pertama, dan suntingan offline saling menimpa. Diganti dengan gabungan 3 arah per item (`js/core/05c-sync-merge.js`), lihat `docs/storage.md`. Ikut diperbaiki: tautan lupa password, pengguna dikeluarkan saat internet putus, "Keluar" mengakhiri sesi semua perangkat, kirim ulang OTP memakai nama sebagai username, hapus akun melapor berhasil padahal gagal, agenda Jadwal tidak bisa dihapus.
 
 Kunci baru: `miaw-tracker.sync-base.v1` dan `.rev` (tambahan; kunci lama tidak berubah, tidak perlu migrasi). `api/` tidak disentuh.
+
+## ui160 — tab Pengembangan Diri dan pemeriksaan tiap tab (2026-12-31)
+
+Permintaan pemilik: cari bug di tiap tab, nilai kegunaan fitur, tambah tab metode pengembangan diri, lengkapi fitur yang kurang, dan nilai apakah orang awam bingung.
+
+Baru: `self-dev-data.js`, `self-dev.js`, `tab-help.js`, `backup.js`, `css/self-dev.css`, view `metode`. Kunci baru bersifat tambahan: `selfdev.v1` (ikut `buildStoresPayload` sebagai `selfDev`) dan `pomodoro.v1`. Tidak perlu migrasi.
+
+Dirapikan: istilah campuran (Task/Project/Habit/Milestone/Activity/Organization) menjadi Indonesia, kegiatan terlewat bisa dipindah ke hari ini, rutinitas bisa memilih hari sendiri, penjelasan tiap tab lewat tombol ?, kartu "Mulai dari sini" untuk akun baru, tutorial ditulis ulang.
+
+Bug yang perlu diingat:
+- Terjemahan kata per kata mengubah judul buatan pengguna saat EN aktif dan menerjemahkan teks yang sama dua kali. Sekarang tulisan pengguna dilindungi (`protectUserText`) dan hasil per node dicatat (`i18nDone`).
+- `window.confirm` tidak pernah diterjemahkan karena di luar DOM. Pakai `askConfirm()`.
+- Halaman Kebiasaan memakai persentase sebulan penuh sementara Dashboard dan laporan memakai yang sudah lewat. Keduanya kini memakai `stats.pace`.
+- Laporan menulis semua status proyek selain selesai/arsip sebagai "Aktif". Sekarang memakai `PROJ_STATUS`.

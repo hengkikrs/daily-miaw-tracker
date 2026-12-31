@@ -30,6 +30,10 @@ let goalsMonthOffset = 0;
 let goalsAddCat = 'Karier';
 let goalsAddTerm = 'pendek';
 let goalsAddDraft = { title: '', description: '', deadline: '' };
+// Deadline awal yang masuk akal untuk tiap jangka waktu (hari dari sekarang).
+const GOAL_TERM_DAYS = { pendek: 30, menengah: 180, panjang: 548 };
+function goalSuggestDeadline(term) { return taskDateOffset(GOAL_TERM_DAYS[term] || 30); }
+
 function captureGoalAdd() {
   const f = document.querySelector('#goalAddForm');
   if (!f) return;
@@ -47,7 +51,7 @@ let goalsConfirmDel = false; // konfirmasi hapus goal 2 langkah (tanpa window.co
 function loadGoals() {
   try {
     const raw = JSON.parse(localStorage.getItem(scopedKey(GOALS_STORE_KEY)) || 'null');
-    if (Array.isArray(raw) && raw.length) return raw;
+    if (Array.isArray(raw)) return raw;
   } catch { /* seed ulang */ }
   if (!demoSeedEnabled()) return [];
   const today = taskTodayIso();
@@ -117,16 +121,39 @@ function goalProgress(g) {
   return { done: 0, total: 0, pct: g.status === 'selesai' ? 100 : 0 };
 }
 
-// Progres agregat semua goal. Definisi: bila ada milestone → total selesai/total milestone;
-// bila tidak ada milestone sama sekali → rata-rata persen per goal (selesai=100, aktif=0).
+// Goal yang punya langkah: selesai bila semua langkahnya selesai, aktif bila belum.
+// Goal tanpa langkah ditandai selesai lewat tombol di halaman detail.
+function goalSyncStatus(g) {
+  const ms = g.milestones || [];
+  if (ms.length) g.status = ms.every((x) => x.done) ? 'selesai' : 'aktif';
+}
+
+function goalsOpenAdd() {
+  activeView = 'goals';
+  openNavGroups.add(NAV_GROUP_OF.goals);
+  goalsPage = 'add';
+  goalsEditId = null;
+  goalsMsAdding = false;
+  goalsConfirmDel = false;
+  goalsAddCat = 'Karier';
+  goalsAddTerm = 'pendek';
+  goalsAddDraft = { title: '', description: '', deadline: goalSuggestDeadline('pendek') };
+  saveState();
+  renderShell();
+  setTimeout(() => document.querySelector('#goalAddForm [name=title]')?.focus(), 30);
+}
+
+// Progres agregat semua goal: total langkah selesai/total langkah.
+// Goal tanpa langkah dihitung sebagai satu langkah (selesai atau belum).
 function goalProgressAll(list) {
   const all = Array.isArray(list) ? list : loadGoals();
   let done = 0;
   let total = 0;
   all.forEach((g) => { const p = goalProgress(g); done += p.done; total += p.total; });
-  if (total) return { done, total, pct: Math.round((done / total) * 100) };
-  const pct = all.length ? Math.round(all.reduce((s, g) => s + goalProgress(g).pct, 0) / all.length) : 0;
-  return { done, total, pct };
+  const single = all.filter((g) => !goalProgress(g).total);
+  const units = total + single.length;
+  const unitsDone = done + single.filter((g) => g.status === 'selesai').length;
+  return { done, total, pct: units ? Math.round((unitsDone / units) * 100) : 0 };
 }
 
 function goalCatColor(c) { return GOAL_CATS[c] || GOAL_CATS.Lainnya; }
@@ -139,9 +166,9 @@ function goalCardHtml(g) {
       <span class="goal-ico" style="--gc:${goalCatColor(g.category)}">${goalCatIcon(g.category)}</span>
       <span class="goal-card-main">
         <span class="goal-card-title">${escapeHtml(g.title)}</span>
-        <span class="goal-card-meta"><span class="goal-term-chip t-${term}" style="--tc:${GOAL_TERMS[term].color}">${GOAL_TERMS[term].label}</span> Deadline ${escapeHtml(taskDateRead(g.deadline || ''))} · ${escapeHtml(g.category)}</span>
+        <span class="goal-card-meta"><span class="goal-term-chip t-${term}" style="--tc:${GOAL_TERMS[term].color}">${GOAL_TERMS[term].label}</span> ${projDeadlineLabel({ deadline: g.deadline, status: g.status === 'selesai' ? 'completed' : 'active' })} ${escapeHtml(g.category)}</span>
         <span class="goal-bar"><span style="width:${p.pct}%"></span></span>
-        <span class="goal-card-sub">${p.done}/${p.total} milestone${p.pct ? ` · ${p.pct}%` : ''}</span>
+        <span class="goal-card-sub">${g.status === 'selesai' ? 'Selesai' : p.total ? `${p.done}/${p.total} langkah · ${p.pct}%` : 'Belum ada langkah'}</span>
       </span>
       <span class="goal-chev">›</span>
     </button>`;
@@ -156,9 +183,10 @@ function renderGoalsView() {
   const agg = goalProgressAll(all);
   const doneMs = agg.done;
   const totalMs = agg.total;
+  const single = all.filter((g) => !goalProgress(g).total); // goal tanpa langkah dihitung satu
   const pctAll = agg.pct;
   const summary = `<div class="goal-summary">
-      <span class="goal-summary-label">${doneMs}/${totalMs} milestone selesai</span>
+      <span class="goal-summary-label">${totalMs ? `${doneMs}/${totalMs} langkah selesai${single.length ? ` + ${single.filter((g) => g.status === 'selesai').length}/${single.length} goal tanpa langkah` : ''}` : `${all.filter((g) => g.status === 'selesai').length}/${all.length} goal selesai`}</span>
       <span class="goal-summary-pct">${pctAll}%</span>
       <div class="goal-bar big"><span style="width:${pctAll}%"></span></div>
     </div>`;
@@ -169,9 +197,10 @@ function renderGoalsView() {
     if (!items.length) return '';
     return `<div class="goal-term-sec"><h2 class="goal-term-head" style="--tc:${GOAL_TERMS[key].color}">${GOAL_TERMS[key].label}<span class="goal-term-hint">${GOAL_TERMS[key].hint} · ${items.length} goal</span></h2>${items.map(goalCardHtml).join('')}</div>`;
   };
-  const grouped = ['pendek', 'menengah', 'panjang'].map(sec).join('') || '<p class="task-empty">Tidak ada goal pada filter ini.</p>';
+  const grouped = ['pendek', 'menengah', 'panjang'].map(sec).join('') || (all.length
+    ? '<p class="task-empty">Tidak ada goal pada filter ini.</p>'
+    : `<div class="proj-empty"><span>${art('cat-peek')}</span><b>Belum ada goal</b><p>Tulis satu hasil yang ingin kamu capai, misalnya “Bisa lari 5 km” atau “Lulus ujian TOEFL”. Setelah itu pecah menjadi langkah kecil.</p></div>`);
   return `<div class="goals-page">
-      <p class="goal-foundation-note">${uiIcon('target')} Goals adalah pondasi: hasil besar yang ingin diwujudkan. Project dan Task mengikuti goal di atasnya.</p>
       ${summary}
       <div class="goal-chips">${chips}</div>
       ${grouped}
@@ -191,15 +220,15 @@ function renderGoalDetailPage() {
           <span class="goal-ms-text">${escapeHtml(mi.text)}</span>
           <span class="goal-ms-date">${escapeHtml(taskDateRead(mi.target || ''))}</span>
         </label>
-        <button type="button" class="dt-tool" data-goal-ms-del="${g.id}:${mi.id}" aria-label="Hapus sub goal" title="Hapus sub goal">${uiIcon('close')}</button>
+        <button type="button" class="dt-tool" data-goal-ms-del="${g.id}:${mi.id}" aria-label="Hapus langkah" title="Hapus langkah">${uiIcon('close')}</button>
       </div>`).join('');
   const msForm = goalsMsAdding
     ? `<form class="goal-ms-form" id="goalMsForm">
-        <input name="text" type="text" maxlength="90" placeholder="Nama sub goal / milestone…" required />
+        <input name="text" type="text" maxlength="90" placeholder="Nama langkah…" required />
         <input name="target" type="date" value="${escapeHtml(g.deadline || taskTodayIso())}" />
         <div class="goal-ms-form-btns"><button type="submit" class="primary-button">Simpan</button><button type="button" class="secondary-button" data-goal-ms-cancel>Batal</button></div>
       </form>`
-    : '<button class="goal-ms-add" type="button" data-goal-ms-add>+ Tambah Sub Goal</button>';
+    : '<button class="goal-ms-add" type="button" data-goal-ms-add>+ Tambah Langkah</button>';
   return `<div class="goals-page">
       <button class="goal-back-btn" type="button" data-goal-back>← Kembali</button>
       <div class="goal-detail-card proj-blk">
@@ -212,17 +241,19 @@ function renderGoalDetailPage() {
         </div>
         <div class="goal-detail-meta"><span class="goal-term-chip t-${goalTermOf(g)}" style="--tc:${GOAL_TERMS[goalTermOf(g)].color}">${GOAL_TERMS[goalTermOf(g)].label}</span> Deadline <strong>${escapeHtml(taskDateRead(g.deadline || ''))}</strong> · ${escapeHtml(g.category)}</div>
         <div class="goal-bar big"><span style="width:${p.pct}%"></span></div>
-        <div class="goal-detail-sub">${p.done}/${p.total} sub goal · ${p.pct}%</div>
+        <div class="goal-detail-sub">${p.total ? `${p.done}/${p.total} langkah · ${p.pct}%` : g.status === 'selesai' ? 'Goal sudah selesai' : 'Tambahkan langkah supaya kemajuannya terlihat'}</div>
         <div class="goal-detail-sec">Deskripsi</div>
         <p class="goal-detail-desc">${escapeHtml(g.description || '—')}</p>
-        <div class="goal-detail-sec">Project di goal ini</div>
-        ${(() => { const linked = loadProjects().filter((p) => p.goalId === g.id); return linked.length ? linked.map((p) => `<button type="button" class="goal-proj-chip link" data-proj-open="${p.id}">${p.icon || '🧩'} ${escapeHtml(p.name)} ${projStatusChip(p.status)}</button>`).join(' ') : '<span class="goal-proj-chip">Belum ada project — buat lewat menu Project</span>'; })()}
-        <div class="goal-detail-sec">Sub Goal / Milestone</div>
-        <div class="goal-ms-list">${rows || '<p class="task-empty">Belum ada sub goal.</p>'}</div>
+        <div class="goal-detail-sec">Proyek di goal ini</div>
+        ${(() => { const linked = loadProjects().filter((p) => p.goalId === g.id); return linked.length ? linked.map((p) => `<button type="button" class="goal-proj-chip link" data-proj-open="${p.id}">${p.icon || '🧩'} ${escapeHtml(p.name)} ${projStatusChip(p.status)}</button>`).join(' ') : '<span class="proj-hint">Belum ada proyek untuk goal ini.</span>'; })()}
+        <button type="button" class="goal-ms-add" data-proj-new="${g.id}">+ Buat Proyek</button>
+        <div class="goal-detail-sec">Langkah menuju goal</div>
+        <div class="goal-ms-list">${rows || '<p class="task-empty">Belum ada langkah. Tulis hal pertama yang perlu dilakukan.</p>'}</div>
         ${msForm}
-        ${goalsConfirmDel ? `<div class="goal-del-confirm"><span>Hapus goal ini beserta ${(g.milestones || []).length} sub goal?</span><button type="button" class="danger-button" data-goal-del-confirm="${g.id}">Ya, hapus</button><button type="button" class="secondary-button" data-goal-del-cancel>Batal</button></div>` : ''}
+        ${goalsConfirmDel ? `<div class="goal-del-confirm"><span>Hapus goal ini beserta ${(g.milestones || []).length} langkahnya?</span><button type="button" class="danger-button" data-goal-del-confirm="${g.id}">Ya, hapus</button><button type="button" class="secondary-button" data-goal-del-cancel>Batal</button></div>` : ''}
         <div class="goal-detail-actions">
-          <button class="secondary-button" type="button" data-goal-edit="${g.id}">${uiIcon('edit')} Edit Goal</button>
+          <button class="${g.status === 'selesai' ? 'secondary-button' : 'primary-button'}" type="button" data-goal-finish="${g.id}">${g.status === 'selesai' ? 'Buka lagi' : `${uiIcon('check')} Tandai selesai`}</button>
+          <button class="secondary-button" type="button" data-goal-edit="${g.id}">${uiIcon('edit')} Ubah Goal</button>
           <button class="secondary-button danger" type="button" data-goal-del="${g.id}">${uiIcon('trash')} Hapus Goal</button>
         </div>
       </div>
@@ -236,14 +267,15 @@ function renderGoalAddPage() {
   const chips = cats.map((c) => `<button type="button" class="goal-cat-chip${goalsAddCat === c ? ' on' : ''}" data-goal-cat="${c}"><span class="goal-cat-dot" style="background:${GOAL_CATS[c]}"></span>${c}</button>`).join('');
   const terms = Object.entries(GOAL_TERMS).map(([k, t]) => `<button type="button" class="goal-cat-chip${goalsAddTerm === k ? ' on' : ''}" data-goal-term="${k}"><span class="goal-cat-dot" style="background:${t.color}"></span>${t.label}<em class="goal-term-mini">${t.hint}</em></button>`).join('');
   return `<div class="goals-page">
+      <button class="goal-back-btn" type="button" data-goal-back>← Kembali</button>
       <form class="goal-add-card" id="goalAddForm">
-        <h2 class="goal-form-title">${editing ? 'Edit Goal' : 'Tambah Goal'}</h2>
-        <label class="goal-field"><span>Judul</span><input name="title" type="text" maxlength="90" placeholder="Raih tujuan besar…" required value="${escapeHtml(goalsAddDraft.title)}" /></label>
-        <label class="goal-field"><span>Deskripsi</span><textarea name="description" rows="3" maxlength="240" placeholder="Ceritakan goal ini…">${escapeHtml(goalsAddDraft.description)}</textarea></label>
+        <h2 class="goal-form-title">${editing ? 'Ubah Goal' : 'Tambah Goal'}</h2>
+        <label class="goal-field"><span>Judul</span><input name="title" type="text" maxlength="90" placeholder="cth. Bisa lari 5 km tanpa berhenti" required value="${escapeHtml(goalsAddDraft.title)}" /></label>
+        <label class="goal-field"><span>Deskripsi</span><textarea name="description" rows="3" maxlength="240" placeholder="Kenapa goal ini penting buatmu? (opsional)">${escapeHtml(goalsAddDraft.description)}</textarea></label>
         <div class="goal-field"><span>Jangka Waktu</span><div class="goal-cat-row">${terms}</div></div>
-        <label class="goal-field"><span>Deadline</span><input name="deadline" type="date" value="${escapeHtml(goalsAddDraft.deadline || taskTodayIso())}" /></label>
+        <label class="goal-field"><span>Deadline</span><input name="deadline" type="date" value="${escapeHtml(goalsAddDraft.deadline || goalSuggestDeadline(goalsAddTerm))}" /></label>
         <div class="goal-field"><span>Kategori</span><div class="goal-cat-row">${chips}</div></div>
-        <p class="goal-form-hint">${uiIcon('bulb')} Project dibuat menyusul: di halaman Project, pilih goal ini sebagai induknya (Goals → Project → Task → Subtask).</p>
+        <p class="goal-form-hint">${uiIcon('bulb')} Setelah disimpan, buka goal ini untuk menambah langkah atau membuat proyeknya.</p>
         <button class="primary-button goal-save" type="submit">${editing ? 'Simpan Perubahan' : 'Simpan'}</button>
         ${editing ? '' : '<button class="secondary-button goal-save2" type="button" data-goal-add-again>Simpan &amp; Tambah Lagi</button>'}
       </form>
@@ -290,31 +322,52 @@ function renderGoalCalendarPage() {
       </div>
       <h2 class="jadwal-day-title">${jadwalDayTitle(selIso)}</h2>
       <div class="jadwal-card jadwal-list">
-        ${dayItems.length ? dayItems.map((x) => `<div class="jadwal-row"><span class="jadwal-dot" style="background:${x.color}"></span><span class="jadwal-info"><span class="jadwal-title">${escapeHtml(x.text)}</span><span class="jadwal-sub">${x.kind === '1deadline' ? 'Deadline goal' : 'Target milestone'}</span></span></div>`).join('') : '<p class="task-empty">Tidak ada deadline/milestone pada tanggal ini.</p>'}
+        ${dayItems.length ? dayItems.map((x) => `<div class="jadwal-row"><span class="jadwal-dot" style="background:${x.color}"></span><span class="jadwal-info"><span class="jadwal-title">${escapeHtml(x.text)}</span><span class="jadwal-sub">${x.kind === '1deadline' ? 'Deadline goal' : 'Target langkah'}</span></span></div>`).join('') : '<p class="task-empty">Tidak ada deadline pada tanggal ini.</p>'}
       </div>
       <button class="goal-back-btn" type="button" data-goal-back>← Kembali ke daftar goal</button>
     </div>`;
 }
 
 function handleGoalAction(btn) {
-  if (btn.matches('[data-goal-add]')) {
-    goalsPage = 'add';
+  if (btn.matches('[data-goal-add]')) { goalsOpenAdd(); return true; }
+  if (btn.matches('[data-goal-back]')) {
+    // dari form ubah kembali ke detail goal itu, selain itu ke daftar
+    goalsPage = goalsPage === 'add' && goalsEditId ? 'detail' : 'list';
     goalsEditId = null;
     goalsMsAdding = false;
     goalsConfirmDel = false;
-    goalsAddCat = 'Karier';
-    goalsAddTerm = 'pendek';
-    goalsAddDraft = { title: '', description: '', deadline: '' };
     renderShell();
-    setTimeout(() => document.querySelector('#goalAddForm [name=title]')?.focus(), 30);
     return true;
   }
-  if (btn.matches('[data-goal-back]')) { goalsPage = 'list'; renderShell(); return true; }
+  if (btn.matches('[data-goal-finish]')) {
+    const items = loadGoals();
+    const g = items.find((x) => x.id === btn.dataset.goalFinish);
+    if (!g) return true;
+    if (g.status === 'selesai') {
+      g.status = 'aktif';
+    } else {
+      const open = (g.milestones || []).filter((m) => !m.done);
+      if (open.length && !askConfirm(`${open.length} langkah belum selesai dan akan ikut ditandai selesai. Lanjutkan?`)) return true;
+      open.forEach((m) => { m.done = true; });
+      g.status = 'selesai';
+    }
+    saveGoals(items);
+    showToast(g.status === 'selesai' ? 'Selamat, goal tercapai!' : 'Goal dibuka lagi.');
+    renderShell();
+    return true;
+  }
   if (btn.matches('[data-goal-cal-page]')) { goalsPage = 'calendar'; goalsCalSel = null; goalsMonthOffset = 0; renderShell(); return true; }
   if (btn.matches('[data-goal-filter]')) { goalsFilter = btn.dataset.goalFilter; renderShell(); return true; }
-  if (btn.matches('[data-goal-open]')) { goalsDetailId = btn.dataset.goalOpen; goalsPage = 'detail'; renderShell(); return true; }
+  if (btn.matches('[data-goal-open]')) { goalsDetailId = btn.dataset.goalOpen; goalsPage = 'detail'; goalsMsAdding = false; goalsConfirmDel = false; renderShell(); return true; }
   if (btn.matches('[data-goal-cat]')) { captureGoalAdd(); goalsAddCat = btn.dataset.goalCat; renderShell(); return true; }
-  if (btn.matches('[data-goal-term]')) { captureGoalAdd(); goalsAddTerm = btn.dataset.goalTerm; renderShell(); return true; }
+  if (btn.matches('[data-goal-term]')) { 
+    captureGoalAdd();
+    goalsAddTerm = btn.dataset.goalTerm;
+    // deadline mengikuti jangka waktu, kecuali tanggal yang sudah diisi memang cocok
+    if (goalTermOf({ deadline: goalsAddDraft.deadline }) !== goalsAddTerm) goalsAddDraft.deadline = goalSuggestDeadline(goalsAddTerm);
+    renderShell();
+    return true;
+  }
   if (btn.matches('[data-goal-add-again]')) { submitGoalForm(document.querySelector('#goalAddForm'), true); return true; }
   if (btn.matches('[data-goal-ms-add]')) {
     goalsMsAdding = true;
@@ -329,8 +382,9 @@ function handleGoalAction(btn) {
     const g = items.find((x) => x.id === parts[0]);
     if (g) {
       g.milestones = (g.milestones || []).filter((m) => m.id !== parts.slice(1).join(':'));
+      goalSyncStatus(g);
       saveGoals(items);
-      showToast('Sub goal dihapus.');
+      showToast('Langkah dihapus.');
       renderShell();
     }
     return true;
@@ -405,11 +459,15 @@ function submitGoalForm(form, again) {
   };
   items.push(item);
   saveGoals(items);
+  showToast('Goal tersimpan.');
   if (again) {
+    goalsAddDraft = { title: '', description: '', deadline: item.deadline };
     renderShell();
     setTimeout(() => document.querySelector('#goalAddForm [name=title]')?.focus(), 30);
   } else {
-    goalsPage = 'list';
+    // langsung ke detail: langkah berikutnya adalah memecah goal menjadi langkah
+    goalsDetailId = item.id;
+    goalsPage = 'detail';
     renderShell();
   }
 }
@@ -426,8 +484,9 @@ function submitGoalMsForm(form) {
   if (!g) return;
   g.milestones = g.milestones || [];
   g.milestones.push({ id: `m${Date.now()}`, text, target: target || g.deadline || taskTodayIso(), done: false });
+  goalSyncStatus(g);
   saveGoals(items);
-  goalsMsAdding = false;
-  showToast('Sub goal ditambahkan.');
-  renderShell();
+  showToast('Langkah ditambahkan.');
+  renderShell(); // form tetap terbuka supaya beberapa langkah bisa ditulis beruntun
+  setTimeout(() => document.querySelector('#goalMsForm [name=text]')?.focus(), 30);
 }

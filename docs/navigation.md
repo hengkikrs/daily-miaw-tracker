@@ -30,10 +30,10 @@ index.html
 | `catatan` | L1969 | `renderNotesView()` | `js/modules/notes.js` |
 | `dokumen` | L1976 | `renderDocsView()` | `js/modules/documents.js` |
 | `miawai` | L2018 | `renderMiawAIView()` | `js/modules/miawai.js` |
+| `metode` | – | `renderSelfDevView()` | `js/modules/self-dev.js` |
 | `reports` | L2025 | `renderLaporanView()` (**Laporan lintas modul** + ekspor PDF/DOC) | `js/modules/laporan-export.js` |
 | `dashboard` | L1892 | `renderDashboard()` | `js/modules/dashboard.js` |
 | `habits` | L1899 (dan L1874) | `renderHabitsTab()` | `js/modules/habit-analytics.js` |
-| lainnya | L2037 | `PLACEHOLDER_VIEWS[view]` → `renderPlaceholderView()` | `js/core/09-router.js` |
 | default | L2044 | `renderMonth(activeYear, activeMonth)` (lembar pelacakan bulanan klasik) | `js/modules/habit-legacy.js` + `habit-analytics` |
 
 Catatan penting (hasil pembacaan kode aktual, bukan asumsi):
@@ -71,6 +71,9 @@ Handler aksi yang dipanggil dari dispatch (20 handler, 23 section):
 | `handleDashAction` | `js/modules/dashboard.js` |
 | `handleLaporanAction` | `js/modules/laporan-export.js` |
 | `handleMiawFiles` | `js/modules/miawai.js` |
+| `handleSelfDevAction` (termasuk timer lewat `handlePomoAction`), `handleSelfDevSubmit`, `handleSelfDevInput`, `handleSelfDevChange` (`data-sd*`) | `js/modules/self-dev.js` |
+| `handleTabHelp` (`data-help`) | `js/modules/tab-help.js` |
+| `handleBackupAction`, `handleBackupFile` (`data-backup`, `#backupFile`) | `js/modules/backup.js` |
 | handler auth (login/OTP/logout, `data-auth-action`) | `js/auth/14-auth-ui.js` |
 
 Selain `data-action`, dispatch mengenali awalan khusus: `data-daily-*`, `data-task-*`, `data-jadwal-*`, `data-goal-*`, `data-proj-*`, `data-note-*`, `data-sv-*`, `data-bud-*`, `data-tx-*` (termasuk alias ringkas `data-l`), `data-doc-*`, `data-rep-*`, `data-lap-*`, `data-dash-go`, `data-progress-tab`, `data-focus-live`, `data-auth-action`.

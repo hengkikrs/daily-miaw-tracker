@@ -45,13 +45,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500..700,100&family=Inter:wght@400..700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261231-ui150" />
-  <link rel="stylesheet" href="theme.css?v=20261231-ui150" />
-  <link rel="stylesheet" href="css/art.css?v=20261231-ui150" />
-  <link rel="stylesheet" href="css/views.css?v=20261231-ui150" />
-  <link rel="stylesheet" href="css/landing.css?v=20261231-ui150" />
-  <link rel="stylesheet" href="css/habits.css?v=20261231-ui150" />
-  <link rel="stylesheet" href="css/habit-copy.css?v=20261231-ui150" />
+  <link rel="stylesheet" href="styles.css?v=20261231-ui160" />
+  <link rel="stylesheet" href="theme.css?v=20261231-ui160" />
+  <link rel="stylesheet" href="css/art.css?v=20261231-ui160" />
+  <link rel="stylesheet" href="css/views.css?v=20261231-ui160" />
+  <link rel="stylesheet" href="css/self-dev.css?v=20261231-ui160" />
+  <link rel="stylesheet" href="css/landing.css?v=20261231-ui160" />
+  <link rel="stylesheet" href="css/habits.css?v=20261231-ui160" />
+  <link rel="stylesheet" href="css/habit-copy.css?v=20261231-ui160" />
   <link rel="icon" href="cat-logo.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="/logo-192.png" />
   <link rel="apple-touch-icon" href="/logo-192.png" />
@@ -84,12 +85,12 @@
           <span class="nav-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L9.5 22 18 10.5h-6.5L13 2z"/></svg>
           </span>
-          <span class="nav-group-name" data-i18n="nav.activity">Activity</span>
+          <span class="nav-group-name" data-i18n="nav.activity">Aktivitas</span>
           <span class="nav-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
         </button>
         <div class="nav-group-items">
           <div class="nav-group-items-inner">
-            <button class="nav-item sub" type="button" data-view="task"><span data-i18n="nav.daily">Daily Task</span></button>
+            <button class="nav-item sub" type="button" data-view="task"><span data-i18n="nav.daily">Kegiatan Harian</span></button>
             <button class="nav-item sub" type="button" data-view="jadwal"><span data-i18n="nav.jadwal">Jadwal</span></button>
           </div>
         </div>
@@ -100,25 +101,32 @@
           <span class="nav-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M12 20v-6"/><path d="M12 14c-4 0-6-2.5-6-6 3 0 6 1 6 6z"/><path d="M12 14c4 0 6-2.5 6-6-3 0-6 1-6 6z"/></svg>
           </span>
-          <span class="nav-group-name" data-i18n="nav.goals">Goals &amp; Habit</span>
+          <span class="nav-group-name" data-i18n="nav.goals">Goals &amp; Kebiasaan</span>
           <span class="nav-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
         </button>
         <div class="nav-group-items">
           <div class="nav-group-items-inner">
             <button class="nav-item sub" type="button" data-view="goals"><span data-i18n="nav.goals-sub">Goals</span></button>
-            <button class="nav-item sub" type="button" data-view="project"><span data-i18n="nav.project">Project</span></button>
-            <button class="nav-item sub" type="button" data-view="project-task"><span data-i18n="nav.project-task">Project Task</span></button>
-            <button class="nav-item sub" type="button" data-view="habits"><span data-i18n="nav.habit">Habit</span></button>
+            <button class="nav-item sub" type="button" data-view="project"><span data-i18n="nav.project">Proyek</span></button>
+            <button class="nav-item sub" type="button" data-view="project-task"><span data-i18n="nav.project-task">Tugas Proyek</span></button>
+            <button class="nav-item sub" type="button" data-view="habits"><span data-i18n="nav.habit">Kebiasaan</span></button>
           </div>
         </div>
       </div>
+
+      <button class="nav-item" type="button" data-view="metode">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M8 14a6 6 0 1 1 8 0c-.8.8-1 1.4-1 2H9c0-.6-.2-1.2-1-2Z"/></svg>
+        </span>
+        <span data-i18n="nav.selfdev">Pengembangan Diri</span>
+      </button>
 
       <div class="nav-group" data-group="organization">
         <button class="nav-group-toggle" type="button" data-group-toggle="organization" aria-expanded="false">
           <span class="nav-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>
           </span>
-          <span class="nav-group-name" data-i18n="nav.organization">Organization</span>
+          <span class="nav-group-name" data-i18n="nav.organization">Catatan &amp; Dokumen</span>
           <span class="nav-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
         </button>
         <div class="nav-group-items">
@@ -163,10 +171,7 @@
         <p id="pageSubtitle">Ringkasan kebiasaan tahunan</p>
       </div>
 
-      <label id="taskSearchWrap" class="task-search" hidden>
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="taskSearchInput" type="search" placeholder="Cari task…" autocomplete="off" />
-      </label>
+      <button id="tabHelpBtn" class="tab-help-btn" type="button" data-help="toggle" aria-controls="tabHelp" aria-expanded="false" aria-label="Tab ini untuk apa?" title="Tab ini untuk apa?" hidden>?</button>
 
       <div class="lang-toggle" role="group" aria-label="Pilih bahasa / Choose language">
         <button type="button" class="lang-btn" data-action="set-lang" data-lang-set="en" aria-pressed="false" title="English">EN</button>
@@ -185,47 +190,52 @@
       </button>
     </header>
 
+    <div id="tabHelp" class="tab-help" data-no-i18n hidden></div>
     <section id="content" class="content" aria-live="polite"></section>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="runtime-config.js?v=20261231-ui150"></script>
-  <script src="js/core/01-config.js?v=20261231-ui150"></script>
-  <script src="js/core/04-utils.js?v=20261231-ui150"></script>
-  <script src="js/core/06b-i18n-dict.js?v=20261231-ui150"></script>
-  <script src="js/core/06-lang.js?v=20261231-ui150"></script>
-  <script src="js/core/06c-art.js?v=20261231-ui150"></script>
-  <script src="js/core/07-theme.js?v=20261231-ui150"></script>
-  <script src="js/core/02-runtime-dom.js?v=20261231-ui150"></script>
-  <script src="js/core/05-storage.js?v=20261231-ui150"></script>
-  <script src="js/core/05c-sync-merge.js?v=20261231-ui150"></script>
-  <script src="js/auth/11-session.js?v=20261231-ui150"></script>
-  <script src="js/core/03-state.js?v=20261231-ui150"></script>
-  <script src="js/auth/13-remote-sync.js?v=20261231-ui150"></script>
-  <script src="js/auth/12-oauth.js?v=20261231-ui150"></script>
-  <script src="js/core/06-toast.js?v=20261231-ui150"></script>
-  <script src="js/core/08-nav.js?v=20261231-ui150"></script>
-  <script src="js/auth/14-auth-ui.js?v=20261231-ui150"></script>
-  <script src="js/core/09-router.js?v=20261231-ui150"></script>
-  <script src="js/modules/habit-analytics.js?v=20261231-ui150"></script>
-  <script src="js/modules/daily-tasks.js?v=20261231-ui150"></script>
-  <script src="js/modules/goals.js?v=20261231-ui150"></script>
-  <script src="js/modules/projects.js?v=20261231-ui150"></script>
-  <script src="js/modules/tasks.js?v=20261231-ui150"></script>
-  <script src="js/modules/schedule.js?v=20261231-ui150"></script>
-  <script src="js/modules/notes.js?v=20261231-ui150"></script>
-  <script src="js/modules/documents.js?v=20261231-ui150"></script>
-  <script src="js/modules/progress.js?v=20261231-ui150"></script>
-  <script src="js/modules/dashboard.js?v=20261231-ui150"></script>
-  <script src="js/modules/miawai.js?v=20261231-ui150"></script>
-  <script src="js/modules/habit-legacy.js?v=20261231-ui150"></script>
-  <script src="js/modules/habit-copy-next.js?v=20261231-ui150"></script>
-  <script src="js/events/20-bind-events.js?v=20261231-ui150"></script>
-  <script src="js/modules/laporan-export.js?v=20261231-ui150"></script>
-  <script src="js/modules/global-search.js?v=20261231-ui150"></script>
-  <script src="js/modules/onboarding.js?v=20261231-ui150"></script>
-  <script src="js/core/22-ux-states.js?v=20261231-ui150"></script>
-  <script src="js/bootstrap/30-init.js?v=20261231-ui150"></script>
+  <script src="runtime-config.js?v=20261231-ui160"></script>
+  <script src="js/core/01-config.js?v=20261231-ui160"></script>
+  <script src="js/core/04-utils.js?v=20261231-ui160"></script>
+  <script src="js/core/06b-i18n-dict.js?v=20261231-ui160"></script>
+  <script src="js/core/06-lang.js?v=20261231-ui160"></script>
+  <script src="js/core/06c-art.js?v=20261231-ui160"></script>
+  <script src="js/core/07-theme.js?v=20261231-ui160"></script>
+  <script src="js/core/02-runtime-dom.js?v=20261231-ui160"></script>
+  <script src="js/core/05-storage.js?v=20261231-ui160"></script>
+  <script src="js/core/05c-sync-merge.js?v=20261231-ui160"></script>
+  <script src="js/auth/11-session.js?v=20261231-ui160"></script>
+  <script src="js/core/03-state.js?v=20261231-ui160"></script>
+  <script src="js/auth/13-remote-sync.js?v=20261231-ui160"></script>
+  <script src="js/auth/12-oauth.js?v=20261231-ui160"></script>
+  <script src="js/core/06-toast.js?v=20261231-ui160"></script>
+  <script src="js/core/08-nav.js?v=20261231-ui160"></script>
+  <script src="js/auth/14-auth-ui.js?v=20261231-ui160"></script>
+  <script src="js/core/09-router.js?v=20261231-ui160"></script>
+  <script src="js/modules/habit-analytics.js?v=20261231-ui160"></script>
+  <script src="js/modules/daily-tasks.js?v=20261231-ui160"></script>
+  <script src="js/modules/goals.js?v=20261231-ui160"></script>
+  <script src="js/modules/projects.js?v=20261231-ui160"></script>
+  <script src="js/modules/tasks.js?v=20261231-ui160"></script>
+  <script src="js/modules/schedule.js?v=20261231-ui160"></script>
+  <script src="js/modules/notes.js?v=20261231-ui160"></script>
+  <script src="js/modules/documents.js?v=20261231-ui160"></script>
+  <script src="js/modules/progress.js?v=20261231-ui160"></script>
+  <script src="js/modules/dashboard.js?v=20261231-ui160"></script>
+  <script src="js/modules/miawai.js?v=20261231-ui160"></script>
+  <script src="js/modules/habit-legacy.js?v=20261231-ui160"></script>
+  <script src="js/modules/habit-copy-next.js?v=20261231-ui160"></script>
+  <script src="js/modules/self-dev-data.js?v=20261231-ui160"></script>
+  <script src="js/modules/self-dev.js?v=20261231-ui160"></script>
+  <script src="js/modules/tab-help.js?v=20261231-ui160"></script>
+  <script src="js/modules/backup.js?v=20261231-ui160"></script>
+  <script src="js/events/20-bind-events.js?v=20261231-ui160"></script>
+  <script src="js/modules/laporan-export.js?v=20261231-ui160"></script>
+  <script src="js/modules/global-search.js?v=20261231-ui160"></script>
+  <script src="js/modules/onboarding.js?v=20261231-ui160"></script>
+  <script src="js/core/22-ux-states.js?v=20261231-ui160"></script>
+  <script src="js/bootstrap/30-init.js?v=20261231-ui160"></script>
 </body>
 </html>

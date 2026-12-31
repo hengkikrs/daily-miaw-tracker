@@ -82,7 +82,6 @@ h2 > .ui-ico { width: 21px; height: 21px; margin-right: 3px; color: var(--p-peac
 /* ---------- Kartu daftar ---------- */
 .goal-card, .proj-card, .note-card-main { border: 1px solid var(--line-strong); box-shadow: none; transition: border-color 0.15s ease; }
 .goal-card:hover, .proj-card:hover, .note-card-main:hover { transform: none; border-color: var(--teal); box-shadow: none; }
-.goal-foundation-note { border-color: var(--p-mint-line); background: var(--p-mint); color: var(--p-mint-ink); }
 .note-cat { font-size: var(--fs-xs); font-weight: 600; }
 .note-cat.Ide { background: var(--p-butter-2); color: var(--p-butter-ink); }
 .note-cat.Belajar { background: var(--p-sky-2); color: var(--p-sky-ink); }
@@ -105,6 +104,7 @@ h2 > .ui-ico { width: 21px; height: 21px; margin-right: 3px; color: var(--p-peac
 .dash-strip-wrap { overflow: visible; }
 .dash-strip-wrap .daily-strip { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); overflow: visible; }
 .dash-strip-wrap .day-score { min-height: 48px; gap: 3px; padding: 5px 2px; }
+.day-score.is-future { opacity: 0.55; }
 .dash-strip-wrap .day-score span { width: 22px; height: 20px; }
 
 /* ---------- Goals & Progress ---------- */
@@ -163,3 +163,42 @@ h2 > .ui-ico { width: 21px; height: 21px; margin-right: 3px; color: var(--p-peac
 
 /* Form ubah jadwal: tombol hapus di bawah Simpan */
 .jadwal-del { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; margin-top: 8px; border-radius: var(--r-md); }
+
+/* ---------- Mulai dari sini (dashboard akun baru) ---------- */
+.dash-start { display: grid; gap: 12px; background: color-mix(in srgb, var(--p-mint) 60%, var(--panel)); }
+.dash-start-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 10px; }
+.dash-start-step { appearance: none; display: flex; align-items: flex-start; gap: 11px; padding: 13px 14px; border: 1px solid var(--p-mint-line); border-radius: 15px 18px 14px 19px; background: var(--panel); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.dash-start-step:hover { background: var(--p-mint); }
+.dash-start-step b { display: block; font-size: var(--fs-sm); font-weight: 650; }
+.dash-start-step small { display: block; margin-top: 2px; color: var(--muted); font-size: var(--fs-xs); line-height: 1.45; }
+.dash-start-step.ok b { color: var(--muted); text-decoration: line-through; }
+.dash-start-mark { display: grid; place-items: center; flex: none; width: 27px; height: 27px; border-radius: 50%; background: var(--p-mint-2); color: var(--p-mint-ink); font-size: var(--fs-xs); font-weight: 700; }
+.dash-start-step.ok .dash-start-mark { background: var(--teal-strong); color: var(--on-accent); }
+.dash-start-mark .ui-ico { width: 14px; height: 14px; }
+.dash-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.dash-inline-btn { justify-self: start; }
+.dash-upcoming .dash-agenda-row { grid-template-columns: 12px auto minmax(0, 1fr) auto; cursor: pointer; }
+.dash-upcoming .dash-agenda-row b { white-space: nowrap; }
+
+:is(.dt-task, .dt-overdue, .dash-start, .tab-help, .sheet-stage-head) .small-button { font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; }
+.habit-form input[name="points"]::placeholder { font-size: var(--fs-sm); }
+
+/* ---------- Kegiatan harian ---------- */
+.dt-overdue { border-color: var(--p-peach-line); background: color-mix(in srgb, var(--p-peach) 55%, var(--panel)); }
+.dt-event-dot { display: grid; place-items: center; flex: none; width: 22px; height: 22px; }
+.dt-more { justify-self: center; margin: 8px auto 0; display: block; }
+#dailyAddForm[data-kind="sekali"] :is(.dt-f-days, .dt-dows), #dailyAddForm[data-kind="rutin"] .dt-f-date, #dailyAddForm:not([data-days="custom"]) .dt-dows { display: none; }
+#dailyAddForm > input[name="title"] { width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 13px; background: var(--panel); color: var(--text); font: inherit; }
+.dt-dows { display: flex; flex-wrap: wrap; gap: 6px; }
+.dt-dows label { position: relative; cursor: pointer; }
+.dt-dows input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.dt-dows span { display: grid; place-items: center; min-width: 48px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--panel); font-size: var(--fs-sm); font-weight: 600; }
+.dt-dows input:checked + span { border-color: transparent; background: var(--teal-strong); color: var(--on-accent); }
+.dt-dows input:focus-visible + span { outline: 2px solid var(--teal-strong); outline-offset: 2px; }
+
+/* ---------- Proyek ---------- */
+.proj-need-goal { display: grid; justify-items: start; gap: 9px; padding: 14px 16px; border: 1px dashed var(--p-butter-line); border-radius: 14px; background: var(--p-butter); }
+.proj-need-goal p { margin: 0; }
+.pt-orphan .pt-orphan-row { justify-content: flex-end; padding: 0 2px 10px; border-bottom: 1px dashed var(--line); }
+.pt-orphan .pt-orphan-row:last-child { border-bottom: 0; }
+.pt-orphan .proj-task { border-bottom: 0; }

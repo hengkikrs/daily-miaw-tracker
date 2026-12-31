@@ -7,7 +7,7 @@
 /* ============ MODUL CATATAN (notes: capture, editor rich, template) ============ */
 const NOTES_STORE_KEY = 'miaw-tracker.notes.v1';
 const NOTE_CATS = ['Inbox', 'Ide', 'Belajar', 'Jurnal', 'Bisnis', 'Arsip'];
-const NOTE_TABS = ['Semua', ...NOTE_CATS];
+const NOTE_TABS = ['Semua', 'Favorit', ...NOTE_CATS];
 const NOTE_SORTS = [
   { key: 'updated', label: 'Terbaru diperbarui' },
   { key: 'created', label: 'Terbaru dibuat' },
@@ -107,6 +107,21 @@ function notePreview(html) {
   return (doc.body.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 130);
 }
 
+// Isi catatan tanpa tag HTML (untuk pencarian).
+function notePlain(html) {
+  return (new DOMParser().parseFromString(String(html || '').replace(/</g, ' <'), 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim();
+}
+
+// Catatan baru yang ditinggalkan tanpa ditulisi apa pun tidak perlu disimpan.
+function noteDropIfUntouched() {
+  const list = loadNotes();
+  const n = noteFind(list, noteId);
+  if (!n || n.title || (n.tags || []).length || n.pinned || n.favorite) return;
+  const text = notePlain(n.body);
+  if (text && !NOTE_TEMPLATES.some((t) => notePlain(t.body) === text)) return;
+  saveNotes(list.filter((x) => x.id !== n.id));
+}
+
 function noteTimeLabel(ts) {
   if (!ts) return '';
   const diff = Date.now() - ts;
@@ -140,7 +155,10 @@ function noteAllTags() {
 
 function noteFiltered() {
   let list = loadNotes();
+  // tag yang sudah tidak dipakai catatan mana pun tidak boleh menyembunyikan semuanya
+  if (noteTagFilter && !list.some((n) => (n.tags || []).includes(noteTagFilter))) noteTagFilter = null;
   if (noteTab === 'Semua') list = list.filter((n) => !n.archived);
+  else if (noteTab === 'Favorit') list = list.filter((n) => !n.archived && n.favorite);
   else if (noteTab === 'Arsip') list = list.filter((n) => n.archived);
   else list = list.filter((n) => !n.archived && n.category === noteTab);
   if (noteTagFilter) list = list.filter((n) => (n.tags || []).includes(noteTagFilter));
@@ -214,7 +232,7 @@ function noteCardsHtml(list) {
 }
 
 function noteEmptyHtml(anyExisting) {
-  return `<div class="note-empty"><span>${art('cat-peek')}</span><b>${anyExisting ? 'Tidak ada hasil' : 'Belum ada catatan'}</b><p>${anyExisting ? 'Coba kata kunci lain atau ganti tab kategori.' : 'Tekan “+ Catatan Baru” untuk mulai menulis, atau tangkap ide lewat kotak cepat di atas.'}</p></div>`;
+  return `<div class="note-empty"><span>${art('cat-peek')}</span><b>${anyExisting ? 'Tidak ada hasil' : 'Belum ada catatan'}</b><p>${anyExisting ? 'Coba kata kunci lain atau ganti tab kategori.' : 'Tekan tombol + untuk mulai menulis, atau ketik ide singkat di kotak paling atas lalu tekan Enter.'}</p></div>`;
 }
 
 function renderNoteListPage() {
@@ -228,12 +246,12 @@ function renderNoteListPage() {
   const cards = list.length ? noteCardsHtml(list) : noteEmptyHtml(anyExisting);
   const sheet = noteMenuId ? noteActionSheet(noteFind(loadNotes(), noteMenuId)) : '';
   return `<div class="notes-page">
-      <form class="note-capture" id="noteCaptureForm" autocomplete="off"><input name="q" placeholder="Tangkap cepat, tekan Enter…" maxlength="120" /><button type="submit" class="note-capture-go" aria-label="Simpan catatan cepat">+</button></form>
+      <form class="note-capture" id="noteCaptureForm" autocomplete="off"><input name="q" placeholder="Tulis ide singkat, lalu tekan Enter…" maxlength="120" /><button type="submit" class="note-capture-go" aria-label="Simpan catatan cepat">+</button></form>
       <label class="task-search note-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="search" data-note-search placeholder="Cari catatan…" value="${escapeHtml(noteSearch)}" autocomplete="off" /></label>
       <div class="note-tabs">${tabs}</div>
       ${tagRow}
-      <div class="note-sortrow"><span>${list.length} catatan</span>
+      <div class="note-sortrow"><span class="note-count">${list.length} catatan</span>
         <select data-note-sort aria-label="Urutkan catatan">${NOTE_SORTS.map((s) => `<option value="${s.key}"${noteSort === s.key ? ' selected' : ''}>${s.label}</option>`).join('')}</select></div>
       <div class="note-list">${cards}</div>
       <button type="button" class="note-fab" data-note-new aria-label="Catatan baru">+</button>
@@ -293,7 +311,7 @@ function renderNoteEditorPage() {
   return `<div class="notes-page note-editor-wrap">
       <div class="task-detail-top">
         <button type="button" class="task-back" data-note-back aria-label="Kembali">←</button>
-        <span class="proj-detail-title"><b id="noteETop">${escapeHtml(n.title || 'Catatan')}</b><span>Autosave</span></span>
+        <span class="proj-detail-title"><b id="noteETop">${escapeHtml(n.title || 'Catatan')}</b><span>Tersimpan otomatis</span></span>
         <span class="note-save-state" id="noteSaveState">Tersimpan ✓</span>
         <button type="button" class="icon-button proj-menu-btn${n.pinned ? ' on' : ''}" data-note-epin="${n.id}" aria-label="Pin">${uiIcon('pin')}</button>
         <button type="button" class="icon-button proj-menu-btn${n.favorite ? ' on' : ''}" data-note-efav="${n.id}" aria-label="Favorit">${uiIcon('star')}</button>
@@ -332,7 +350,7 @@ function handleNoteAction(btn) {
   if (ds.noteMenu != null) { noteMenuId = noteMenuId === ds.noteMenu ? null : ds.noteMenu; renderShell(); return true; }
   if (ds.noteMenuClose != null || ds.noteSheetClose != null) { noteMenuId = null; noteDetailMenu = false; renderShell(); return true; }
   if (ds.noteDmenu != null) { noteDetailMenu = !noteDetailMenu; renderShell(); return true; }
-  if (ds.noteBack != null) { notePage = 'list'; noteId = null; noteMenuId = null; noteDetailMenu = false; renderShell(); return true; }
+  if (ds.noteBack != null) { if (notePage === 'editor') noteDropIfUntouched(); notePage = 'list'; noteId = null; noteMenuId = null; noteDetailMenu = false; renderShell(); return true; }
   if (ds.noteTpl != null) { const n = noteCreate(ds.noteTpl); noteId = n.id; notePage = 'editor'; renderShell(); return true; }
   if (ds.noteEdit != null || ds.noteEdit2 != null) {
     const id = ds.noteEdit || ds.noteEdit2;
@@ -349,7 +367,7 @@ function handleNoteAction(btn) {
     renderShell(); return true;
   }
   if (ds.noteDel != null) {
-    if (!window.confirm('Hapus catatan ini secara permanen?')) { noteMenuId = null; renderShell(); return true; }
+    if (!askConfirm('Hapus catatan ini secara permanen?')) { noteMenuId = null; renderShell(); return true; }
     saveNotes(loadNotes().filter((x) => x.id !== ds.noteDel));
     noteMenuId = null; noteDetailMenu = false;
     if (noteId === ds.noteDel) { noteId = null; notePage = 'list'; }
@@ -369,7 +387,7 @@ function handleNoteAction(btn) {
   }
   if (ds.noteCat != null) {
     const list = loadNotes(); const n = noteFind(list, noteId);
-    if (n) { n.category = ds.noteCat; n.updated = noteNow(); saveNotes(list); noteSavedPulse(); notePage = 'editor'; renderShell(); }
+    if (n) { if (n.archived) { n.archived = false; } n.prevCat = ds.noteCat; n.category = ds.noteCat; n.updated = noteNow(); saveNotes(list); noteSavedPulse(); notePage = 'editor'; renderShell(); }
     return true;
   }
   if (ds.noteCmd != null) { noteExecCmd(ds.noteCmd, btn.dataset.noteCmdArg); return true; }
@@ -448,6 +466,8 @@ function handleNoteInput(el) {
     if (list) {
       const items = noteFiltered();
       list.innerHTML = items.length ? noteCardsHtml(items) : noteEmptyHtml(true);
+      const count = dom.content.querySelector('.note-count');
+      if (count) count.textContent = `${items.length} catatan`;
     }
     return true;
   }

@@ -6,6 +6,37 @@
 
 function progTaskDone(t) { return t.done === true || t.status === 'done' || t.status === 'selesai'; }
 
+// Hari berturut-turut SEMUA kebiasaan harian yang aktif tercentang, menembus batas
+// bulan dan tahun. Hari ini yang belum lengkap tidak memutus hitungan.
+function habitStreakNow() {
+  const now = new Date();
+  let streak = 0;
+  for (let i = 0; i < 3650; i += 1) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    const month = ((state.years[String(d.getFullYear())] || {}).months || {})[String(d.getMonth())];
+    const all = ((month && month.categories && month.categories.daily) || []).filter((h) => h.active !== false);
+    if (!all.length) break;
+    const iso = localIso(d);
+    const slot = d.getDate() - 1;
+    // kebiasaan yang baru dibuat setelah hari itu tidak ikut dituntut
+    const due = all.filter((h) => h.slots[slot] || !h.createdAt || localIso(new Date(Number(h.createdAt))) <= iso);
+    if (!due.length) continue;
+    if (due.every((h) => h.slots[slot])) streak += 1;
+    else if (i > 0) break;
+  }
+  return streak;
+}
+
+// Jumlah kegiatan, tugas proyek, dan rutinitas yang selesai pada tanggal/bulan itu (awalan ISO).
+function progDoneCount(prefix) {
+  const on = (t) => t && t.id && progTaskDone(t) && String(t.completedAt || t.date || '').startsWith(prefix);
+  const daily = loadDailyTasks();
+  const log = daily.__dailyLog || {};
+  return loadTasks().filter(on).length
+    + daily.filter(on).length
+    + Object.keys(log).filter((k) => log[k] && k.startsWith(prefix)).length;
+}
+
 function progHabitStats() {
   const month = ensureMonth(activeYear, activeMonth);
   const habits = getAllHabits(month, true);
@@ -25,24 +56,8 @@ function progHabitStats() {
       byCat[h.categoryKey].p += st.possiblePoints;
     }
   });
-  const pct = total === 0 ? 0 : Math.round((done / total) * 100);
-  // Streak harian: hari berturut-turut (berlalu) di mana SEMUA kebiasaan harian
-  // AKTIF tercentang. Hari ini boleh belum lengkap — streak dihitung dari kemarin.
-  // (Bug lama: habits nonaktif ikut diminta centang, dan streak putus kalau
-  // hari ini belum dicentang → selalu '—'.)
-  const daily = habits.filter((h) => h.categoryKey === 'daily' && h.active !== false);
-  const dim = daysInMonth(activeYear, activeMonth);
-  const nowD = new Date();
-  const isCur = activeYear === nowD.getFullYear() && activeMonth === nowD.getMonth();
-  let streak = 0;
-  if (daily.length) {
-    let day = Math.min(dim, nowD.getDate());
-    if (isCur && !daily.every((h) => h.slots[day - 1])) day -= 1;
-    for (; day >= 1; day -= 1) {
-      if (daily.every((h) => h.slots[day - 1])) streak += 1;
-      else break;
-    }
-  }
+  const pct = Math.round(habitPace(activeYear, activeMonth).pct);
+  const streak = habitStreakNow();
   return { pct, done, total, earned, possible, byCat, streak, count: habits.length };
 }
 
@@ -64,7 +79,7 @@ function progGoalStats() {
 }
 
 function progTaskStats() {
-  const tasks = loadTasks();
+  const tasks = [...loadTasks(), ...loadDailyTasks().filter((t) => t && t.id)];
   const done = tasks.filter(progTaskDone);
   // Project task done: jumlah task selesai milik semua project (Goals and Habit
   // → submenu Project). Sumber: projTasks() = task yang punya field project.
@@ -113,40 +128,29 @@ function progBars(data, color) {
   return `<div class="prog-bars">${data.map((d) => `<div class="prog-bar-col"><span class="prog-bar-num">${d.value > 0 ? d.value : ''}</span><span class="prog-bar-stick"><i style="height:${Math.round((d.value / max) * 100)}%;background:${color}"></i></span><span class="prog-bar-lbl">${escapeHtml(d.label)}</span></div>`).join('')}</div>`;
 }
 
-function renderProgressView() {
+function renderProgressView(embed = false) {
   const H = progHabitStats();
   const T = progTaskStats();
   const G = progGoalStats();
-  const overall = Math.round((H.pct + T.pct + G.pct) / 3);
+  // skor yang sama dengan Dashboard; di dalam Dashboard tidak diulang
+  const overall = embed ? 0 : dashScore(dashScoreParts(dashCompute()));
 
-  // grafik 7 hari: kebiasaan tercentang + task selesai per hari
-  const days = [];
-  const month = ensureMonth(activeYear, activeMonth);
-  const dailyHabits = getAllHabits(month).filter((h) => h.categoryKey === 'daily');
-  const tasksAll = loadTasks();
+  // 7 hari terakhir dan 6 bulan terakhir, selalu dihitung mundur dari hari ini
   const DAYNAMES = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-  const dim = daysInMonth(activeYear, activeMonth);
-  const todayD = activeYear === new Date().getFullYear() && activeMonth === new Date().getMonth() ? new Date().getDate() : dim;
+  const now = new Date();
+  const days = [];
   for (let i = 6; i >= 0; i -= 1) {
-    const dt = new Date(activeYear, activeMonth, todayD - i);
-    const valid = dt.getMonth() === activeMonth && dt.getDate() >= 1;
-    const dayIdx = dt.getDate() - 1;
-    const hCount = valid ? dailyHabits.reduce((a, h) => a + (h.slots[dayIdx] ? 1 : 0), 0) : 0;
-    const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-    const tCount = tasksAll.filter((t) => progTaskDone(t) && (t.completedAt ? String(t.completedAt).slice(0, 10) === iso : (t.date || '') === iso)).length;
-    days.push({ label: DAYNAMES[dt.getDay()], value: hCount + tCount });
+    const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    const habitsDone = getAllHabits(ensureMonth(dt.getFullYear(), dt.getMonth()), true)
+      .filter((h) => h.categoryKey === 'daily' && h.slots[dt.getDate() - 1]).length;
+    days.push({ label: DAYNAMES[dt.getDay()], value: habitsDone + progDoneCount(localIso(dt)) });
   }
-
-  // tren bulanan goal+task selesai (6 bulan terakhir)
   const MONTHS_S = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   const months = [];
   for (let i = 5; i >= 0; i -= 1) {
-    const d = new Date(activeYear, activeMonth - i, 1);
-    const m = ensureMonth(d.getFullYear(), d.getMonth());
-    const hs = getAllHabits(m, true).reduce((a, h) => { const st = calculateHabitProgress(h, h.categoryKey, d.getFullYear(), d.getMonth()); return a + st.checkedSlots; }, 0);
-    const mIso = String(d.getMonth() + 1).padStart(2, '0');
-    const ts = tasksAll.filter((t) => progTaskDone(t) && String(t.completedAt || t.date || '').startsWith(`${d.getFullYear()}-${mIso}`)).length;
-    months.push({ label: MONTHS_S[d.getMonth()], value: hs + ts });
+    const dt = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const habitsDone = calculateMonthStats(dt.getFullYear(), dt.getMonth()).checkedSlots;
+    months.push({ label: MONTHS_S[dt.getMonth()], value: habitsDone + progDoneCount(localIso(dt).slice(0, 7)) });
   }
 
   const catSegs = Object.keys(GOAL_CATS).filter((c) => G.byCat[c]).map((c) => ({ color: GOAL_CATS[c], value: G.byCat[c], label: c }));
@@ -163,28 +167,29 @@ function renderProgressView() {
     const e = row.keys.reduce((a, k) => a + (H.byCat[k] ? H.byCat[k].e : 0), 0);
     const p = row.keys.reduce((a, k) => a + (H.byCat[k] ? H.byCat[k].p : 0), 0);
     const pct = p === 0 ? 0 : Math.round((e / p) * 100);
-    return `<div class="prog-habit-row"><b>${row.lbl}</b><span class="goal-bar"><i style="width:${pct}%;display:block;height:100%;border-radius:999px;background:${row.col}"></i></span><em>${e}/${p} pts</em></div>`;
+    if (!p) return '';
+    return `<div class="prog-habit-row"><b>${row.lbl}</b><span class="goal-bar"><i style="width:${pct}%;display:block;height:100%;border-radius:999px;background:${row.col}"></i></span><em>${e}/${p} poin</em></div>`;
   }).join('');
 
   return `<div class="goals-page">
-      <div class="prog-hero">
+      ${embed ? '' : `<div class="prog-hero">
         ${progRing(overall, 130, 'var(--green)', 'Skor')}
         <div class="prog-hero-stats">
           <div class="prog-stat"><span class="prog-stat-num">${H.pct}%</span><span class="prog-stat-lbl">Kebiasaan</span></div>
-          <div class="prog-stat"><span class="prog-stat-num">${T.pct}%</span><span class="prog-stat-lbl">Task selesai</span></div>
+          <div class="prog-stat"><span class="prog-stat-num">${T.pct}%</span><span class="prog-stat-lbl">Kegiatan selesai</span></div>
           <div class="prog-stat"><span class="prog-stat-num">${G.pct}%</span><span class="prog-stat-lbl">Goals</span></div>
         </div>
-      </div>
+      </div>`}
 
       <div class="prog-kpis">
-        <div class="prog-kpi"><span>${uiIcon('flame')}</span><b>${H.streak > 0 ? H.streak + ' hari' : '—'}</b><em>Streak harian</em></div>
-        <div class="prog-kpi"><span>${uiIcon('pin')}</span><b>${T.ptDone}/${T.ptTotal}</b><em>Project task done</em></div>
-        <div class="prog-kpi"><span>${uiIcon('target')}</span><b>${G.msDone}/${G.msTotal}</b><em>Milestone</em></div>
+        <div class="prog-kpi"><span>${uiIcon('flame')}</span><b>${H.streak > 0 ? H.streak + ' hari' : '—'}</b><em>Kebiasaan beruntun</em></div>
+        <div class="prog-kpi"><span>${uiIcon('pin')}</span><b>${T.ptDone}/${T.ptTotal}</b><em>Tugas proyek selesai</em></div>
+        <div class="prog-kpi"><span>${uiIcon('target')}</span><b>${G.msDone}/${G.msTotal}</b><em>Langkah goal</em></div>
         <div class="prog-kpi"><span>${uiIcon('star')}</span><b>${H.earned}</b><em>Poin kebiasaan</em></div>
       </div>
 
       <section class="panel" style="padding:14px 16px">
-        <div class="prog-card-head"><h2>Aktivitas 7 Hari</h2><span class="prog-card-sub">kebiasaan ✓ + task selesai</span></div>
+        <div class="prog-card-head"><h2>Aktivitas 7 Hari</h2><span class="prog-card-sub">centang kebiasaan + kegiatan selesai</span></div>
         ${progBars(days, 'var(--green)')}
       </section>
 
@@ -194,7 +199,7 @@ function renderProgressView() {
       </section>
 
       <section class="panel" style="padding:14px 16px">
-        <div class="prog-card-head"><h2>Goal per Kategori</h2><span class="prog-card-sub">${G.count} goal</span></div>
+        <div class="prog-card-head"><h2>Goals per Kategori</h2><span class="prog-card-sub">${G.count} goal</span></div>
         <div class="prog-donut-row">
           ${progDonut(catSegs.length ? catSegs : [{ color: 'var(--line)', value: 1 }], 120)}
           <div class="prog-legend">${legend || '<div class="prog-legend-row">Belum ada goal</div>'}</div>
@@ -207,8 +212,8 @@ function renderProgressView() {
       </section>
 
       <section class="panel" style="padding:14px 16px">
-        <div class="prog-card-head"><h2>Kebiasaan ${MONTHS[activeMonth]}</h2><span class="prog-card-sub">${H.done}/${H.total} slot · ${H.count} habit</span></div>
-        ${habitCatRows}
+        <div class="prog-card-head"><h2>Kebiasaan ${MONTHS[activeMonth]}</h2><span class="prog-card-sub">${H.done}/${H.total} centang</span></div>
+        ${habitCatRows || '<p class="task-empty">Belum ada kebiasaan bulan ini.</p>'}
       </section>
     </div>`;
 }

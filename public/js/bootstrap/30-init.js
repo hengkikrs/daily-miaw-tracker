@@ -23,9 +23,10 @@ async function init() {
 
 /* ============ MODUL LAPORAN (laporan lintas modul: preview + PDF + DOC + AI) ============ */
 const LAP_SECTIONS = [
-  { key: 'activity', label: 'Activity', desc: 'Daily Task & Jadwal' },
-  { key: 'goals', label: 'Goals & Habit', desc: 'Goals, Project, Habit' },
-  { key: 'org', label: 'Organization', desc: 'Catatan & Dokumen' },
+  { key: 'activity', label: 'Aktivitas', desc: 'Kegiatan, tugas, jadwal' },
+  { key: 'goals', label: 'Goals & Kebiasaan', desc: 'Goals, proyek, kebiasaan' },
+  { key: 'selfdev', label: 'Pengembangan Diri', desc: 'Lembar metode' },
+  { key: 'org', label: 'Catatan & Dokumen', desc: 'Catatan, berkas, tautan' },
 ];
 const LAP_MODE_LABEL = { bulan: 'Bulan ini', tiga: '3 bulan', tahun: 'Tahun ini' };
 let lapPeriodMode = 'bulan';

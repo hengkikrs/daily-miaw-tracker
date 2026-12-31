@@ -43,12 +43,18 @@ function lapInRange(iso, p) { return Boolean(iso) && iso >= p.from && iso <= p.t
 
 /* ---------- aggregasi data per modul (semua angka dihitung saat render) ---------- */
 function lapActivityBlocks(p) {
-  const tasks = loadTasks().filter((t) => lapInRange(t.date, p));
+  const daily = loadDailyTasks();
+  const tasks = [
+    ...loadTasks().filter((t) => lapInRange(t.date, p)),
+    ...daily.filter((t) => t && t.id && lapInRange(t.date, p)).map((t) => ({ ...t, project: 'Kegiatan harian' })),
+  ];
+  const routineLog = daily.__dailyLog || {};
+  const routineDone = Object.keys(routineLog).filter((k) => routineLog[k] && lapInRange(k.slice(0, 10), p)).length;
   const done = tasks.filter((t) => t.done).length;
   const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
   const perProj = new Map();
   tasks.forEach((t) => {
-    const key = (t.project || 'Tanpa project').trim() || 'Tanpa project';
+    const key = (t.project || 'Tanpa proyek').trim() || 'Tanpa proyek';
     const cur = perProj.get(key) || { total: 0, done: 0 };
     cur.total += 1;
     if (t.done) cur.done += 1;
@@ -63,19 +69,18 @@ function lapActivityBlocks(p) {
   const eventRows = events.slice(0, 10).map((e) => [e.date, e.time || '-', e.title, e.category || '-']);
   const catCount = new Map();
   events.forEach((e) => catCount.set(e.category || 'Lainnya', (catCount.get(e.category || 'Lainnya') || 0) + 1));
-  const highOpen = tasks.filter((t) => !t.done && t.priority === 'high');
   const blocks = [
     {
       type: 'kpi',
       items: [
-        { label: 'Total tugas', value: String(tasks.length), note: `${p.label}` },
+        { label: 'Kegiatan & tugas', value: String(tasks.length), note: `${p.label}` },
         { label: 'Selesai', value: `${done} (${pct}%)`, note: `${tasks.length - done} belum selesai` },
-        { label: 'Prioritas tinggi', value: String(highOpen.length), note: 'belum selesai' },
-        { label: 'Agenda jadwal', value: String(events.length), note: `${catCount.size} kategori` },
+        { label: 'Rutinitas dicentang', value: String(routineDone), note: 'pada periode ini' },
+        { label: 'Acara di jadwal', value: String(events.length), note: `${catCount.size} kategori` },
       ],
     },
-    { type: 'table', head: [{ t: 'Project', w: 0.4 }, { t: 'Tugas', w: 0.14, a: 'r' }, { t: 'Selesai', w: 0.16, a: 'r' }, { t: 'Progres', w: 0.3, a: 'r' }], rows: projRows, empty: 'Belum ada tugas pada periode ini.' },
-    { type: 'table', head: [{ t: 'Tanggal', w: 0.16 }, { t: 'Waktu', w: 0.12 }, { t: 'Agenda', w: 0.5 }, { t: 'Kategori', w: 0.22 }], rows: eventRows, empty: 'Belum ada agenda jadwal pada periode ini.' },
+    { type: 'table', head: [{ t: 'Proyek', w: 0.4 }, { t: 'Tugas', w: 0.14, a: 'r' }, { t: 'Selesai', w: 0.16, a: 'r' }, { t: 'Progres', w: 0.3, a: 'r' }], rows: projRows, empty: 'Belum ada tugas pada periode ini.' },
+    { type: 'table', head: [{ t: 'Tanggal', w: 0.16 }, { t: 'Waktu', w: 0.12 }, { t: 'Acara', w: 0.5 }, { t: 'Kategori', w: 0.22 }], rows: eventRows, empty: 'Belum ada acara di jadwal pada periode ini.' },
   ];
   const priorityOpen = ['high', 'med', 'low'].map((pr) => {
     const list = tasks.filter((t) => !t.done && (t.priority || 'low') === pr);
@@ -102,45 +107,50 @@ function lapGoalsBlocks(p) {
     .map((pr) => {
       const g = goals.find((x) => x.id === pr.goalId);
       const pg = projProgress(pr);
-      return [pr.name || pr.title || '-', g ? g.title : 'tanpa goals', pr.deadline || '-', `${pg.pct}%`, pr.status === 'completed' ? 'Selesai' : pr.status === 'archived' ? 'Arsip' : 'Aktif'];
+      return [pr.name || pr.title || '-', g ? g.title : 'tanpa goals', pr.deadline || '-', `${pg.pct}%`, (PROJ_STATUS[pr.status] || PROJ_STATUS.active).label];
     });
   const habitMonths = p.months.map((mo) => {
     const st = calculateMonthStats(mo.y, mo.m);
     return { key: lapMonthKey(mo), label: lapShortMonth(mo), st };
   });
-  const habitAvg = habitMonths.length ? Math.round(habitMonths.reduce((s, h) => s + h.st.average, 0) / habitMonths.length) : 0;
-  const habitRows = habitMonths.map((h) => [h.label, String(h.st.totalHabits), `${h.st.checkedSlots}/${h.st.totalSlots}`, `${Math.round(h.st.average)}%`]);
-  const lastMonth = p.months[p.months.length - 1];
+  // bulan tanpa kebiasaan dan bulan yang belum tiba tidak ikut menurunkan rata-rata
+  const tracked = habitMonths.filter((h) => h.st.hasPace);
+  const habitAvg = tracked.length ? Math.round(tracked.reduce((s, h) => s + h.st.pace, 0) / tracked.length) : 0;
+  const habitRows = tracked.map((h) => [h.label, String(h.st.totalHabits), `${h.st.checkedSlots}/${h.st.totalSlots}`, `${Math.round(h.st.pace)}%`]);
+  const now = new Date();
+  const passed = p.months.filter((mo) => mo.y * 12 + mo.m <= now.getFullYear() * 12 + now.getMonth());
+  const lastMonth = passed[passed.length - 1] || p.months[p.months.length - 1];
   const habitDetail = getAllHabits(ensureMonth(lastMonth.y, lastMonth.m)).map((h) => {
     const hp = calculateHabitProgress(h, h.categoryKey, lastMonth.y, lastMonth.m);
     return { name: h.name, cat: h.categoryKey, pct: Math.round(hp.progress), checked: hp.checkedSlots, total: hp.totalSlots };
   }).sort((a, b) => b.pct - a.pct);
   const best = habitDetail.slice(0, 3);
-  const worst = habitDetail.slice().reverse().slice(0, 3);
+  // jangan menampilkan kebiasaan yang sama sebagai paling konsisten sekaligus perlu perhatian
+  const worst = habitDetail.slice(3).reverse().slice(0, 3);
   const blocks = [
     {
       type: 'kpi',
       items: [
         { label: 'Goals aktif', value: String(active.length), note: `${goals.length} total goals` },
-        { label: 'Progress goals', value: `${avgGoal}%`, note: 'progres milestone' },
-        { label: 'Project', value: String(projects.length), note: `${projects.filter((x) => x.status === 'active').length} aktif` },
-        { label: 'Capaian habit', value: `${habitAvg}%`, note: habitMonths.length > 1 ? `rata-rata ${habitMonths.length} bulan` : lastMonth ? lapShortMonth(lastMonth) : '-' },
+        { label: 'Kemajuan goals', value: `${avgGoal}%`, note: 'dari langkah yang selesai' },
+        { label: 'Proyek', value: String(projects.length), note: `${projects.filter((x) => x.status === 'active').length} aktif` },
+        { label: 'Capaian kebiasaan', value: `${habitAvg}%`, note: tracked.length > 1 ? `rata-rata ${tracked.length} bulan` : lastMonth ? lapShortMonth(lastMonth) : '-' },
       ],
     },
     { type: 'table', head: [{ t: 'Goals', w: 0.34 }, { t: 'Kategori', w: 0.14 }, { t: 'Jangka', w: 0.16 }, { t: 'Deadline', w: 0.16 }, { t: 'Progres', w: 0.1, a: 'r' }, { t: 'Status', w: 0.1 }], rows: goalRows, empty: 'Belum ada goals.' },
-    { type: 'table', head: [{ t: 'Project', w: 0.34 }, { t: 'Goals', w: 0.28 }, { t: 'Deadline', w: 0.16 }, { t: 'Progres', w: 0.1, a: 'r' }, { t: 'Status', w: 0.12 }], rows: projRows, empty: 'Belum ada project.' },
-    { type: 'table', head: [{ t: 'Bulan', w: 0.34 }, { t: 'Habit aktif', w: 0.22, a: 'r' }, { t: 'Centang', w: 0.22, a: 'r' }, { t: 'Capaian', w: 0.22, a: 'r' }], rows: habitRows, empty: 'Belum ada data habit.' },
+    { type: 'table', head: [{ t: 'Proyek', w: 0.34 }, { t: 'Goals', w: 0.28 }, { t: 'Deadline', w: 0.16 }, { t: 'Progres', w: 0.1, a: 'r' }, { t: 'Status', w: 0.12 }], rows: projRows, empty: 'Belum ada proyek.' },
+    { type: 'table', head: [{ t: 'Bulan', w: 0.34 }, { t: 'Kebiasaan aktif', w: 0.22, a: 'r' }, { t: 'Centang', w: 0.22, a: 'r' }, { t: 'Capaian', w: 0.22, a: 'r' }], rows: habitRows, empty: 'Belum ada data kebiasaan.' },
   ];
   if (best.length) {
     blocks.push({
       type: 'list',
       title: `Kebiasaan paling konsisten (${lapShortMonth(lastMonth)})`,
-      items: best.map((h) => `${h.name} — ${h.pct}% (${h.checked}/${h.total} slot)`),
+      items: best.map((h) => `${h.name}: ${h.pct}% (${h.checked}/${h.total} centang)`),
     });
-    blocks.push({
+    if (worst.length) blocks.push({
       type: 'list',
       title: 'Kebiasaan yang perlu perhatian',
-      items: worst.map((h) => `${h.name} — ${h.pct}% (${h.checked}/${h.total} slot)`),
+      items: worst.map((h) => `${h.name}: ${h.pct}% (${h.checked}/${h.total} centang)`),
     });
   }
   return { blocks, kpi: { activeGoals: active.length, avgGoal, habitAvg } };
@@ -149,6 +159,7 @@ function lapGoalsBlocks(p) {
 function lapOrgBlocks(p) {
   const notes = loadNotes().filter((n) => !n.archived && lapInRange(localIso(new Date(Number(n.updated) || 0)), p));
   const allNotes = loadNotes().filter((n) => !n.archived);
+  const notesMade = allNotes.filter((n) => lapInRange(localIso(new Date(Number(n.created) || 0)), p));
   const noteCats = new Map();
   allNotes.forEach((n) => noteCats.set(n.category || 'Lainnya', (noteCats.get(n.category || 'Lainnya') || 0) + 1));
   const noteRows = notes.slice().sort((a, b) => (Number(b.updated) || 0) - (Number(a.updated) || 0)).slice(0, 8)
@@ -160,21 +171,31 @@ function lapOrgBlocks(p) {
   allDocs.forEach((d) => docsByCat.set(d.category || 'Lainnya', (docsByCat.get(d.category || 'Lainnya') || 0) + 1));
   const files = allDocs.filter((d) => d.kind === 'file');
   const docRows = docs.slice().sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)).slice(0, 8)
-    .map((d) => [d.name, d.category || '-', d.kind === 'file' ? 'File' : 'Link', lapDateId(new Date(Number(d.createdAt) || 0))]);
+    .map((d) => [d.name, d.category || '-', d.kind === 'file' ? 'Berkas' : 'Tautan', lapDateId(new Date(Number(d.createdAt) || 0))]);
   const blocks = [
     {
       type: 'kpi',
       items: [
-        { label: 'Catatan dibuat', value: String(notes.length), note: `${allNotes.length} catatan total` },
+        { label: 'Catatan dibuat', value: String(notesMade.length), note: `${allNotes.length} catatan total` },
         { label: 'Kategori catatan', value: String(noteCats.size), note: [...noteCats.keys()].slice(0, 3).join(', ') || '-' },
         { label: 'Dokumen masuk', value: String(docs.length), note: `${allDocs.length} total` },
-        { label: 'File tersimpan', value: String(files.length), note: 'berkas di Document Hub' },
+        { label: 'File tersimpan', value: String(files.length), note: 'berkas di Dokumen' },
       ],
     },
     { type: 'table', head: [{ t: 'Judul catatan', w: 0.52 }, { t: 'Kategori', w: 0.24 }, { t: 'Diperbarui', w: 0.24 }], rows: noteRows, empty: 'Belum ada catatan pada periode ini.' },
-    { type: 'table', head: [{ t: 'Dokumen', w: 0.52 }, { t: 'Kategori', w: 0.24 }, { t: 'Tipe', w: 0.12 }, { t: 'Ditambahkan', w: 0.24 }], rows: docRows, empty: 'Belum ada dokumen pada periode ini.' },
+    { type: 'table', head: [{ t: 'Dokumen', w: 0.42 }, { t: 'Kategori', w: 0.22 }, { t: 'Tipe', w: 0.12 }, { t: 'Ditambahkan', w: 0.24 }], rows: docRows, empty: 'Belum ada dokumen pada periode ini.' },
   ];
-  return { blocks, kpi: { notes: notes.length, docs: docs.length } };
+  return { blocks, kpi: { notes: notesMade.length, docs: docs.length } };
+}
+
+function lapSelfDevBlocks(p) {
+  const sheets = loadSelfDev().filter((s) => lapInRange(localIso(new Date(Number(s.updatedAt) || 0)), p))
+    .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
+  const rows = sheets.slice(0, 12).map((s) => [sdMethodName(s.method), sdTitle(s), sdSummary(s) || '-', lapDateId(new Date(Number(s.updatedAt) || 0))]);
+  return {
+    blocks: [{ type: 'table', head: [{ t: 'Metode', w: 0.24 }, { t: 'Judul', w: 0.28 }, { t: 'Hasil', w: 0.3 }, { t: 'Diperbarui', w: 0.18 }], rows, empty: 'Belum ada metode yang dipakai pada periode ini.' }],
+    kpi: { sheets: sheets.length },
+  };
 }
 
 function lapAiBlocks(text) {
@@ -205,16 +226,17 @@ function lapBuildModel() {
   const p = lapPeriod();
   const sections = [];
   const agg = {};
-  if (lapSections.has('activity')) { const r = lapActivityBlocks(p); sections.push({ key: 'activity', title: 'Activity', blocks: r.blocks }); agg.activity = r.kpi; }
-  if (lapSections.has('goals')) { const r = lapGoalsBlocks(p); sections.push({ key: 'goals', title: 'Goals & Habit', blocks: r.blocks }); agg.goals = r.kpi; }
-  if (lapSections.has('org')) { const r = lapOrgBlocks(p); sections.push({ key: 'org', title: 'Organization', blocks: r.blocks }); agg.org = r.kpi; }
+  if (lapSections.has('activity')) { const r = lapActivityBlocks(p); sections.push({ key: 'activity', title: 'Aktivitas', blocks: r.blocks }); agg.activity = r.kpi; }
+  if (lapSections.has('goals')) { const r = lapGoalsBlocks(p); sections.push({ key: 'goals', title: 'Goals & Kebiasaan', blocks: r.blocks }); agg.goals = r.kpi; }
+  if (lapSections.has('selfdev')) sections.push({ key: 'selfdev', title: 'Pengembangan Diri', blocks: lapSelfDevBlocks(p).blocks });
+  if (lapSections.has('org')) { const r = lapOrgBlocks(p); sections.push({ key: 'org', title: 'Catatan & Dokumen', blocks: r.blocks }); agg.org = r.kpi; }
   if (lapAiText.trim()) sections.push({ key: 'ai', title: `Analisis AI (MiawAI${lapAiMeta && lapAiMeta.model ? ` · ${lapAiMeta.model}` : ''})`, blocks: lapAiBlocks(lapAiText) });
   const now = new Date();
   const kpis = [
-    { label: 'Tugas selesai', value: agg.activity ? `${agg.activity.done}/${agg.activity.tasks}` : '-', note: agg.activity ? `${agg.activity.pct}% dari tugas periode ini` : 'Activity tidak disertakan' },
-    { label: 'Progres goals', value: agg.goals ? `${agg.goals.avgGoal}%` : '-', note: agg.goals ? `${agg.goals.activeGoals} goals aktif` : 'Goals & Habit tidak disertakan' },
-    { label: 'Capaian habit', value: agg.goals ? `${agg.goals.habitAvg}%` : '-', note: agg.goals ? 'rata-rata periode ini' : 'Goals & Habit tidak disertakan' },
-    { label: 'Catatan & dokumen', value: `${agg.org ? agg.org.notes : 0}/${agg.org ? agg.org.docs : 0}`, note: agg.org ? 'catatan baru / dokumen baru' : 'Organization tidak disertakan' },
+    { label: 'Kegiatan selesai', value: agg.activity ? `${agg.activity.done}/${agg.activity.tasks}` : '-', note: agg.activity ? `${agg.activity.pct}% dari periode ini` : 'Aktivitas tidak disertakan' },
+    { label: 'Progres goals', value: agg.goals ? `${agg.goals.avgGoal}%` : '-', note: agg.goals ? `${agg.goals.activeGoals} goals aktif` : 'Goals & Kebiasaan tidak disertakan' },
+    { label: 'Capaian kebiasaan', value: agg.goals ? `${agg.goals.habitAvg}%` : '-', note: agg.goals ? 'rata-rata periode ini' : 'Goals & Kebiasaan tidak disertakan' },
+    { label: 'Catatan & dokumen', value: `${agg.org ? agg.org.notes : 0}/${agg.org ? agg.org.docs : 0}`, note: agg.org ? 'catatan baru / dokumen baru' : 'Catatan & Dokumen tidak disertakan' },
   ];
   return {
     title: 'Laporan Miaw Tracker',
@@ -314,13 +336,12 @@ function renderLaporanView() {
   const aiBody = lapAiBusy
     ? '<div class="lap-ai-wait"><span class="miaw-typing"><i></i><i></i><i></i></span><span>Menyusun analisis dari data laporan…</span></div>'
     : (lapAiText.trim()
-      ? `<div class="lap-ai-body">${miawSimpleMarkdown(lapAiText)}</div>${lapAiMeta ? `<div class="lap-ai-meta">Model ${escapeHtml(lapAiMeta.model)} · ${escapeHtml(new Date(lapAiMeta.at).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }))}</div>` : ''}`
+      ? `<div class="lap-ai-body" data-no-i18n>${miawSimpleMarkdown(lapAiText)}</div>${lapAiMeta ? `<div class="lap-ai-meta">Model ${escapeHtml(lapAiMeta.model)} · ${escapeHtml(new Date(lapAiMeta.at).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }))}</div>` : ''}`
       : '<div class="lap-empty">Belum ada analisis AI. Klik “Buat analisis AI” untuk merangkum temuan penting + rekomendasi dari data periode ini.</div>');
   const sectionsHtml = model.sections.map((sec) => `
     <section class="panel lap-card">
       <div class="lap-card-head">
         <h2><span class="lap-dot"></span>${escapeHtml(sec.title)}</h2>
-        <small>${sec.blocks.length} blok data</small>
       </div>
       ${lapBlocksHtml(sec.blocks)}
     </section>`).join('');
@@ -330,18 +351,18 @@ function renderLaporanView() {
         <div class="lap-hero-top">
           <div>
             <h2>Laporan lengkap</h2>
-            <small>Activity · Goals &amp; Habit · Organization — siap diunduh PDF/DOC</small>
+            <small>Rangkuman semua menu, bisa diunduh sebagai PDF atau Word</small>
           </div>
           <div class="lap-seg">${modeChips}</div>
         </div>
         <div class="lap-chips">
-          <button type="button" class="lap-toggle ${allOn ? 'on' : ''}" data-lap-all="1">${allOn ? 'Semua modul aktif' : `${lapSections.size}/${LAP_SECTIONS.length} modul`}</button>
+          <button type="button" class="lap-toggle ${allOn ? 'on' : ''}" data-lap-all="1">${allOn ? 'Semua bagian' : `${lapSections.size}/${LAP_SECTIONS.length} bagian`}</button>
           ${sectionChips}
         </div>
         <div class="lap-kpis lap-kpis-hero">${model.kpis.map((k) => `<div class="lap-kpi"><span>${escapeHtml(k.label)}</span><b>${escapeHtml(k.value)}</b><small>${escapeHtml(k.note)}</small></div>`).join('')}</div>
         <div class="lap-actions">
           <button type="button" class="lap-btn" data-lap-dl="pdf">${uiIcon('download')} Unduh PDF</button>
-          <button type="button" class="lap-btn ghost" data-lap-dl="doc">${uiIcon('download')} Unduh DOC</button>
+          <button type="button" class="lap-btn ghost" data-lap-dl="doc">${uiIcon('download')} Unduh Word (DOC)</button>
           <span class="lap-hint">Isi laporan mengikuti data tiap menu pada periode ${escapeHtml(model.period.label)}.</span>
         </div>
       </section>
@@ -358,7 +379,9 @@ function renderLaporanView() {
         ${aiBody}
       </section>
 
-      ${sectionsHtml || '<section class="panel lap-card"><div class="lap-empty">Pilih minimal satu modul untuk menyusun laporan.</div></section>'}
+      ${sectionsHtml || '<section class="panel lap-card"><div class="lap-empty">Pilih minimal satu bagian untuk menyusun laporan.</div></section>'}
+
+      ${backupCardHtml()}
     </div>
   `;
 }
@@ -603,7 +626,7 @@ function lapPdfBytes(model) {
   pages = pages.map((content, i) => {
     const foot = [
       `${col(C.line, false)} 0.7 w ${nf(M)} ${nf(M + 14)} m ${nf(PW - M)} ${nf(M + 14)} l S`,
-      `BT ${col(C.mut, true)} /F1 7.6 Tf ${nf(M)} ${nf(M + 2)} Td (${esc('Laporan otomatis Miaw Tracker - data diambil dari modul Activity, Goals & Habit, dan Organization.')}) Tj ET`,
+      `BT ${col(C.mut, true)} /F1 7.6 Tf ${nf(M)} ${nf(M + 2)} Td (${esc('Laporan otomatis Miaw Tracker - data diambil dari semua tab di tracker.')}) Tj ET`,
       `BT ${col(C.mut, true)} /F2 7.6 Tf ${nf(PW - M - 60)} ${nf(M + 2)} Td (${esc(`Halaman ${i + 1} dari ${pages.length}`)}) Tj ET`,
     ].join('\n');
     return `${content}\n${foot}`;
@@ -679,7 +702,7 @@ table { mso-table-lspace: 0; mso-table-rspace: 0; }
 <h2 style="font-size:13pt;color:#67564a;border-left:4px solid #ea8a2f;padding-left:8px;margin:18px 0 8px">Ringkasan periode</h2>
 ${kpiHtml(model.kpis || [])}
 ${body}
-<p style="font-size:8.5pt;color:#8a7c6d;border-top:1px solid #e7e0d4;padding-top:8px;margin-top:18px">Laporan dibuat otomatis oleh Miaw Tracker dari data modul Activity, Goals &amp; Habit, dan Organization.</p>
+<p style="font-size:8.5pt;color:#8a7c6d;border-top:1px solid #e7e0d4;padding-top:8px;margin-top:18px">Laporan dibuat otomatis oleh Miaw Tracker dari semua tab di tracker.</p>
 </body></html>`;
 }
 /* == LAPORAN DOC ENGINE END == */

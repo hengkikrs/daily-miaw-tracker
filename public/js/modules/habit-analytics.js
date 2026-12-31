@@ -32,9 +32,11 @@ function habitPeriodStripHtml() {
   const years = buildYearOptions();
   const months = MONTHS.map((month, monthIndex) => {
     const isOn = monthIndex === period.monthIndex;
-    const average = calculateMonthStats(period.year, monthIndex).average;
+    // Angka yang sama dengan Dashboard dan laporan: dihitung dari yang sudah lewat, bukan sebulan penuh.
+    const stats = calculateMonthStats(period.year, monthIndex);
+    const average = stats.pace;
     const tone = isOn ? 'mint' : HABIT_MONTH_TONES[monthIndex % HABIT_MONTH_TONES.length];
-    return `<button type="button" class="habit-period-month tone-${tone}${isOn ? ' on' : ''}" data-habit-period="${monthIndex}" aria-pressed="${isOn}"><span>${month.slice(0, 3)}</span><em>${compactPercent(average)}</em><i class="habit-period-bar" aria-hidden="true"><i style="width:${clamp(average, 0, 100)}%"></i></i>${isOn ? art('sprig', 'habit-period-sprig') : ''}</button>`;
+    return `<button type="button" class="habit-period-month tone-${tone}${isOn ? ' on' : ''}" data-habit-period="${monthIndex}" aria-pressed="${isOn}"><span>${month.slice(0, 3)}</span><em>${stats.hasPace ? compactPercent(average) : '–'}</em><i class="habit-period-bar" aria-hidden="true"><i style="width:${clamp(average, 0, 100)}%"></i></i>${isOn ? art('sprig', 'habit-period-sprig') : ''}</button>`;
   }).join('');
   return `
     <section class="panel habit-period-panel">
@@ -43,7 +45,7 @@ function habitPeriodStripHtml() {
         <div>
           <span class="habit-period-tag">Riwayat kebiasaan</span>
           <h2>${MONTHS[period.monthIndex]} ${period.year} ${art('swirl', 'habit-period-swirl')}</h2>
-          <p>Pilih bulan untuk melihat riwayat centang. Bulan berjalan dipakai sebagai default.</p>
+          <p>Pilih bulan untuk melihat riwayat centang.</p>
         </div>
         <label class="habit-period-year">
           <span>Tahun</span>
@@ -130,6 +132,29 @@ function dailyPointSummary(dailyRates, year, monthIndex) {
   };
 }
 
+// Capaian kebiasaan "sampai hari ini". Tanggal yang belum tiba tidak dihitung gagal;
+// hari/minggu berjalan baru ikut dihitung bila sudah dicentang, dan kebiasaan yang
+// baru dibuat di tengah bulan tidak dinilai untuk hari sebelum dibuat.
+function habitPace(year, monthIndex) {
+  const now = new Date();
+  const gap = (year * 12 + monthIndex) - (now.getFullYear() * 12 + now.getMonth());
+  if (gap > 0) return { pct: 0, has: false };
+  const slotOf = (categoryKey, day) => (categoryKey === 'daily' ? day - 1 : categoryKey === 'monthly' ? 0 : Math.floor((day - 1) / 7));
+  let got = 0;
+  let max = 0;
+  getAllHabits(ensureMonth(year, monthIndex)).forEach((habit) => {
+    const count = slotCountFor(habit.categoryKey, year, monthIndex);
+    const points = habitPoints(habit, habit.categoryKey);
+    const current = gap < 0 ? count : slotOf(habit.categoryKey, now.getDate());
+    const born = new Date(Number(habit.createdAt) || 0);
+    const start = born.getFullYear() === year && born.getMonth() === monthIndex ? slotOf(habit.categoryKey, born.getDate()) : 0;
+    for (let i = 0; i < count && i <= current; i += 1) {
+      if (habit.slots[i]) { got += points; max += points; } else if (i >= start && i < current) max += points;
+    }
+  });
+  return { pct: max ? (got / max) * 100 : 0, has: max > 0 };
+}
+
 function calculateMonthStats(year, monthIndex) {
   const monthData = ensureMonth(year, monthIndex);
   const habits = getAllHabits(monthData);
@@ -148,8 +173,11 @@ function calculateMonthStats(year, monthIndex) {
   const checkedSlots = rows.reduce((sum, row) => sum + row.checkedSlots, 0);
   const totalSlots = rows.reduce((sum, row) => sum + row.totalSlots, 0);
   const activeDailyHabits = monthData.categories.daily.filter((habit) => habit.active).length;
+  const pace = habitPace(year, monthIndex);
 
   return {
+    pace: pace.pct,
+    hasPace: pace.has,
     monthIndex,
     monthName: MONTHS[monthIndex],
     totalHabits,
@@ -166,11 +194,13 @@ function calculateMonthStats(year, monthIndex) {
 function calculateYearStats(year) {
   ensureYear(year);
   const months = MONTHS.map((_, monthIndex) => calculateMonthStats(year, monthIndex));
-  const yearAverage = months.length === 0
+  // hanya bulan yang sudah berjalan dan berisi kebiasaan yang ikut dirata-rata
+  const tracked = months.filter((month) => month.hasPace);
+  const yearAverage = tracked.length === 0
     ? 0
-    : months.reduce((sum, month) => sum + month.average, 0) / months.length;
-  const bestMonth = months.reduce((best, month) => (
-    !best || month.average > best.average ? month : best
+    : tracked.reduce((sum, month) => sum + month.pace, 0) / tracked.length;
+  const bestMonth = tracked.reduce((best, month) => (
+    month.pace > 0 && (!best || month.pace > best.pace) ? month : best
   ), null);
   const totalHabits = months.reduce((sum, month) => sum + month.totalHabits, 0);
   const checkedSlots = months.reduce((sum, month) => sum + month.checkedSlots, 0);
@@ -228,9 +258,12 @@ function renderDailyPercentStrip(dailyRates, year, monthIndex) {
     return '<div class="daily-strip empty">Belum ada kebiasaan harian.</div>';
   }
 
+  const now = new Date();
+  const isFuture = (index) => new Date(year, monthIndex, index + 1) > now;
   return `
     <div class="daily-strip" aria-label="Strip tingkat penyelesaian harian ${MONTHS[monthIndex]}">
-      ${dailyRates.map((day, index) => `
+      ${dailyRates.map((day, index) => isFuture(index) ? `
+        <div class="day-score is-future"><strong aria-hidden="true">–</strong><span>${index + 1}</span></div>` : `
         <div class="day-score ${scoreClass(day.progress)}" title="${index + 1} ${MONTHS[monthIndex]} ${year}: ${roundPercent(day.progress)}%">
           <strong>${compactPercent(day.progress)}</strong>
           <span>${index + 1}</span>
@@ -296,7 +329,8 @@ function renderMetric(label, value, note, tone) {
   `;
 }
 
-function renderTrendChart(monthStats) {
+function renderTrendChart(monthStats, lastIndex = monthStats.length - 1) {
+  // bulan setelah lastIndex belum terjadi: labelnya tampil, garisnya tidak
   // ui94: di layar HP chart digambar dengan geometri sempit supaya muat tanpa scroll samping
   const narrow = isNarrowLayout();
   const width = narrow ? 330 : 760;
@@ -311,11 +345,12 @@ function renderTrendChart(monthStats) {
   const xStep = plotWidth / (monthStats.length - 1);
   const points = monthStats.map((month, index) => {
     const x = left + (index * xStep);
-    const y = top + plotHeight - ((clamp(month.average, 0, 100) / 100) * plotHeight);
+    const y = top + plotHeight - ((clamp(month.pace, 0, 100) / 100) * plotHeight);
     return { x, y, month };
   });
-  const polyline = points.map((point) => `${point.x},${point.y}`).join(' ');
-  const area = `${left},${top + plotHeight} ${polyline} ${left + plotWidth},${top + plotHeight}`;
+  const past = points.slice(0, lastIndex + 1);
+  const polyline = past.map((point) => `${point.x},${point.y}`).join(' ');
+  const area = `${left},${top + plotHeight} ${polyline} ${past[past.length - 1].x},${top + plotHeight}`;
 
   return `
     <div class="chart-scroll">
@@ -333,8 +368,8 @@ function renderTrendChart(monthStats) {
         <polyline class="chart-line" points="${polyline}"></polyline>
         ${points.map((point, index) => `
           <g class="chart-point">
-            <circle cx="${point.x}" cy="${point.y}" r="5"></circle>
-            ${!narrow || index % 2 === 0 ? `<text x="${point.x}" y="${point.y - 12}" text-anchor="middle">${compactPercent(point.month.average)}</text>` : ''}
+            ${index <= lastIndex ? `<circle cx="${point.x}" cy="${point.y}" r="5"></circle>` : ''}
+            ${index <= lastIndex && (!narrow || index % 2 === 0) ? `<text x="${point.x}" y="${point.y - 12}" text-anchor="middle">${compactPercent(point.month.pace)}</text>` : ''}
             <text class="chart-month" x="${point.x}" y="${height - 14}" text-anchor="middle">${MONTHS[index].slice(0, 3)}</text>
           </g>
         `).join('')}
@@ -348,11 +383,15 @@ function renderHabitsTab(year, monthIndex) {
   const dailyRates = calculateDailyRates(monthData, year, monthIndex);
   const focusDayIndex = focusedDayIndex(year, monthIndex);
   const totalHabits = CATEGORY_ORDER.reduce((s, k) => s + ((monthData.categories || {})[k] || []).length, 0);
+  const prev = totalHabits === 0 ? habitCopyPrevSource(year, monthIndex) : null;
   const emptyState = totalHabits === 0
     ? `<section class="panel habit-empty"><div class="empty-state">
         ${art('cat-wave', 'habit-empty-cat')}
         <h2>Belum ada kebiasaan di ${MONTHS[monthIndex]} ${year}</h2>
-        <p>Tambahkan kebiasaan pertamamu lewat form di bawah — harian, mingguan, atau bulanan.</p>
+        ${prev
+          ? `<p>Setiap bulan dimulai dengan lembar baru. Kamu punya ${prev.habits.length} kebiasaan di ${MONTHS[prev.monthIndex]} ${prev.year}. Mau dipakai lagi?</p>
+        <button class="primary-button" type="button" data-action="habit-copy-prev">Salin dari ${MONTHS[prev.monthIndex]} ${prev.year}</button>`
+          : '<p>Tulis satu kebiasaan kecil di form atas, misalnya “Minum air putih setelah bangun”. Setelah itu centang setiap kali kamu melakukannya.</p>'}
       </div></section>`
     : '';
 
@@ -375,8 +414,8 @@ function renderHabitsTab(year, monthIndex) {
             <input name="name" type="text" maxlength="80" placeholder="Tambah kebiasaan baru" autocomplete="off" required />
           </label>
           <label class="habit-points-field">
-            <span>Poin</span>
-            <input name="points" type="number" min="1" max="100" step="1" placeholder="Auto" />
+            <span>Poin (opsional)</span>
+            <input name="points" type="number" min="1" max="100" step="1" placeholder="Otomatis" title="Makin besar poinnya, makin besar pengaruhnya ke persentase" />
           </label>
           <button class="primary-button" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Tambah Kebiasaan</span></button>
           <button class="danger-button" type="button" data-action="reset-month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg><span>Reset Centang</span></button>
@@ -384,11 +423,11 @@ function renderHabitsTab(year, monthIndex) {
         </form>
       </section>
 
+      ${emptyState || `
       ${renderHabitSection('daily', monthData, year, monthIndex, dailyRates, focusDayIndex)}
       ${renderHabitSection('weekly', monthData, year, monthIndex, null, focusDayIndex)}
       ${renderHabitSection('specificWeekly', monthData, year, monthIndex, null, focusDayIndex)}
-      ${renderHabitSection('monthly', monthData, year, monthIndex, null, focusDayIndex)}
-      ${emptyState}
+      ${renderHabitSection('monthly', monthData, year, monthIndex, null, focusDayIndex)}`}
     </div>
   `;
 }
@@ -405,4 +444,3 @@ let miawMessages = [];   // {role, content, files?:[names]} — sesi ini saja; r
 let miawBusy = false;
 let miawFiles = [];       // {name, text} terlampir ke pesan berikutnya
 let miawDraft = '';
-let miawContextSent = false;

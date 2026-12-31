@@ -52,7 +52,10 @@ function jadwalItems(iso) {
     .filter((e) => e.date === iso)
     .map((e) => ({ srcId: e.id, jadwalEv: true, time: e.time || '', title: e.title, sub: e.category || '', color: jadwalCatColor(e.category), kind: e.kind === 'task' ? 'task' : 'event', done: !!e.done }));
   loadTasks().forEach((t) => {
-    if (t.date === iso) items.push({ srcId: t.id, jadwalEv: false, time: t.time || '', title: t.title, sub: [t.project, t.tag].filter(Boolean).join(' · ') || 'Task', color: jadwalCatColor(t.tag || t.project), kind: 'task', done: !!t.done });
+    if (t.date === iso) items.push({ srcId: t.id, jadwalEv: false, time: t.time || '', title: t.title, sub: [t.project, t.tag].filter(Boolean).join(' · ') || 'Tugas', color: jadwalCatColor(t.tag || t.project), kind: 'task', done: !!t.done });
+  });
+  loadDailyTasks().forEach((t) => {
+    if (t && t.id && t.date === iso) items.push({ srcId: t.id, jadwalEv: false, dailyEv: true, time: t.time || '', title: t.title, sub: ['Kegiatan', t.category].filter(Boolean).join(' · '), color: jadwalCatColor(t.category), kind: 'task', done: !!t.done });
   });
   // deadline goal ikut tampil di kalender
   loadGoals().forEach((g) => {
@@ -77,7 +80,7 @@ function jadwalMonthGrid() {
 
 function jadwalDayTitle(iso) {
   const d = new Date(`${iso}T00:00:00`);
-  return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return d.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 function jadwalRowHtml(it) {
@@ -88,13 +91,15 @@ function jadwalRowHtml(it) {
       : `<span class="jadwal-dot" style="background:${it.color}"></span>`;
   const isTask = it.kind === 'task';
   const check = isTask
-    ? `<label class="task-check-wrap" title="Tandai selesai"><input class="task-check" type="checkbox" ${it.done ? 'checked' : ''} data-jadwal-check="${it.srcId}" data-src="${it.jadwalEv ? 'j' : 't'}" /></label>`
+    ? `<label class="task-check-wrap" title="Tandai selesai"><input class="task-check" type="checkbox" ${it.done ? 'checked' : ''} data-jadwal-check="${it.srcId}" data-src="${it.jadwalEv ? 'j' : it.dailyEv ? 'd' : 't'}" aria-label="Tandai selesai" /></label>`
     : '';
   const open = it.goalDue
     ? `data-jadwal-goal="${it.srcId}"`
     : it.jadwalEv
       ? `data-jadwal-ev="${it.srcId}"`
-      : `data-jadwal-task="${it.srcId}"`;
+      : it.dailyEv
+        ? `data-daily-open="${it.srcId}"`
+        : `data-jadwal-task="${it.srcId}"`;
   return `<div class="jadwal-row${it.done ? ' done' : ''}" ${open} role="button" tabindex="0" aria-label="Buka ${escapeHtml(it.title)}">
       <span class="jadwal-time">${escapeHtml(it.time || '—')}</span>
       ${dot}
@@ -114,13 +119,13 @@ function renderJadwalView() {
 
   const addForm = jadwalAdding ? `
     <form class="jadwal-add-card" id="jadwalAddForm">
-      <div class="jadwal-add-head"><span>${jadwalEditingId ? 'Edit Jadwal' : 'Tambah Jadwal'}</span><button type="button" class="task-add-x" data-jadwal-cancel aria-label="Batal">×</button></div>
+      <div class="jadwal-add-head"><span>${jadwalEditingId ? 'Ubah Jadwal' : 'Tambah Jadwal'}</span><button type="button" class="task-add-x" data-jadwal-cancel aria-label="Batal">×</button></div>
       <input name="title" type="text" maxlength="80" placeholder="Judul jadwal…" autocomplete="off" required value="${jadwalEditingId ? escapeHtml((loadJadwalEvents().find((x) => x.id === jadwalEditingId) || {}).title || '') : ''}" />
       <div class="jadwal-add-grid">
         <label><span>Tanggal</span><input name="date" type="date" value="${escapeHtml((jadwalEditingId && (loadJadwalEvents().find((x) => x.id === jadwalEditingId) || {}).date) || jadwalSelIso)}" /></label>
-        <label><span>Jam</span><input name="time" type="time" value="${jadwalEditingId ? escapeHtml((loadJadwalEvents().find((x) => x.id === jadwalEditingId) || {}).time || '09:00') : '09:00'}" /></label>
-        <label><span>Kategori</span><input name="category" type="text" maxlength="24" placeholder="Kantor" autocomplete="off" list="jadwalCats" value="${jadwalEditingId ? escapeHtml((loadJadwalEvents().find((x) => x.id === jadwalEditingId) || {}).category || '') : ''}" /></label>
-        <label><span>Tipe</span><select name="kind"><option value="event" ${jadwalEditingId && (loadJadwalEvents().find((x) => x.id === jadwalEditingId) || {}).kind !== 'task' ? 'selected' : ''}>Event</option><option value="task" ${jadwalEditingId && (loadJadwalEvents().find((x) => x.id === jadwalEditingId) || {}).kind === 'task' ? 'selected' : ''}>Task</option></select></label>
+        <label><span>Jam (opsional)</span><input name="time" type="time" value="${jadwalEditingId ? escapeHtml((loadJadwalEvents().find((x) => x.id === jadwalEditingId) || {}).time || '') : ''}" /></label>
+        <label><span>Kategori</span><input name="category" type="text" maxlength="24" placeholder="cth. Kantor" autocomplete="off" list="jadwalCats" value="${jadwalEditingId ? escapeHtml((loadJadwalEvents().find((x) => x.id === jadwalEditingId) || {}).category || '') : ''}" /></label>
+        <label><span>Jenis</span><select name="kind"><option value="event" ${jadwalEditingId && (loadJadwalEvents().find((x) => x.id === jadwalEditingId) || {}).kind !== 'task' ? 'selected' : ''}>Acara</option><option value="task" ${jadwalEditingId && (loadJadwalEvents().find((x) => x.id === jadwalEditingId) || {}).kind === 'task' ? 'selected' : ''}>Tugas (bisa dicentang)</option></select></label>
       </div>
       <datalist id="jadwalCats">${Object.keys(JADWAL_COLORS).map((c) => `<option value="${c}"></option>`).join('')}</datalist>
       <button class="primary-button jadwal-add-save" type="submit">Simpan</button>
@@ -134,24 +139,25 @@ function renderJadwalView() {
       if (!iso) return '<span class="jadwal-cell empty"></span>';
       const items = jadwalItems(iso);
       const dots = items.slice(0, 3).map((it) => (it.kind === 'task'
-        ? `<span class="jadwal-mdot ring" style="--jc:${it.color}" title="Task"></span>`
+        ? `<span class="jadwal-mdot ring" style="--jc:${it.color}" title="Tugas"></span>`
         : it.kind === 'goal'
           ? `<span class="jadwal-mdot goal" style="--jc:${it.color}" title="Deadline goal"></span>`
-          : `<span class="jadwal-mdot" style="background:${it.color}" title="Agenda"></span>`)).join('');
+          : `<span class="jadwal-mdot" style="background:${it.color}" title="Acara"></span>`)).join('');
       const sel = iso === jadwalSelIso ? ' sel' : '';
       const today = iso === taskTodayIso() ? ' today' : '';
       return `<button type="button" class="jadwal-cell${sel}${today}" data-jadwal-day="${iso}"><span>${Number(iso.slice(8))}</span><span class="jadwal-mdots">${dots}</span></button>`;
     }).join('');
     body = `
       <div class="jadwal-legend">
-        <span><i class="jadwal-mdot ring" style="--jc:var(--blue)"></i> Task</span>
+        <span><i class="jadwal-mdot ring" style="--jc:var(--blue)"></i> Tugas &amp; kegiatan</span>
         <span><i class="jadwal-mdot goal" style="--jc:var(--violet)"></i> Deadline goal</span>
-        <span><i class="jadwal-mdot" style="background:var(--orange)"></i> Agenda</span>
+        <span><i class="jadwal-mdot" style="background:var(--orange)"></i> Acara</span>
       </div>
       <div class="jadwal-card">
         <div class="jadwal-month-head">
           <span class="jadwal-month-label">${monthLabel}</span>
           <span class="jadwal-month-nav">
+            ${jadwalMonthOffset !== 0 || jadwalSelIso !== taskTodayIso() ? '<button type="button" class="small-button" data-jadwal-today>Hari ini</button>' : ''}
             <button type="button" class="jadwal-navbtn" data-jadwal-prev aria-label="Bulan sebelumnya">‹</button>
             <button type="button" class="jadwal-navbtn" data-jadwal-next aria-label="Bulan berikutnya">›</button>
           </span>
@@ -161,13 +167,15 @@ function renderJadwalView() {
       </div>
       <h2 class="jadwal-day-title">${jadwalDayTitle(jadwalSelIso)}</h2>
       <div class="jadwal-card jadwal-list">
-        ${jadwalItems(jadwalSelIso).length ? jadwalItems(jadwalSelIso).map(jadwalRowHtml).join('') : '<p class="task-empty">Tidak ada jadwal pada hari ini.</p>'}
+        ${jadwalItems(jadwalSelIso).length ? jadwalItems(jadwalSelIso).map(jadwalRowHtml).join('') : '<p class="task-empty">Belum ada apa-apa di tanggal ini. Tekan + untuk menambah.</p>'}
       </div>`;
   } else {
     const today = taskTodayIso();
     const isoSet = new Set();
     loadJadwalEvents().forEach((e) => { if (e.date >= today) isoSet.add(e.date); });
     loadTasks().forEach((t) => { if (t.date && t.date >= today) isoSet.add(t.date); });
+    loadDailyTasks().forEach((t) => { if (t && t.id && t.date >= today) isoSet.add(t.date); });
+    loadGoals().forEach((g) => { if (g.deadline >= today) isoSet.add(g.deadline); });
     const isos = [...isoSet].sort();
     body = `<div class="jadwal-card jadwal-list">
         ${isos.length ? isos.map((iso) => `
@@ -200,6 +208,7 @@ function handleJadwalAction(btn) {
     renderShell();
     return true;
   }
+  if (btn.matches('[data-jadwal-today]')) { jadwalMonthOffset = 0; jadwalSelIso = taskTodayIso(); renderShell(); return true; }
   if (btn.matches('[data-jadwal-prev]')) { jadwalMonthOffset -= 1; renderShell(); return true; }
   if (btn.matches('[data-jadwal-next]')) { jadwalMonthOffset += 1; renderShell(); return true; }
   if (btn.matches('[data-jadwal-day]')) {
@@ -212,7 +221,7 @@ function handleJadwalAction(btn) {
   if (btn.matches('[data-jadwal-del]')) {
     const list = loadJadwalEvents();
     const ev = list.find((x) => x.id === btn.dataset.jadwalDel);
-    if (!ev || !window.confirm(`Hapus jadwal "${ev.title}"?`)) return true;
+    if (!ev || !askConfirm(`Hapus jadwal "${ev.title}"?`)) return true;
     saveJadwalEvents(list.filter((x) => x !== ev));
     jadwalAdding = false;
     jadwalEditingId = null;
@@ -223,13 +232,16 @@ function handleJadwalAction(btn) {
   if (btn.matches('[data-jadwal-check]')) {
     // checkbox di baris jadwal: tandai selesai (task rutin) / tandai event selesai (log jadwal)
     const id = btn.dataset.jadwalCheck;
+    const on = btn.checked;
     if (btn.dataset.src === 't') {
       const t = loadTasks().find((x) => x.id === id);
-      if (t) { t.done = btn.checked; saveTasks(); }
+      if (t) { taskSetDone(t, on); saveTasks(); }
+    } else if (btn.dataset.src === 'd') {
+      dailySetTaskDone(id, on);
     } else {
       const evs = loadJadwalEvents();
       const ev = evs.find((x) => x.id === id);
-      if (ev) { ev.done = btn.checked; saveJadwalEvents(evs); }
+      if (ev) { ev.done = on; saveJadwalEvents(evs); }
     }
     renderShell();
     return true;
@@ -243,12 +255,7 @@ function handleJadwalAction(btn) {
     return true;
   }
   if (btn.matches('[data-jadwal-task]')) {
-    // task project (dari modul task lama) → detail task
-    taskDetailId = btn.dataset.jadwalTask;
-    activeView = 'task';
-    state.selectedView = 'task';
-    saveState();
-    renderShell();
+    openTaskDetail(btn.dataset.jadwalTask);
     return true;
   }
   return false;

@@ -14,17 +14,36 @@ const DAILY_ROUTINES = [
   { id: 'r5', title: 'Planning mingguan', time: '07:00', icon: '🗓️', priority: 'med', days: 'monday', note: '' },
   { id: 'r6', title: 'Bersih-bersih rumah', time: '08:00', icon: '🧹', priority: 'low', days: 'sunday', note: '' },
 ];
-const DAILY_ROUTINE_DAYS = [
+// Nilai `days` rutinitas: everyday | weekdays | weekend | 'd:1,3' (0 = Minggu).
+// 'monday' dan 'sunday' adalah nilai lama yang tetap dikenali.
+const DAILY_DAY_MODES = [
   ['everyday', 'Setiap hari'],
   ['weekdays', 'Senin–Jumat'],
   ['weekend', 'Sabtu & Minggu'],
-  ['monday', 'Setiap Senin'],
-  ['sunday', 'Setiap Minggu'],
+  ['custom', 'Pilih hari sendiri'],
 ];
+const DAILY_DOW_NAMES = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+// Pecah nilai `days` menjadi pilihan di form.
+function dailyDaysParts(days) {
+  const v = String(days || 'everyday');
+  if (v === 'monday') return { mode: 'custom', dows: [1] };
+  if (v === 'sunday') return { mode: 'custom', dows: [0] };
+  if (v.startsWith('d:')) return { mode: 'custom', dows: v.slice(2).split(',').filter(Boolean).map(Number) };
+  return { mode: DAILY_DAY_MODES.some(([k]) => k === v) ? v : 'everyday', dows: [] };
+}
+
+function dailyDaysLabel(days) {
+  const p = dailyDaysParts(days);
+  if (p.mode !== 'custom') return DAILY_DAY_MODES.find(([k]) => k === p.mode)[1];
+  return [1, 2, 3, 4, 5, 6, 0].filter((d) => p.dows.includes(d)).map((d) => DAILY_DOW_NAMES[d]).join(', ');
+}
 let dailyTab = 'today';        // today | rutin | selesai
 let dailyAdding = false;
 let dailyDraft = null;
 let dailyDetailId = null;
+let dailyDetailFrom = null;         // halaman asal bila detail dibuka dari tab lain
+let dailyLaterAll = false;          // daftar "Mendatang" ditampilkan penuh
 let dailyEditingRoutineId = null;   // id rutinitas yang sedang diubah (null = tambah baru)
 let dailyEditingTaskId = null;      // id kegiatan sekali (agenda hari ini) yang sedang diubah
 let dailyAddKind = 'rutin';         // rutin | sekali  (jenis yang ditambahkan form)
@@ -43,9 +62,8 @@ function dailyRoutineApplies(r, iso) {
   if (r.days === 'everyday') return true;
   if (r.days === 'weekdays') return dow >= 1 && dow <= 5;
   if (r.days === 'weekend') return dow === 0 || dow === 6;
-  if (r.days === 'monday') return dow === 1;
-  if (r.days === 'sunday') return dow === 0;
-  return true;
+  const p = dailyDaysParts(r.days);
+  return p.mode === 'custom' ? p.dows.includes(dow) : true;
 }
 
 function loadDailyTasks() {
@@ -156,10 +174,16 @@ function dailySubmitAdd(form) {
   const priority = val('priority') || 'med';
   const category = val('category') || 'Umum';
   const kind = val('kind') === 'sekali' ? 'sekali' : 'rutin';
+  const date = val('date') || dailyTodayIso();
+  let days = val('days') || 'everyday';
+  if (days === 'custom') {
+    const dows = [...form.querySelectorAll('[name=dow]:checked')].map((x) => Number(x.value));
+    if (kind === 'rutin' && !dows.length) { showToast('Pilih minimal satu hari.', true); return; }
+    days = dows.length === 7 ? 'everyday' : `d:${dows.join(',')}`;
+  }
 
   if (kind === 'rutin') {
     const list = loadDailyRoutines().slice();
-    const days = val('days') || 'everyday';
     if (dailyEditingRoutineId) {
       const idx = list.findIndex((r) => r.id === dailyEditingRoutineId);
       if (idx >= 0) list[idx] = { ...list[idx], title, icon, time, priority, days, category };
@@ -171,7 +195,6 @@ function dailySubmitAdd(form) {
       showToast('Rutinitas ditambahkan.');
     }
   } else if (dailyEditingTaskId) {
-    // ubah kegiatan sekali (agenda hari ini / mendatang) — tanggal tidak diubah
     const store = loadDailyTasks();
     const t = store.find((x) => x.id === dailyEditingTaskId);
     if (t) {
@@ -180,6 +203,7 @@ function dailySubmitAdd(form) {
       t.time = time;
       t.priority = priority;
       t.category = category;
+      t.date = date;
       logTaskActivity(t, 'Detail kegiatan diperbarui');
       saveDailyTasks(store);
       showToast('Kegiatan diperbarui.');
@@ -193,14 +217,14 @@ function dailySubmitAdd(form) {
       time,
       priority,
       category,
-      date: dailyTodayIso(),
+      date,
       done: false,
       routine: false,
       activity: [{ text: 'Kegiatan ditambahkan', at: Date.now() }],
     });
     store.__dailyLog = store.__dailyLog || {};
     saveDailyTasks(store);
-    showToast('Kegiatan hari ini ditambahkan.');
+    showToast('Kegiatan ditambahkan.');
   }
 
   dailyAdding = false;
@@ -208,8 +232,44 @@ function dailySubmitAdd(form) {
   dailyEditingRoutineId = null;
   dailyEditingTaskId = null;
   dailyAddKind = kind;
+  dailyTab = kind === 'rutin' ? 'rutin' : 'today'; // tampilkan hasilnya
   renderShell();
 }
+
+// Isi form yang sedang diketik disimpan dulu, supaya tidak hilang saat halaman digambar ulang.
+function captureDailyForm() {
+  const form = document.querySelector('#dailyAddForm');
+  if (!form || !dailyAdding) return;
+  const val = (n) => form.querySelector(`[name=${n}]`)?.value || '';
+  const mode = val('days');
+  dailyDraft = {
+    title: val('title'), icon: val('icon'), time: val('time'), priority: val('priority'), category: val('category'),
+    kind: val('kind'), date: val('date'),
+    days: mode === 'custom' ? `d:${[...form.querySelectorAll('[name=dow]:checked')].map((x) => x.value).join(',')}` : mode,
+  };
+}
+
+// Satu pintu untuk menandai kegiatan sekali selesai/dibuka lagi.
+function dailySetTaskDone(id, done) {
+  if (done) dailyEndFocusOf('task', id);
+  const list = loadDailyTasks();
+  const t = list.find((x) => x.id === id);
+  if (!t) return;
+  t.done = done;
+  if (done) t.completedAt = dailyTodayIso(); else delete t.completedAt;
+  logTaskActivity(t, done ? 'Kegiatan ditandai selesai' : 'Kegiatan dibuka kembali');
+  saveDailyTasks(list);
+}
+
+function openDailyDetail(id) {
+  dailyDetailFrom = activeView === 'task' ? null : activeView;
+  dailyDetailId = id;
+  activeView = 'task';
+  openNavGroups.add(NAV_GROUP_OF.task);
+  saveState();
+  renderShell();
+}
+
 function dailyIsRoutineDone(r, iso) {
   const tasks = loadDailyTasks();
   const log = tasks.__dailyLog || {};
@@ -227,7 +287,7 @@ function dailyRoutineStats(r) {
   // streak + 14 hari terakhir
   const log = (loadDailyTasks().__dailyLog || {});
   let streak = 0;
-  for (let i = 0; i < 90; i += 1) {
+  for (let i = 0; i < 3650; i += 1) {
     const iso = taskDateOffset(-i);
     if (!dailyRoutineApplies(r, iso)) continue;
     if (log[dailyRoutineDoneKey(r, iso)]) streak += 1;
@@ -242,15 +302,72 @@ function dailyRoutineStats(r) {
   return { streak, hist, total };
 }
 
+// Semua yang perlu dilakukan pada satu tanggal, dari empat sumber:
+// jadwal, kegiatan sekali, rutinitas, dan tugas proyek.
 function dailyDayList(iso) {
   const items = loadJadwalEvents()
     .filter((e) => e.date === iso)
-    .map((e) => ({ id: e.id, jadwal: true, time: e.time || '', title: e.title, sub: e.category || '', color: jadwalCatColor(e.category), kind: e.kind === 'task' ? 'task' : 'event', done: false }));
+    .map((e) => ({ src: 'jadwal', id: e.id, jadwal: true, time: e.time || '', title: e.title, sub: e.category || '', from: 'Jadwal', color: jadwalCatColor(e.category), kind: e.kind === 'task' ? 'task' : 'event', done: !!e.done, prio: '' }));
   loadDailyTasks().forEach((t) => {
-    if (t.date === iso) items.push({ id: t.id, jadwal: false, time: t.time || '', title: t.title, sub: t.category || 'Umum', color: t.priority === 'high' ? 'var(--danger)' : t.priority === 'med' ? 'var(--amber)' : 'var(--green)', kind: 'task', done: !!t.done });
+    if (t && t.id && t.date === iso) items.push(dailyTaskItem(t));
+  });
+  loadDailyRoutines().filter((r) => dailyRoutineApplies(r, iso)).forEach((r) => {
+    items.push({ src: 'rutin', id: r.id, jadwal: false, time: r.time || '', title: r.title, icon: r.icon || '', sub: r.category || 'Umum', from: 'Rutinitas', color: 'var(--green)', kind: 'task', done: dailyIsRoutineDone(r, iso), prio: r.priority || 'med' });
+  });
+  loadTasks().forEach((t) => {
+    if (t.date === iso) items.push(dailyProjectItem(t));
   });
   items.sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
   return items;
+}
+
+function dailyTaskItem(t) {
+  return { src: 'daily', id: t.id, jadwal: false, date: t.date, time: t.time || '', title: t.title, icon: t.icon || '', sub: t.category || 'Umum', from: '', color: t.priority === 'high' ? 'var(--danger)' : t.priority === 'med' ? 'var(--amber)' : 'var(--green)', kind: 'task', done: !!t.done, prio: t.priority || 'med' };
+}
+
+function dailyProjectItem(t) {
+  return { src: 'proyek', id: t.id, jadwal: false, date: t.date, time: t.time || '', title: t.title, sub: t.project || '', from: 'Proyek', color: jadwalCatColor(t.tag || t.project), kind: 'task', done: !!t.done, prio: t.priority || 'med' };
+}
+
+// Berapa yang selesai dari yang bisa dicentang (acara di jadwal tidak dihitung).
+function dailyDaySummary(iso) {
+  const list = dailyDayList(iso).filter((it) => it.kind === 'task');
+  const done = list.filter((it) => it.done).length;
+  return { total: list.length, done, pct: list.length ? Math.round((done / list.length) * 100) : 0 };
+}
+
+// Belum selesai dan tanggalnya sudah lewat.
+function dailyOverdueList() {
+  const today = dailyTodayIso();
+  const late = (t) => t && t.id && !t.done && t.date && t.date < today;
+  return [...loadDailyTasks().filter(late).map(dailyTaskItem), ...loadTasks().filter(late).map(dailyProjectItem)]
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+}
+
+function dailyRowHtml(it, opt = {}) {
+  const attr = {
+    jadwal: [`data-daily-jadwal="${it.id}"`, `data-jadwal-check="${it.id}" data-src="j"`],
+    daily: [`data-daily-open="${it.id}"`, `data-daily-toggle="${it.id}"`],
+    rutin: [`data-daily-open="r:${it.id}"`, `data-daily-rt="${it.id}" data-iso="${dailyTodayIso()}"`],
+    proyek: [`data-task-open="${it.id}"`, `data-jadwal-check="${it.id}" data-src="t"`],
+  }[it.src];
+  const chip = (text) => (text ? `<span class="task-chip tag">${escapeHtml(text)}</span>` : '');
+  const check = it.kind === 'task'
+    ? `<label class="task-check-wrap"><input class="task-check" type="checkbox" ${it.done ? 'checked' : ''} aria-label="Tandai selesai" ${attr[1]} /></label>`
+    : `<span class="dt-event-dot"><span class="jadwal-dot" style="background:${it.color}"></span></span>`;
+  const tools = [
+    opt.move ? `<button class="small-button" type="button" data-daily-move="${it.src}:${it.id}">Ke hari ini</button>` : '',
+    it.src === 'daily' ? `<button class="dt-tool edit" type="button" data-daily-edit="${it.id}" aria-label="Ubah kegiatan" title="Ubah kegiatan">${uiIcon('edit')}</button>` : '',
+  ].join('');
+  return `<div class="task-row ${it.done ? 'done' : ''}">
+      ${it.prio ? `<span class="task-prio p-${it.prio}" aria-hidden="true"></span>` : '<span class="task-prio" aria-hidden="true"></span>'}
+      ${check}
+      <span class="task-main" ${attr[0]} role="button" tabindex="0">
+        <span class="task-name">${it.icon ? `${it.icon} ` : ''}${escapeHtml(it.title)}</span>
+        <span class="task-meta">${opt.date && it.date ? chip(taskDateRead(it.date)) : ''}${chip(it.from)}${chip(it.sub)}${it.time ? `<span class="task-time">${uiIcon('clock')} ${escapeHtml(it.time)}</span>` : ''}</span>
+      </span>
+      ${tools ? `<span class="dt-row-tools">${tools}</span>` : ''}
+    </div>`;
 }
 
 const DAILY_CATEGORIES = ['Umum', 'Pekerjaan', 'Pribadi', 'Kesehatan', 'Belajar', 'Rumah', 'Keuangan'];
@@ -264,17 +381,10 @@ function renderDailyTaskView() {
   const tasks = loadDailyTasks();
   const log = tasks.__dailyLog || {};
   const allTasks = tasks.filter((t) => t && t.id);
-  const doneToday = allTasks.filter((t) => t.date === todayIso && t.done).length;
-  const openToday = allTasks.filter((t) => t.date === todayIso && !t.done);
-  const todayAll = allTasks.filter((t) => t.date === todayIso);
   const routines = loadDailyRoutines();
-  const routinesToday = routines.filter((r) => dailyRoutineApplies(r, todayIso));
-  const totalToday = todayAll.length + routinesToday.length;
-  const doneTotal = doneToday + routinesToday.filter((r) => dailyIsRoutineDone(r, todayIso)).length;
-  const pct = totalToday ? Math.round((doneTotal / totalToday) * 100) : 0;
-  const routinesDone = routinesToday.filter((r) => dailyIsRoutineDone(r, todayIso)).length;
+  const { total: totalToday, done: doneTotal, pct } = dailyDaySummary(todayIso);
   const now = new Date();
-  const dateLabel = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const dateLabel = now.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const h = now.getHours();
   const greet = h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 19 ? 'Selamat sore' : 'Selamat malam';
 
@@ -286,7 +396,7 @@ function renderDailyTaskView() {
   if (dailyTab === 'rutin') {
     const cards = routines.map((r) => {
       const st = dailyRoutineStats(r);
-      const daysLabel = { everyday: 'Setiap hari', weekdays: 'Senin–Jumat', weekend: 'Sabtu & Minggu', monday: 'Setiap Senin', sunday: 'Setiap Minggu' }[r.days] || 'Terjadwal';
+      const daysLabel = dailyDaysLabel(r.days);
       const doneTodayR = dailyIsRoutineDone(r, todayIso);
       return `
         <section class="dt-card">
@@ -294,7 +404,7 @@ function renderDailyTaskView() {
             <span class="dt-ico">${r.icon}</span>
             <span class="dt-title" data-daily-open="r:${r.id}" role="button" tabindex="0" title="Lihat detail rutinitas">
               <strong>${escapeHtml(r.title)}</strong>
-              <small>${daysLabel}${r.time ? ` · ${uiIcon('clock')} ${escapeHtml(r.time)}` : ''} · ${uiIcon('flame')} streak ${st.streak} hari</small>
+              <small>${daysLabel}${r.time ? ` · ${uiIcon('clock')} ${escapeHtml(r.time)}` : ''} · ${uiIcon('flame')} ${st.streak}x beruntun</small>
               ${r.category ? `<span class="dt-tags"><span class="task-chip tag">${escapeHtml(r.category)}</span></span>` : ''}
             </span>
             <label class="task-check-wrap" title="${doneTodayR ? 'Sudah dilakukan hari ini' : 'Tandai selesai hari ini'}">
@@ -310,7 +420,9 @@ function renderDailyTaskView() {
           </div>
         </section>`;
     }).join('');
-    body = `<div class="dt-cards">${cards}</div>`;
+    body = routines.length
+      ? `<div class="dt-cards">${cards}</div>`
+      : `<div class="proj-empty"><span>${art('cat-sleep')}</span><b>Belum ada rutinitas</b><p>Rutinitas adalah kegiatan yang berulang, misalnya “Olahraga pagi” tiap Senin dan Kamis. Rutinitas muncul otomatis di Hari Ini pada harinya.</p><button class="primary-button" type="button" data-daily-add>Tambah rutinitas</button></div>`;
   } else if (dailyTab === 'selesai') {
     const doneRows = allTasks.filter((t) => t.done).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 30);
     body = `<section class="task-card task-section">
@@ -329,44 +441,26 @@ function renderDailyTaskView() {
       </div>
     </section>`;
   } else {
-    // HARI INI: daftar terpadu jadwal + rutinitas + task rutin
+    // HARI INI: yang terlewat, lalu semua kegiatan hari ini, lalu yang akan datang
+    const overdue = dailyOverdueList();
     const agenda = dailyDayList(todayIso);
-    const agendaRows = agenda.map((it) => {
-      const check = it.jadwal
-        ? ''
-        : `<label class="task-check-wrap"><input class="task-check" type="checkbox" ${it.done ? 'checked' : ''} data-daily-toggle="${it.id}" /></label>`;
-      const open = it.jadwal
-        ? `<span class="task-main" data-daily-jadwal="${it.id}" role="button" tabindex="0"><span class="task-name">${it.kind === 'task' ? '<span class="jadwal-dot ring" style="--jc:' + it.color + '"></span>' : '<span class="jadwal-dot" style="background:' + it.color + '"></span>'} ${escapeHtml(it.title)}</span><span class="task-meta">${chip(it.sub, 'tag')}</span></span>`
-        : `<span class="task-main" data-daily-open="${it.id}" role="button" tabindex="0"><span class="task-name">${escapeHtml(it.title)}</span><span class="task-meta">${chip(it.sub, 'tag')}${it.time ? `<span class="task-time">${uiIcon('clock')} ${escapeHtml(it.time)}</span>` : ''}</span></span>`;
-      const rowTools = it.jadwal
-        ? ''
-        : `<span class="dt-row-tools"><button class="dt-tool edit" type="button" data-daily-edit="${it.id}" aria-label="Ubah kegiatan" title="Ubah kegiatan">${uiIcon('edit')}</button></span>`;
-      return `<div class="task-row ${it.done ? 'done' : ''}">
-          ${it.jadwal ? prioDot(it.kind === 'task' ? 'med' : 'low') : prioDot(loadDailyTasks().find((x) => x.id === it.id)?.priority)}
-          ${check}
-          ${open}
-          ${rowTools}
-        </div>`;
-    }).join('');
-    const later = allTasks.filter((t) => t.date > todayIso && !t.done).sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(0, 6);
+    const later = allTasks.filter((t) => t.date > todayIso && !t.done).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    const laterShown = dailyLaterAll ? later : later.slice(0, 6);
     body = `
+      ${overdue.length ? `
+      <section class="task-card task-section dt-overdue">
+        <div class="task-sec-head"><h2>Terlewat</h2>${overdue.length > 1 ? '<button class="small-button" type="button" data-daily-move="all">Pindahkan semua ke hari ini</button>' : ''}</div>
+        <div class="task-list">${overdue.map((it) => dailyRowHtml(it, { date: true, move: true })).join('')}</div>
+      </section>` : ''}
       <section class="task-card task-section">
-        <div class="task-sec-head"><h2>Agenda hari ini</h2><span class="task-sec-meta">${routinesDone}/${routinesToday.length} rutinitas</span></div>
-        <div class="task-list">${agenda.length ? agendaRows : '<p class="task-empty">Tidak ada agenda. Tenang sebentar.</p>'}</div>
+        <div class="task-sec-head"><h2>Hari ini</h2><span class="task-sec-meta">${doneTotal}/${totalToday} selesai</span></div>
+        <div class="task-list">${agenda.length ? agenda.map((it) => dailyRowHtml(it)).join('') : '<p class="task-empty">Belum ada kegiatan hari ini. Tekan tombol + untuk menambah.</p>'}</div>
       </section>
       ${later.length ? `
       <section class="task-card task-section">
-        <h2>Mendatang</h2>
-        <div class="task-list">${later.map((t) => `
-          <div class="task-row" data-daily-id="${t.id}">
-            ${prioDot(t.priority)}
-            <label class="task-check-wrap"><input class="task-check" type="checkbox" data-daily-toggle="${t.id}" /></label>
-            <span class="task-main" data-daily-open="${t.id}" role="button" tabindex="0">
-              <span class="task-name">${t.icon ? `${t.icon} ` : ''}${escapeHtml(t.title)}</span>
-              <span class="task-meta">${chip(taskDateRead(t.date), 'tag')}${chip(t.category || '', 'tag')}${t.time ? `<span class="task-time">${uiIcon('clock')} ${escapeHtml(t.time)}</span>` : ''}</span>
-            </span>
-            <span class="dt-row-tools"><button class="dt-tool edit" type="button" data-daily-edit="${t.id}" aria-label="Ubah kegiatan" title="Ubah kegiatan">${uiIcon('edit')}</button></span>
-          </div>`).join('')}</div>
+        <div class="task-sec-head"><h2>Mendatang</h2><span class="task-sec-meta">${later.length} kegiatan</span></div>
+        <div class="task-list">${laterShown.map((t) => dailyRowHtml(dailyTaskItem(t), { date: true })).join('')}</div>
+        ${later.length > laterShown.length ? '<button class="small-button dt-more" type="button" data-daily-more>Tampilkan semua</button>' : ''}
       </section>` : ''}`;
   }
 
@@ -378,29 +472,34 @@ function renderDailyTaskView() {
     </div>`;
 
   const draft = dailyDraft || dailyAddDraftDefaults();
+  const draftKind = draft.kind || 'rutin';
+  const dayParts = dailyDaysParts(draft.days);
   const addForm = dailyAdding ? `
-    <form class="dt-add-card" id="dailyAddForm">
+    <form class="dt-add-card" id="dailyAddForm" data-kind="${draftKind}" data-days="${dayParts.mode}">
       <div class="jadwal-add-head"><span>${dailyEditingRoutineId ? 'Ubah Rutinitas' : dailyEditingTaskId ? 'Ubah Kegiatan' : 'Tambah Kegiatan'}</span><button type="button" class="task-add-x" data-daily-cancel aria-label="Batal">×</button></div>
       <input name="title" type="text" maxlength="90" placeholder="Nama kegiatan…" autocomplete="off" required value="${escapeHtml(draft.title || '')}" />
       <div class="jadwal-add-grid">
-        <label><span>Ikon</span><select name="icon">${['📌','💧','🏃','📚','🧘','🛒','🐶','🎸','🧹','📮'].map((ic) => `<option value="${ic}" ${draft.icon === ic ? 'selected' : ''}>${ic}</option>`).join('')}</select></label>
-        <label><span>Jam</span><input name="time" type="time" value="${escapeHtml(draft.time || '')}" /></label>
+        <label><span>Jenis</span><select name="kind" ${dailyEditingRoutineId || dailyEditingTaskId ? 'disabled' : ''}>
+          <option value="sekali" ${draftKind === 'sekali' ? 'selected' : ''}>Sekali saja</option>
+          <option value="rutin" ${draftKind === 'rutin' ? 'selected' : ''}>Berulang (rutinitas)</option>
+        </select></label>
+        <label class="dt-f-date"><span>Tanggal</span><input name="date" type="date" value="${escapeHtml(draft.date || todayIso)}" /></label>
+        <label class="dt-f-days"><span>Diulang</span><select name="days">
+          ${DAILY_DAY_MODES.map(([v, label]) => `<option value="${v}" ${dayParts.mode === v ? 'selected' : ''}>${label}</option>`).join('')}
+        </select></label>
+        <label><span>Jam (opsional)</span><input name="time" type="time" value="${escapeHtml(draft.time || '')}" /></label>
         <label><span>Prioritas</span><select name="priority">
           <option value="low" ${draft.priority === 'low' ? 'selected' : ''}>Rendah</option>
           <option value="med" ${draft.priority === 'med' ? 'selected' : ''}>Sedang</option>
           <option value="high" ${draft.priority === 'high' ? 'selected' : ''}>Tinggi</option>
         </select></label>
-        <label><span>Jenis</span><select name="kind" ${dailyEditingRoutineId || dailyEditingTaskId ? 'disabled' : ''}>
-          <option value="rutin" ${(draft.kind || 'rutin') === 'rutin' ? 'selected' : ''}>Rutinitas</option>
-          <option value="sekali" ${draft.kind === 'sekali' ? 'selected' : ''}>Sekali</option>
-        </select></label>
-        <label><span>Jadwal</span><select name="days" ${dailyEditingTaskId ? 'disabled' : ''}>
-          ${DAILY_ROUTINE_DAYS.map(([v, label]) => `<option value="${v}" ${(draft.days || 'everyday') === v ? 'selected' : ''}>${label}</option>`).join('')}
-        </select></label>
         <label><span>Kategori</span><input name="category" maxlength="24" list="dailyCats" value="${escapeHtml(draft.category || 'Umum')}" placeholder="cth. Pekerjaan" /></label>
+        <label><span>Ikon</span><select name="icon">${[...new Set([draft.icon || '📌', '📌', '💧', '🏃', '📚', '🧘', '🛒', '🐶', '🎸', '🧹', '📮', '💊', '🍎', '💻', '☎️', '🙏'])].map((ic) => `<option value="${ic}" ${draft.icon === ic ? 'selected' : ''}>${ic}</option>`).join('')}</select></label>
+      </div>
+      <div class="dt-dows" role="group" aria-label="Pilih hari">
+        ${[1, 2, 3, 4, 5, 6, 0].map((d) => `<label><input type="checkbox" name="dow" value="${d}" ${dayParts.dows.includes(d) ? 'checked' : ''} /><span>${DAILY_DOW_NAMES[d]}</span></label>`).join('')}
       </div>
       <datalist id="dailyCats">${DAILY_CATEGORIES.map((c) => `<option value="${c}"></option>`).join('')}</datalist>
-      <p class="dt-add-hint">Jenis <b>Rutinitas</b> menyimpan di daftar Rutinitas (berulang sesuai Jadwal). <b>Sekali</b> hanya menambah kegiatan untuk hari ini. <b>Kategori</b> tampil di samping nama pada Agenda hari ini.</p>
       <button class="primary-button jadwal-add-save" type="submit">Simpan</button>
     </form>` : '';
 
@@ -413,12 +512,12 @@ function renderDailyTaskView() {
         <span class="task-pct">${pct}%</span>
       </div>
       <div class="task-bar"><span style="width:${pct}%"></span></div>
-      <div class="dt-progress-sub">${openToday.length} kegiatan + ${routinesToday.length - routinesDone} rutinitas belum selesai</div>
+      <div class="dt-progress-sub">${totalToday ? (doneTotal === totalToday ? 'Semua selesai. Kerja bagus!' : `${totalToday - doneTotal} kegiatan lagi`) : 'Belum ada kegiatan untuk hari ini'}</div>
     </div>
     ${tabs}
     ${addForm}
     ${body}
-    <button class="task-fab" type="button" data-daily-add aria-label="Tambah kegiatan rutin">+</button>
+    ${dailyAdding ? '' : '<button class="task-fab" type="button" data-daily-add aria-label="Tambah kegiatan">+</button>'}
   </section>`;
 }
 
@@ -458,11 +557,25 @@ function dailyFocusItem() {
   return item && item.focusAt ? { kind, id, item } : null;
 }
 
+// Sesi yang masih tercatat berjalan (mis. dimulai di perangkat lain) diambil alih di sini.
+function dailyAdoptFocus(kind, id) {
+  dailyFocusKey = `${kind}:${id}`;
+  if (!dailyFocusInterval) dailyFocusInterval = setInterval(dailyTickFocus, 1000);
+}
+
+function dailyEndFocusOf(kind, id) {
+  const item = dailyFocusLoad(kind, id);
+  if (!item || !item.focusAt) return;
+  dailyAdoptFocus(kind, id);
+  dailyStopFocus();
+}
+
 function dailyStartFocus(kind, id) {
+  // hanya satu sesi fokus yang berjalan pada satu waktu
+  if (dailyFocusKey) dailyStopFocus();
+  if (focusTaskId) stopFocus();
   const t = dailyFocusLoad(kind, id);
   if (!t || t.focusAt) return;
-  if (dailyFocusKey) dailyStopFocus();
-  t.actual = (t.actual || 0) + (t.focusAt ? focusElapsedMs(t) / 60000 : 0);
   t.focusAt = Date.now();
   t.focusPausedSince = null;
   t.focusPauseAccum = 0;
@@ -537,7 +650,7 @@ function dailyFocusActionHtml(kind, id, item) {
 function dailyActivityHtml(item) {
   const acts = Array.isArray(item.activity) ? [...item.activity].sort((a, b) => b.at - a.at) : [];
   return `<section class="task-card task-detail-sec">
-      <h2>Activity</h2>
+      <h2>Riwayat</h2>
       <ul class="task-activity">
         ${acts.length ? acts.map((a) => `<li><span>${escapeHtml(a.text)}</span><time>${taskRelTime(a.at)}</time></li>`).join('') : '<li class="task-empty">Belum ada aktivitas.</li>'}
       </ul>
@@ -549,11 +662,12 @@ function renderDailyDetail() {
   const id = dailyDetailRawId(dailyDetailId);
   const item = dailyDetailItem(dailyDetailId);
   if (!item) return '';
+  if (item.focusAt && dailyFocusKey !== `${kind}:${id}` && !dailyFocusItem()) dailyAdoptFocus(kind, id);
   const actsBlock = dailyActivityHtml(item);
 
   if (kind === 'rutin') {
     const st = dailyRoutineStats(item);
-    const daysLabel = DAILY_ROUTINE_DAYS.filter(([v]) => v === item.days).map(([, l]) => l)[0] || 'Setiap hari';
+    const daysLabel = dailyDaysLabel(item.days);
     const doneTodayR = dailyIsRoutineDone(item, dailyTodayIso());
     return `
     <section class="task-page task-detail">
@@ -573,7 +687,7 @@ function renderDailyDetail() {
         <div class="task-info-grid">
           <div class="task-info-cell"><span class="task-info-label">Jadwal</span><span class="task-info-value">${daysLabel}</span></div>
           <div class="task-info-cell"><span class="task-info-label">Jam</span><span class="task-info-value">${item.time || '—'}</span></div>
-          <div class="task-info-cell"><span class="task-info-label">Streak</span><span class="task-info-value">${uiIcon('flame')} ${st.streak} hari</span></div>
+          <div class="task-info-cell"><span class="task-info-label">Beruntun</span><span class="task-info-value">${uiIcon('flame')} ${st.streak}x</span></div>
           <div class="task-info-cell"><span class="task-info-label">Total selesai</span><span class="task-info-value">${st.total || 0}x</span></div>
           ${item.actual ? `<div class="task-info-cell"><span class="task-info-label">Total fokus</span><span class="task-info-value">${Math.round(item.actual)} menit</span></div>` : ''}
         </div>
@@ -605,7 +719,7 @@ function renderDailyDetail() {
     <div class="task-card task-detail-head">
       <div class="task-detail-chips">
         <span class="task-chip prio ${prio[1]}">${prio[0]}</span>
-        <span class="task-chip status ${t.done ? 'done' : 'prog'}">${t.done ? 'Selesai' : 'In Progres'}</span>
+        <span class="task-chip status ${t.done ? 'done' : 'prog'}">${t.done ? 'Selesai' : 'Belum selesai'}</span>
         <span class="task-chip tag">${escapeHtml(t.category || 'Umum')}</span>
       </div>
       <h2 class="task-detail-title">${t.icon ? `${t.icon} ` : ''}${escapeHtml(t.title)}</h2>
@@ -631,7 +745,28 @@ function renderDailyDetail() {
 }
 
 function handleDailyAction(btn) {
+  captureDailyForm();
   if (btn.matches('[data-daily-tab]')) { dailyTab = btn.dataset.dailyTab; renderShell(); return true; }
+  if (btn.matches('[data-daily-more]')) { dailyLaterAll = true; renderShell(); return true; }
+  if (btn.matches('[data-daily-move]')) {
+    // kegiatan/tugas yang terlewat dijadwalkan ulang ke hari ini
+    const today = dailyTodayIso();
+    const key = btn.dataset.dailyMove;
+    const picked = key === 'all' ? dailyOverdueList() : dailyOverdueList().filter((it) => `${it.src}:${it.id}` === key);
+    const ids = new Set(picked.map((it) => `${it.src}:${it.id}`));
+    if ([...ids].some((k) => k.startsWith('daily:'))) {
+      const list = loadDailyTasks();
+      list.forEach((t) => { if (ids.has(`daily:${t.id}`)) { t.date = today; logTaskActivity(t, 'Dipindah ke hari ini'); } });
+      saveDailyTasks(list);
+    }
+    if ([...ids].some((k) => k.startsWith('proyek:'))) {
+      loadTasks().forEach((t) => { if (ids.has(`proyek:${t.id}`)) { t.date = today; logTaskActivity(t, 'Dipindah ke hari ini'); } });
+      saveTasks();
+    }
+    showToast(`${picked.length} kegiatan dipindah ke hari ini.`);
+    renderShell();
+    return true;
+  }
   if (btn.matches('[data-daily-add]')) {
     dailyAdding = true;
     dailyEditingRoutineId = null;
@@ -649,6 +784,7 @@ function handleDailyAction(btn) {
       dailyEditingRoutineId = r.id;
       dailyEditingTaskId = null;
       dailyDetailId = null; // form ubah ada di halaman daftar
+      activeView = 'task';
       dailyAddKind = 'rutin';
       dailyAdding = true;
       dailyDraft = { title: r.title, icon: r.icon || '📌', time: r.time || '', priority: r.priority || 'med', kind: 'rutin', days: r.days || 'everyday', category: r.category || 'Umum' };
@@ -660,6 +796,7 @@ function handleDailyAction(btn) {
     const id = btn.dataset.dailyRtdel;
     const target = dailyRoutineById(id);
     if (target) {
+      if (!askConfirm(`Hapus rutinitas "${target.title}" beserta riwayatnya?`)) return true;
       saveDailyRoutines(loadDailyRoutines().filter((r) => r.id !== id));
       dailyPurgeRoutineLog(id);
       if (dailyEditingRoutineId === id) { dailyEditingRoutineId = null; dailyAdding = false; dailyDraft = null; }
@@ -672,22 +809,16 @@ function handleDailyAction(btn) {
   if (btn.matches('[data-daily-rt]')) {
     // checkbox: toggle selesai-hari-ini rutinitas
     const r = dailyRoutineById(btn.dataset.dailyRt);
-    if (r) { dailySetRoutineDone(r, btn.dataset.iso || dailyTodayIso(), btn.checked); renderShell(); }
+    const on = btn.checked;
+    if (r) { if (on) dailyEndFocusOf('rutin', r.id); dailySetRoutineDone(r, btn.dataset.iso || dailyTodayIso(), on); renderShell(); }
     return true;
   }
   if (btn.matches('[data-daily-toggle]')) {
-    const list = loadDailyTasks();
-    const t = list.find((x) => x.id === btn.dataset.dailyToggle);
-    if (t) {
-      t.done = !t.done;
-      t.activity = Array.isArray(t.activity) ? t.activity : [];
-      t.activity.push({ text: t.done ? 'Kegiatan ditandai selesai' : 'Kegiatan dibuka kembali', at: Date.now() });
-      saveDailyTasks(list);
-      renderShell();
-    }
+    const t = dailyDetailOf(btn.dataset.dailyToggle);
+    if (t) { dailySetTaskDone(t.id, !t.done); renderShell(); }
     return true;
   }
-  if (btn.matches('[data-daily-open]')) { dailyDetailId = btn.dataset.dailyOpen; renderShell(); return true; }
+  if (btn.matches('[data-daily-open]')) { openDailyDetail(btn.dataset.dailyOpen); return true; }
   if (btn.matches('[data-daily-jadwal]')) {
     // dari agenda → menuju jadwal (hari terpilih = tanggal agenda ini)
     const ev = loadJadwalEvents().find((x) => x.id === btn.dataset.dailyJadwal);
@@ -696,6 +827,8 @@ function handleDailyAction(btn) {
   }
   if (btn.matches('[data-daily-delete]')) {
     const list = loadDailyTasks();
+    const target = list.find((x) => x.id === btn.dataset.dailyDelete);
+    if (!target || !askConfirm(`Hapus kegiatan "${target.title}"?`)) return true;
     const plain = list.filter((x) => x && x.id !== btn.dataset.dailyDelete);
     plain.__dailyLog = list.__dailyLog || {};
     saveDailyTasks(plain);
@@ -704,19 +837,25 @@ function handleDailyAction(btn) {
     renderShell();
     return true;
   }
-  if (btn.matches('[data-daily-back]')) { dailyDetailId = null; renderShell(); return true; }
+  if (btn.matches('[data-daily-back]')) {
+    dailyDetailId = null;
+    if (dailyDetailFrom) { activeView = dailyDetailFrom; dailyDetailFrom = null; saveState(); }
+    renderShell();
+    return true;
+  }
   if (btn.matches('[data-daily-edit]')) {
     const t = dailyDetailOf(btn.dataset.dailyEdit);
     if (t) {
       dailyTab = 'today';
       dailyDetailId = null; // form ubah ada di halaman daftar
+      activeView = 'task';
       dailyEditingTaskId = t.id;
       dailyEditingRoutineId = null;
       dailyAddKind = 'sekali';
       dailyAdding = true;
       dailyDraft = {
         title: t.title, icon: t.icon || '📌', time: t.time || '', priority: t.priority || 'med',
-        category: t.category || 'Umum', kind: 'sekali', days: 'everyday',
+        category: t.category || 'Umum', kind: 'sekali', days: 'everyday', date: t.date,
       };
       renderShell();
       setTimeout(() => document.querySelector('#dailyAddForm [name=title]')?.focus(), 30);
@@ -728,6 +867,7 @@ function handleDailyAction(btn) {
     if (r) {
       const iso = dailyTodayIso();
       const next = !dailyIsRoutineDone(r, iso);
+      if (next) dailyEndFocusOf('rutin', r.id);
       dailySetRoutineDone(r, iso, next);
       showToast(next ? `Rutinitas "${r.title}" selesai hari ini.` : `Rutinitas "${r.title}" dibatalkan.`);
       renderShell();

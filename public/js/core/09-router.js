@@ -11,9 +11,10 @@ const PAGE_META = {
   task: ['page.task', 'page.task-sub'],
   jadwal: ['page.jadwal', 'page.jadwal-sub'],
   progress: ['page.progress', 'page.progress-sub'],
-  project: ['page.project', null],
-  'project-task': ['page.project-task', null],
-  goals: ['page.goals', null],
+  project: ['page.project', 'page.project-sub'],
+  'project-task': ['page.project-task', 'page.project-task-sub'],
+  goals: ['page.goals', 'page.goals-sub'],
+  metode: ['page.selfdev', 'page.selfdev-sub'],
   catatan: ['page.notes', 'page.notes-sub'],
   dokumen: ['page.docs', 'page.docs-sub'],
   miawai: ['page.ai', 'page.ai-sub'],
@@ -24,6 +25,8 @@ const PAGE_META = {
 // langsung diterjemahkan saat bahasa EN aktif, tanpa bergantung MutationObserver.
 function renderShell() {
   renderShellInner();
+  renderTabHelp();
+  pomoTick();
   if (typeof APP_LANG !== 'undefined' && APP_LANG === 'en') translateDom();
 }
 
@@ -49,12 +52,10 @@ function renderShellInner() {
     button.classList.toggle('active', activeView === button.dataset.view);
   });
   syncNavGroups();
-  const taskSearch = document.getElementById('taskSearchWrap');
-  if (taskSearch) taskSearch.hidden = activeView !== 'task';
 
   if (activeView === 'dashboard') {
     dom.pageTitle.textContent = t('page.dashboard');
-    dom.pageSubtitle.textContent = `${t('page.dashboard-sub')} ${activeYear}`;
+    dom.pageSubtitle.textContent = t('page.dashboard-sub');
     dom.content.innerHTML = renderDashboard(activeYear);
     return;
   }
@@ -83,11 +84,6 @@ function renderShellInner() {
       if (dd) { dom.content.innerHTML = dd; return; }
       dailyDetailId = null;
     }
-    if (taskDetailId) {
-      const legacy = renderTaskDetail();
-      if (legacy) { dom.content.innerHTML = legacy; if (focusTaskId) setTimeout(tickFocusDisplay, 0); return; }
-      taskDetailId = null;
-    }
     dom.content.innerHTML = renderDailyTaskView();
     return;
   }
@@ -101,35 +97,47 @@ function renderShellInner() {
 
   if (activeView === 'progress') {
     dom.pageTitle.textContent = t('page.progress');
-    dom.pageSubtitle.textContent = 'Statistik kebiasaan, task & goals';
+    dom.pageSubtitle.textContent = t('page.progress-sub');
     dom.content.innerHTML = renderProgressView();
     return;
   }
 
   if (activeView === 'project') {
     dom.pageTitle.textContent = t('page.project');
-    dom.pageSubtitle.textContent = 'Proyek & target besar';
+    dom.pageSubtitle.textContent = t('page.project-sub');
     dom.content.innerHTML = renderProjectView();
     return;
   }
 
   if (activeView === 'project-task') {
     dom.pageTitle.textContent = t('page.project-task');
-    dom.pageSubtitle.textContent = 'Task yang terhubung ke tiap project';
+    dom.pageSubtitle.textContent = t('page.project-task-sub');
+    if (taskDetailId) {
+      const detail = renderTaskDetail();
+      if (detail) { dom.content.innerHTML = detail; if (focusTaskId) setTimeout(tickFocusDisplay, 0); return; }
+      taskDetailId = null;
+    }
     dom.content.innerHTML = renderProjectTaskView();
     return;
   }
 
   if (activeView === 'goals') {
     dom.pageTitle.textContent = t('page.goals');
-    dom.pageSubtitle.textContent = 'Target jangka pendek & panjang';
+    dom.pageSubtitle.textContent = t('page.goals-sub');
     dom.content.innerHTML = renderGoalsView();
+    return;
+  }
+
+  if (activeView === 'metode') {
+    dom.pageTitle.textContent = t('page.selfdev');
+    dom.pageSubtitle.textContent = t('page.selfdev-sub');
+    dom.content.innerHTML = renderSelfDevView();
     return;
   }
 
   if (activeView === 'catatan') {
     dom.pageTitle.textContent = t('page.notes');
-    dom.pageSubtitle.textContent = 'Simpan ide, pengetahuan, dan hal penting dalam satu tempat.';
+    dom.pageSubtitle.textContent = t('page.notes-sub');
     dom.content.innerHTML = renderNotesView();
     return;
   }
@@ -137,14 +145,14 @@ function renderShellInner() {
   if (activeView === 'dokumen') {
     ensureDocStore();
     dom.pageTitle.textContent = t('page.docs');
-    dom.pageSubtitle.textContent = 'Berkas & tautan penting dalam satu hub.';
+    dom.pageSubtitle.textContent = t('page.docs-sub');
     dom.content.innerHTML = renderDocsView();
     return;
   }
 
   if (activeView === 'miawai') {
     dom.pageTitle.textContent = t('page.ai');
-    dom.pageSubtitle.textContent = 'Asisten AI untuk website, Habit & Goals';
+    dom.pageSubtitle.textContent = t('page.ai-sub');
     dom.content.innerHTML = renderMiawAIView();
     return;
   }
@@ -152,45 +160,14 @@ function renderShellInner() {
   if (activeView === 'reports') {
     ensureDocStore();
     dom.pageTitle.textContent = t('page.reports');
-    dom.pageSubtitle.textContent = 'Laporan lintas modul: Activity, Goals & Habit, Organization — PDF/DOC + analisis AI';
+    dom.pageSubtitle.textContent = t('page.reports-sub');
     dom.content.innerHTML = renderLaporanView();
-    return;
-  }
-
-  if (PLACEHOLDER_VIEWS[activeView]) {
-    dom.pageTitle.textContent = PLACEHOLDER_VIEWS[activeView].title;
-    dom.pageSubtitle.textContent = PLACEHOLDER_VIEWS[activeView].subtitle;
-    dom.content.innerHTML = renderPlaceholderView(activeView);
     return;
   }
 
   dom.pageTitle.textContent = `${MONTHS[activeMonth]} ${activeYear}`;
   dom.pageSubtitle.textContent = 'Lembar pelacak bulanan dan analitik';
   dom.content.innerHTML = renderMonth(activeYear, activeMonth);
-}
-
-const PLACEHOLDER_VIEWS = {
-  jadwal: { title: 'Jadwal', subtitle: 'Rencana waktu harian & mingguan', emoji: '🗓️', hint: 'Atur agenda dan rutinitas harianmu.' },
-  goals: { title: 'Goals', subtitle: 'Target jangka pendek & panjang', emoji: '🎯', hint: 'Pasang target besar dan pecah jadi kebiasaan kecil.' },
-  progress: { title: 'Goals and Habit Progress', subtitle: 'Grafik perkembangan dirimu', emoji: '📈', hint: 'Pantau konsistensi dan pertumbuhan dari waktu ke waktu.' },
-  project: { title: 'Project', subtitle: 'Proyek & target besar', emoji: '🧩', hint: 'Kelompokkan task dan catatan ke dalam proyek.' },
-  catatan: { title: 'Catatan', subtitle: 'Ide, journal, dan memo cepat', emoji: '📝', hint: 'Tangkap pikiran sebelum hilang.' },
-  reports: { title: 'Ekspor & Laporan', subtitle: 'Laporan lintas aktivitas & kebiasaan', emoji: '📑', hint: 'Analitik gabungan dari seluruh modul tracker.' },
-  miawai: { title: 'MiawAI', subtitle: 'Asisten cerdas produktivitas', emoji: '🤖', hint: 'Minta saran, ringkasan, dan rencana dari data tracker-mu.' },
-};
-
-function renderPlaceholderView(viewName) {
-  const info = PLACEHOLDER_VIEWS[viewName];
-  return `
-    <section class="panel placeholder-panel">
-      <div class="placeholder-stage">
-        <div class="placeholder-emoji" aria-hidden="true">${info.emoji}</div>
-        <h2 class="placeholder-title">${escapeHtml(info.title)}</h2>
-        <p class="placeholder-hint">${escapeHtml(info.hint)}</p>
-        <span class="placeholder-chip">Segera hadir</span>
-      </div>
-    </section>
-  `;
 }
 
 function rerenderWithScroll(scrollKey, scrollLeft) {

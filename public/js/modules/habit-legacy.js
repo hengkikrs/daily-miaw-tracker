@@ -362,7 +362,7 @@ function deleteHabit(categoryKey, habitId) {
   const habit = monthData.categories[categoryKey].find((item) => item.id === habitId);
   if (!habit) return;
 
-  if (!confirm(`Hapus "${habit.name}" dari ${MONTHS[hp.monthIndex]} ${hp.year}?`)) return;
+  if (!askConfirm(`Hapus "${habit.name}" dari ${MONTHS[hp.monthIndex]} ${hp.year}?`)) return;
 
   monthData.categories[categoryKey] = monthData.categories[categoryKey].filter((item) => item.id !== habitId);
   saveState();
@@ -373,7 +373,7 @@ function deleteHabit(categoryKey, habitId) {
 function resetMonthChecks() {
   const hp = habitPeriod();
   const monthData = ensureMonth(hp.year, hp.monthIndex);
-  if (!confirm(`Reset semua centang untuk ${MONTHS[hp.monthIndex]} ${hp.year}? Nama kebiasaan tetap disimpan.`)) return;
+  if (!askConfirm(`Reset semua centang untuk ${MONTHS[hp.monthIndex]} ${hp.year}? Nama kebiasaan tetap disimpan.`)) return;
 
   CATEGORY_ORDER.forEach((categoryKey) => {
     monthData.categories[categoryKey].forEach((habit) => {

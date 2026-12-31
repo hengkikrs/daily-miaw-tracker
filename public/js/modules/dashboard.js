@@ -29,10 +29,11 @@ function dashCompute() {
   const monthTasks = dailyItems.filter((t) => (t.date || '').slice(0, 7) === monthKey);
   const doneMonth = monthTasks.filter((t) => t.done).length;
   const schedToday = loadJadwalEvents().filter((e) => e.date === todayIso);
+  const today = dailyDaySummary(todayIso);
   // Rutinitas aktif dari store (bukan konstanta seed) agar rutinitas kustom ikut terhitung.
   const rt = loadDailyRoutines().filter((r) => dailyRoutineApplies(r, todayIso));
   const rtDone = rt.filter((r) => dailyIsRoutineDone(r, todayIso)).length;
-  const activityPct = tasksToday.length + rt.length ? Math.round(((doneToday + rtDone) / (tasksToday.length + rt.length)) * 100) : 0;
+  const activityPct = today.pct;
   // GOALS & HABIT
   const goals = loadGoals();
   // Agregat milestone — sama persis dengan angka di halaman Goals & Progress.
@@ -40,21 +41,53 @@ function dashCompute() {
   const projects = loadProjects();
   const projActive = projects.filter((p) => p.status === 'active').length;
   const monthStats = calculateMonthStats(y, activeMonth);
-  const habitAvg = Math.round(monthStats.average);
-  const habitMonths = Array.from({ length: 6 }, (_, i) => {
-    const d = new Date(y, activeMonth - (5 - i), 1);
-    return calculateMonthStats(d.getFullYear(), d.getMonth()).average;
-  });
+  const habitAvg = Math.round(monthStats.pace);
   // ORGANIZATION
   ensureDocStore();
   const notes = loadNotes().filter((n) => !n.archived);
   const docs = docList();
   const notesThis = notes.filter((n) => localIso(new Date(Number(n.updated) || 0)).slice(0, 7) === monthKey).length;
   const docsThis = docs.filter((d) => localIso(new Date(Number(d.createdAt) || 0)).slice(0, 7) === monthKey).length;
-  return { todayIso, monthKey, tasks, tasksToday, doneToday, monthTasks, doneMonth, schedToday, rt, rtDone, activityPct, goals, avgGoal, projects, projActive, monthStats, habitAvg, habitMonths, notes, docs, notesThis, docsThis };
+  return { todayIso, monthKey, today, tasks, tasksToday, doneToday, monthTasks, doneMonth, schedToday, rt, rtDone, activityPct, goals, avgGoal, projects, projActive, monthStats, habitAvg, notes, docs, notesThis, docsThis };
+}
+
+// Skor gabungan hanya merata-ratakan bagian yang memang ada isinya,
+// jadi orang yang tidak memakai Goals tidak otomatis dapat nilai rendah.
+function dashScoreParts(d) {
+  return [
+    { label: 'Kegiatan hari ini', pct: d.activityPct, has: d.today.total > 0 },
+    { label: 'Goals', pct: d.avgGoal, has: d.goals.length > 0 },
+    { label: 'Kebiasaan', pct: d.habitAvg, has: d.monthStats.hasPace },
+  ].filter((p) => p.has);
+}
+
+function dashScore(parts) {
+  return parts.length ? clamp(Math.round(parts.reduce((s, p) => s + p.pct, 0) / parts.length), 0, 100) : 0;
+}
+
+// Langkah awal untuk pengguna baru: hilang sendiri setelah semuanya dicoba.
+function dashStartHtml(d) {
+  if (state.hideStart) return '';
+  const steps = [
+    { ok: d.monthStats.totalHabits > 0 || Boolean(habitCopyPrevSource(activeYear, activeMonth)), view: 'habits', title: 'Tulis satu kebiasaan', text: 'Hal kecil yang ingin kamu ulang tiap hari.' },
+    { ok: loadDailyTasks().some((t) => t && t.id) || d.rt.length > 0, view: 'task', title: 'Isi kegiatan hari ini', text: 'Apa saja yang perlu selesai hari ini.' },
+    { ok: d.goals.length > 0, view: 'goals', title: 'Tetapkan satu goal', text: 'Hasil yang ingin dicapai dalam beberapa bulan.' },
+    { ok: loadSelfDev().length > 0, view: 'metode', title: 'Coba satu metode', text: 'Pareto, Pomodoro, 5 Mengapa, dan lainnya.' },
+  ];
+  if (steps.every((s) => s.ok)) return '';
+  return `<section class="panel dash-start">
+      <div class="rep-card-head"><h2>Mulai dari sini</h2><button type="button" class="small-button" data-dash-hidestart>Sembunyikan</button></div>
+      <div class="dash-start-list">
+        ${steps.map((s, i) => `<button type="button" class="dash-start-step${s.ok ? ' ok' : ''}" data-dash-go="${s.view}">
+          <span class="dash-start-mark">${s.ok ? uiIcon('check') : i + 1}</span>
+          <span><b>${s.title}</b><small>${s.text}</small></span>
+        </button>`).join('')}
+      </div>
+    </section>`;
 }
 
 function dashGoTo(view) {
+  resetSubPages();
   activeView = view; state.selectedView = view; saveState(); renderShell(); closeSidebar();
 }
 
@@ -64,9 +97,9 @@ function dashCard({ icon, title, pct, tone, stats, cta, view }) {
       <header class="dash-mod-head">
         <span class="dash-mod-ico">${icon}</span>
         <h2>${title}</h2>
-        <span class="dash-mod-pct">${pct}<small>%</small></span>
+        ${pct === null ? '' : `<span class="dash-mod-pct">${pct}<small>%</small></span>`}
       </header>
-      <div class="dash-mod-bar"><span style="width:${clamp(pct, 0, 100)}%"></span></div>
+      ${pct === null ? '' : `<div class="dash-mod-bar"><span style="width:${clamp(pct, 0, 100)}%"></span></div>`}
       <div class="dash-mod-stats">${stats}</div>
       <button type="button" class="dash-mod-cta" data-dash-go="${view}">${cta} →</button>
     </article>`;
@@ -82,34 +115,36 @@ function renderDashboard(year) {
 
   // ===== kartu modul (ringkas) =====
   const activityCard = dashCard({
-    icon: art('d-clock'), title: 'Activity', pct: d.activityPct, tone: 'activity', view: 'task', cta: 'Buka Daily Task',
+    icon: art('d-clock'), title: 'Aktivitas', pct: d.today.total ? d.activityPct : null, tone: 'activity', view: 'task', cta: 'Buka Kegiatan Harian',
     stats: `
       <div class="dash-stat"><span>Kegiatan hari ini</span><b>${d.doneToday}/${d.tasksToday.length}</b></div>
       <div class="dash-stat"><span>Rutinitas</span><b>${d.rtDone}/${d.rt.length}</b></div>
       <div class="dash-stat"><span>Selesai bulan ini</span><b>${d.doneMonth}/${d.monthTasks.length}</b></div>
       <div class="dash-stat"><span>Agenda hari ini</span><b>${d.schedToday.length}</b></div>`,
   });
+  const goalHabit = dashScoreParts(d).filter((p) => p.label !== 'Kegiatan hari ini');
   const goalsCard = dashCard({
-    icon: art('d-mountain'), title: 'Goals & Habit', pct: Math.round((d.avgGoal + d.habitAvg) / 2), tone: 'goals', view: 'goals', cta: 'Buka Goals',
+    icon: art('d-mountain'), title: 'Goals &amp; Kebiasaan', pct: goalHabit.length ? dashScore(goalHabit) : null, tone: 'goals', view: 'goals', cta: 'Buka Goals',
     stats: `
-      <div class="dash-stat"><span>Progress goals</span><b>${d.avgGoal}%</b></div>
-      <div class="dash-stat"><span>Habit ${MONTHS[activeMonth]}</span><b>${d.habitAvg}%</b></div>
+      <div class="dash-stat"><span>Kemajuan goals</span><b>${d.goals.length ? `${d.avgGoal}%` : '–'}</b></div>
+      <div class="dash-stat"><span>Kebiasaan ${MONTHS[activeMonth]}</span><b>${d.monthStats.hasPace ? `${d.habitAvg}%` : '–'}</b></div>
       <div class="dash-stat"><span>Goals aktif</span><b>${d.goals.filter((g) => g.status !== 'selesai').length}</b></div>
-      <div class="dash-stat"><span>Project aktif</span><b>${d.projActive}</b></div>`,
+      <div class="dash-stat"><span>Proyek aktif</span><b>${d.projActive}</b></div>`,
   });
   const orgCard = dashCard({
-    icon: art('d-paper'), title: 'Organization', pct: clamp(Math.round(((d.notes.length + d.docs.length) / 30) * 100), 0, 100), tone: 'org', view: 'catatan', cta: 'Buka Catatan',
+    icon: art('d-paper'), title: 'Catatan &amp; Dokumen', pct: null, tone: 'org', view: 'catatan', cta: 'Buka Catatan',
     stats: `
       <div class="dash-stat"><span>Catatan aktif</span><b>${d.notes.length}</b></div>
       <div class="dash-stat"><span>Dokumen</span><b>${d.docs.length}</b></div>
       <div class="dash-stat"><span>Catatan bulan ini</span><b>${d.notesThis}</b></div>
       <div class="dash-stat"><span>Dokumen baru</span><b>${d.docsThis}</b></div>`,
   });
-  // skor gabungan: rata-rata activity, goals, dan habit
-  const score = clamp(Math.round((d.activityPct + d.avgGoal + d.habitAvg) / 3), 0, 100);
+  const parts = dashScoreParts(d);
+  const score = dashScore(parts);
 
   // ===== grafik =====
-  const trend = renderTrendChart(yearStats.months);
+  const nowDate = new Date();
+  const trend = renderTrendChart(yearStats.months, year === nowDate.getFullYear() ? nowDate.getMonth() : 11);
 
   // habit per kategori bulan fokus
   const catRows = calculateCategoryBreakdown(focusMonthData, year, activeMonth)
@@ -127,25 +162,22 @@ function renderDashboard(year) {
     .slice(0, 4)
     .map((g) => {
       const p = goalPctOf(g);
-      return `<div class="dash-goal" data-dash-go="goals" role="button" tabindex="0">
+      return `<div class="dash-goal" data-jadwal-goal="${g.id}" role="button" tabindex="0">
           <span class="dash-goal-name">${escapeHtml(g.title)}</span>
           <div class="dash-cat-bar"><span style="width:${p}%"></span></div>
           <b>${p}%</b>
         </div>`;
     }).join('');
 
-  const agenda = dailyDayList(taskTodayIso()).slice(0, 5);
-  const agendaRows = agenda.map((it) => `
-    <div class="dash-agenda-row" data-dash-go="jadwal" role="button" tabindex="0">
-      <span class="jadwal-dot ${it.kind === 'task' ? 'ring' : ''}" style="--jc:${it.color}${it.kind === 'task' ? '' : ';background:' + it.color}"></span>
-      <b>${it.time || '—'}</b>
-      <span class="dash-agenda-title">${escapeHtml(it.title)}</span>
-      <small>${escapeHtml(it.sub)}</small>
-    </div>`).join('');
+  // yang belum selesai didahulukan, supaya daftar singkat ini berisi hal yang masih perlu dikerjakan
+  const todayList = dailyDayList(d.todayIso);
+  const agenda = [...todayList.filter((it) => !it.done), ...todayList.filter((it) => it.done)].slice(0, 7);
+  const overdue = dailyOverdueList().length;
 
-  const upcoming = d.tasks.filter((t) => !t.done && t.date > d.todayIso).sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(0, 5);
-
-
+  const upcoming = [...d.tasks.map(dailyProjectItem), ...loadDailyTasks().filter((t) => t && t.id).map(dailyTaskItem)]
+    .filter((t) => !t.done && t.date > d.todayIso)
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+    .slice(0, 5);
 
   // Ranking habit bulan berjalan: 5 paling sering & 5 paling jarang dikerjakan.
   const rankRows = (d.monthStats.rows || [])
@@ -156,7 +188,10 @@ function renderDashboard(year) {
   const rowHtml = (r) => `<div class="dh-row">${habitArt(r.name, 'dh-art')}<span class="dh-name">${escapeHtml(r.name)}</span><span class="dh-val"><b class="dh-n">${r.checkedSlots}<small>/${r.totalSlots}</small></b>${barOf(r)}</span></div>`;
   let habitRankRows;
   if (!rankRows.length) {
-    habitRankRows = '<p class="task-empty">Belum ada habit. Centang mulai dari halaman Habit.</p>';
+    const prev = habitCopyPrevSource(year, activeMonth);
+    habitRankRows = prev
+      ? `<p class="task-empty">Bulan ini masih kosong. Kamu punya ${prev.habits.length} kebiasaan di ${MONTHS[prev.monthIndex]} ${prev.year}.</p><button class="secondary-button dash-inline-btn" type="button" data-action="habit-copy-prev">Salin dari ${MONTHS[prev.monthIndex]} ${prev.year}</button>`
+      : '<p class="task-empty">Belum ada kebiasaan. Tulis yang pertama di halaman Kebiasaan.</p>';
   } else if (rankRows.length <= 5) {
     habitRankRows = `<div class="dh-list">${rankRows.map((r) => rowHtml(r)).join('')}</div>`;
   } else {
@@ -177,10 +212,10 @@ function renderDashboard(year) {
           <span class="kicker">Ringkasan ${MONTHS[activeMonth]} ${year}</span>
           <h2>Pantau semuanya dari satu tempat</h2>
           <div class="dash-hero-chips">
-            <span class="dash-chip" data-sec="activity">${uiIcon('check')} ${d.doneToday}/${d.tasksToday.length} kegiatan hari ini</span>
-            <span class="dash-chip" data-sec="activity">${uiIcon('flame')} ${d.rtDone}/${d.rt.length} rutinitas</span>
-            <span class="dash-chip" data-sec="goals">${uiIcon('target')} ${d.avgGoal}% goals</span>
-            <span class="dash-chip" data-sec="goals">${uiIcon('heart')} ${d.habitAvg}% habit</span>
+            <span class="dash-chip" data-sec="activity">${uiIcon('check')} ${d.today.done}/${d.today.total} kegiatan hari ini</span>
+            ${overdue ? `<span class="dash-chip" data-sec="activity">${uiIcon('clock')} ${overdue} terlewat</span>` : ''}
+            ${d.goals.length ? `<span class="dash-chip" data-sec="goals">${uiIcon('target')} ${d.avgGoal}% goals</span>` : ''}
+            ${d.monthStats.hasPace ? `<span class="dash-chip" data-sec="goals">${uiIcon('heart')} ${d.habitAvg}% kebiasaan</span>` : ''}
           </div>
         </div>
         <aside class="dash-hero-ring ${scoreClass(score)}" role="img" aria-label="Skor gabungan ${score} persen">
@@ -202,12 +237,23 @@ function renderDashboard(year) {
               <span class="dash-ring-sub">skor gabungan</span>
             </div>
           </div>
-          <p class="dash-ring-note">Activity ${d.activityPct}% · Goals ${d.avgGoal}% · Habit ${d.habitAvg}%</p>
+          <p class="dash-ring-note">${parts.length ? `Rata-rata dari ${parts.map((p) => `<span>${p.label}</span>`).join(', ')}` : 'Skor muncul setelah kamu mulai mengisi'}</p>
         </aside>
       </section>
 
+      ${dashStartHtml(d)}
+
+      <section class="panel dash-today">
+        <div class="rep-card-head"><h2>Hari ini</h2><small>${d.today.done}/${d.today.total} selesai</small></div>
+        <div class="task-list">${agenda.length ? agenda.map((it) => dailyRowHtml(it)).join('') : '<p class="task-empty">Belum ada kegiatan hari ini.</p>'}</div>
+        <div class="dash-links">
+          <button type="button" class="dash-mod-cta" data-dash-go="task">${todayList.length > agenda.length ? `Lihat semua (${todayList.length})` : 'Buka Kegiatan Harian'}</button>
+          ${overdue ? `<button type="button" class="dash-mod-cta" data-dash-go="task">${overdue} kegiatan terlewat</button>` : ''}
+        </div>
+      </section>
+
       <section class="panel dash-hab-rank">
-        <div class="rep-card-head"><h2>Habit ${MONTHS[activeMonth]}</h2><small>ranking centang bulan ini</small></div>
+        <div class="rep-card-head"><h2>Kebiasaan ${MONTHS[activeMonth]}</h2><small>jumlah centang bulan ini</small></div>
         ${habitRankRows}
       </section>
 
@@ -219,13 +265,13 @@ function renderDashboard(year) {
 
       <div class="dash-two">
         <section class="panel dash-chart-card">
-          <div class="rep-card-head"><h2>Tren Habit ${year}</h2><small>rata-rata poin per bulan</small></div>
+          <div class="rep-card-head"><h2>Tren Kebiasaan ${year}</h2><small>persen tercapai per bulan</small></div>
           ${trend}
         </section>
         <section class="panel dash-chart-card">
-          <div class="rep-card-head"><h2>Habit per Kategori</h2><small>${MONTHS[activeMonth]} ${year}</small></div>
-          <div class="dash-cats">${catRows || '<p class="task-empty">Belum ada habit aktif.</p>'}</div>
-          <div class="dash-strip-wrap">${renderDailyPercentStrip(focusDailyRates, year, activeMonth)}</div>
+          <div class="rep-card-head"><h2>Kebiasaan per Kategori</h2><small>dari target sebulan penuh</small></div>
+          <div class="dash-cats">${catRows || '<p class="task-empty">Belum ada kebiasaan aktif.</p>'}</div>
+          ${catRows ? `<div class="dash-strip-wrap">${renderDailyPercentStrip(focusDailyRates, year, activeMonth)}</div>` : ''}
         </section>
       </div>
 
@@ -234,50 +280,49 @@ function renderDashboard(year) {
           <div class="rep-card-head"><h2>Goals Teratas</h2><small>${d.goals.length} goals</small></div>
           <div class="dash-goals">${topGoals || '<p class="task-empty">Belum ada goals.</p>'}</div>
           <div class="dash-mini-kpis">
-            <div><span>Project aktif</span><b>${d.projActive}</b></div>
+            <div><span>Proyek aktif</span><b>${d.projActive}</b></div>
             <div><span>Kegiatan bulan ini</span><b>${d.monthTasks.length}</b></div>
-            <div><span>Poin bulan</span><b>${pointScore(d.monthStats.average)}</b></div>
-            <div><span>Bulan terbaik</span><b>${bestMonth ? bestMonth.monthName.slice(0, 3) : '-'}</b></div>
+            <div><span>Metode dicoba</span><b>${new Set(loadSelfDev().map((x) => x.method)).size}</b></div>
+            <div><span>Bulan terbaik</span><b>${bestMonth ? bestMonth.monthName.slice(0, 3) : '–'}</b></div>
           </div>
         </section>
         <section class="panel dash-chart-card">
-          <div class="rep-card-head"><h2>Agenda Hari Ini</h2><small>${agenda.length ? `${agenda.length} jadwal` : 'kosong'}</small></div>
-          <div class="dash-agenda">${agendaRows || '<p class="task-empty">Tidak ada jadwal hari ini.</p>'}</div>
-          <div class="rep-card-head" style="margin-top:10px"><h2>Tugas Mendatang</h2></div>
-          ${upcoming.length ? `<div class="dash-agenda">${upcoming.map((t) => `
-            <div class="dash-agenda-row" data-dash-go="task" role="button" tabindex="0">
-              <span class="task-prio p-${t.priority || 'low'}"></span>
+          <div class="rep-card-head"><h2>Mendatang</h2><small>tugas dan kegiatan</small></div>
+          ${upcoming.length ? `<div class="dash-agenda dash-upcoming">${upcoming.map((t) => `
+            <div class="dash-agenda-row" ${t.src === 'proyek' ? 'data-task-open' : 'data-daily-open'}="${t.id}" role="button" tabindex="0">
+              <span class="task-prio p-${t.prio}"></span>
               <b>${taskDateRead(t.date)}</b>
               <span class="dash-agenda-title">${escapeHtml(t.title)}</span>
-              <small>${escapeHtml(t.project || '')}</small>
-            </div>`).join('')}</div>` : '<p class="task-empty">Tidak ada task mendatang.</p>'}
+              <small>${escapeHtml(t.sub)}</small>
+            </div>`).join('')}</div>` : '<p class="task-empty">Belum ada yang dijadwalkan setelah hari ini.</p>'}
         </section>
       </div>
 
       <section class="panel dash-chart-card">
-        <div class="rep-card-head"><h2>Detail Bulan ${MONTHS[activeMonth]}</h2><small>ringkasan habit</small></div>
+        <div class="rep-card-head"><h2>Detail Bulan ${MONTHS[activeMonth]}</h2><small>ringkasan kebiasaan</small></div>
         <div class="dash-mini-kpis">
-          <div><span>Habit aktif</span><b>${d.monthStats.totalHabits}</b></div>
-          <div><span>Slot terisi</span><b>${d.monthStats.checkedSlots}/${d.monthStats.totalSlots}</b></div>
+          <div><span>Kebiasaan aktif</span><b>${d.monthStats.totalHabits}</b></div>
+          <div><span>Centang terisi</span><b>${d.monthStats.checkedSlots}/${d.monthStats.totalSlots}</b></div>
           <div><span>Poin didapat</span><b>${d.monthStats.earnedPoints}/${d.monthStats.possiblePoints}</b></div>
           <div><span>Poin hari ini</span><b>${todayPoints.earnedPoints}/${todayPoints.possiblePoints}</b></div>
         </div>
         <div class="dash-links">
-          <button type="button" class="dash-mod-cta" data-dash-go="habits">Buka Habit →</button>
-          <button type="button" class="dash-mod-cta" data-dash-go="project">Buka Project →</button>
+          <button type="button" class="dash-mod-cta" data-dash-go="habits">Buka Kebiasaan →</button>
+          <button type="button" class="dash-mod-cta" data-dash-go="project">Buka Proyek →</button>
           <button type="button" class="dash-mod-cta" data-dash-go="reports">Buka Laporan →</button>
         </div>
       </section>
 
       <section class="panel dash-progress-embed">
-        <div class="rep-card-head"><h2>Goals and Habit Progress</h2><small>skor keseluruhan, aktivitas, dan tren</small></div>
-        ${renderProgressView()}
+        <div class="rep-card-head"><h2>Perkembangan</h2><small>hari beruntun, aktivitas, dan tren</small></div>
+        ${renderProgressView(true)}
       </section>
     </div>
   `;
 }
 
 function handleDashAction(btn) {
+  if (btn.matches('[data-dash-hidestart]')) { state.hideStart = true; saveState(); renderShell(); return true; }
   if (btn.matches('[data-dash-go]')) { dashGoTo(btn.dataset.dashGo); return true; }
   return false;
 }

@@ -45,7 +45,7 @@ const CATEGORY_CONFIG = {
     shortLabel: 'Mingguan Khusus',
     slotUnit: 'minggu',
     color: 'amber',
-    description: 'Rutinitas mingguan khusus dengan logika progres mingguan yang sama.',
+    description: 'Sama seperti mingguan, untuk rutinitas yang ingin dipisah, misalnya tugas rumah.',
   },
   monthly: {
     label: 'Kebiasaan Bulanan',
@@ -125,7 +125,7 @@ const HABIT_NAME_TRANSLATIONS = {
   'Learning milestone': 'Target belajar bulanan',
   'Digital backup': 'Cadangan data digital',
 };
-const DATA_STORE_KEYS = ['miaw-tracker.state.v1', 'miaw-tracker.jadwal.v1', 'miaw-tracker.tasks.v1', 'miaw-tracker.goals.v1', 'miaw-tracker.projects.v1', 'proj-' + 'tracker.projects.v1', 'miaw-tracker.notes.v1', 'miaw-tracker.daily-tasks.v1', 'miaw-tracker.daily-tasks.v1.routines', 'miaw-tracker.daily-tasks.v1.log', 'miaw-tracker.sync-base.v1', 'miaw-tracker.sync-base.v1.rev'];
+const DATA_STORE_KEYS = ['miaw-tracker.state.v1', 'miaw-tracker.jadwal.v1', 'miaw-tracker.tasks.v1', 'miaw-tracker.goals.v1', 'miaw-tracker.projects.v1', 'proj-' + 'tracker.projects.v1', 'miaw-tracker.notes.v1', 'miaw-tracker.daily-tasks.v1', 'miaw-tracker.daily-tasks.v1.routines', 'miaw-tracker.daily-tasks.v1.log', 'miaw-tracker.selfdev.v1', 'miaw-tracker.pomodoro.v1', 'miaw-tracker.sync-base.v1', 'miaw-tracker.sync-base.v1.rev'];
 const NAV_GROUP_OF = {
   task: 'activity', jadwal: 'activity',
   habits: 'goals', goals: 'goals', progress: 'goals', project: 'goals', 'project-task': 'goals',
