@@ -30,7 +30,11 @@ function upstreamError(res, status, detail) {
   console.error('miawai upstream', status, String(detail).slice(0, 500));
   if (status === 429) return json(res, 429, { error: 'too_many_requests' });
   if (status === 402) return json(res, 503, { error: 'Jatah AI gratis bulan ini sudah habis. MiawAI aktif lagi setelah jatahnya diperbarui.' });
-  if (status === 401 || status === 403) return json(res, 503, { error: 'MiawAI belum aktif di server. Pemilik website perlu memeriksa pengaturan AI Gateway di Vercel.' });
+  if (status === 401 || status === 403) {
+    // Kode penyebab saja (misalnya customer_verification_required), supaya pemilik tahu apa yang diatur.
+    const code = (/"type"\s*:\s*"(\w{1,60})"/.exec(String(detail)) || [])[1] || (status === 401 ? 'no_token' : 'forbidden');
+    return json(res, 503, { error: 'MiawAI belum aktif di server. Pemilik website perlu memeriksa pengaturan AI Gateway di Vercel.', code });
+  }
   return json(res, 502, { error: 'upstream_error' });
 }
 
