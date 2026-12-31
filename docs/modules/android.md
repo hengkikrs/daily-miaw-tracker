@@ -51,4 +51,4 @@ cp app/build/outputs/apk/release/app-release.apk ../public/unduh/miaw-tracker.ap
 ## Known risks
 - Sejak 30 September 2026 Android di Indonesia menahan aplikasi dari pembuat yang belum terdaftar. Pengguna perlu membuka setelan khusus sekali, dengan masa tunggu 1 hari ([penjelasan Google](https://android-developers.googleblog.com/2026/03/android-developer-verification.html)). Jalan lain: pemilik mendaftarkan diri dan nama paket di Android Developer Console.
 - Xiaomi, OPPO, vivo, dan realme menahan jendela dan mulai otomatis secara bawaan. Petunjuk per merek ada di `nativeBrandTip`.
-- Google menolak login di dalam WebView. Login Google dibuka di browser dan kembali lewat App Link. Bila HP tidak kembali otomatis, `nativeOfferReturn` menampilkan tombol ke aplikasi.
+- Google menolak login di dalam WebView. Login Google dibuka di browser. Kembalinya otomatis lewat App Link hanya bila `assetlinks.json` tayang sebelum aplikasi dipasang **dan** alamat resmi terdaftar di Supabase (lihat `docs/auth.md`). Selain itu `nativeOfferReturn` menampilkan tombol ke aplikasi; tautannya menyebut nama paket, jadi tetap jalan walaupun App Link belum terverifikasi.

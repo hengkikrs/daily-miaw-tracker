@@ -7,9 +7,9 @@
 
 `isLoggedIn`@7 · `loadAuthSession`@11 · `saveAuthSession`@21 · `clearAuthSession`@35 · `authEmail`@42 · `authDisplayName`@46 · `mergeAuthUser`@53 · `completeLogin`@69
 
-## public/js/auth/12-oauth.js (143 baris, 7 deklarasi top-level, 8 deklarasi bersarang)
+## public/js/auth/12-oauth.js (160 baris, 9 deklarasi top-level, 8 deklarasi bersarang)
 
-`otpRemainingSeconds`@7 · `pkceChallenge`@13 · `digest`@14 · `startGoogleLogin`@18 · `consumeOAuthCallback`@41 · `params`@45 · `code`@46 · `verifier`@55 · `consumeOAuthHash`@83 · `hash`@84 · `params`@86 · `accessToken`@98 · `session`@101 · `clearAuthHash`@128 · `startOtpCountdown`@132
+`otpRemainingSeconds`@7 · `pkceChallenge`@13 · `digest`@14 · `startGoogleLogin`@18 · `OAUTH_HOME`@43 · `oauthHandOver`@47 · `consumeOAuthCallback`@55 · `params`@59 · `code`@60 · `verifier`@61 · `consumeOAuthHash`@100 · `hash`@101 · `params`@103 · `accessToken`@115 · `session`@118 · `clearAuthHash`@145 · `startOtpCountdown`@149
 
 ## public/js/auth/13-remote-sync.js (363 baris, 25 deklarasi top-level, 29 deklarasi bersarang)
 
@@ -185,4 +185,4 @@
 
 ---
 
-Total: 1000 deklarasi top-level + 1371 deklarasi bersarang = 2371 entri terindeks.
+Total: 1002 deklarasi top-level + 1371 deklarasi bersarang = 2373 entri terindeks.

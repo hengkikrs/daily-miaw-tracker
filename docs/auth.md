@@ -36,6 +36,7 @@ Helper validasi password (murni, tanpa state): `evaluatePassword` (L1136), `allP
 
 ## Perilaku penting (ui150)
 - **Lupa password:** tautan email membuka `#access_token=…&type=recovery` → `consumeOAuthHash()` mengambil data user → layar "Buat password baru" (`authMode='new-password'`, sesi ditahan di `authRecovery`) → `submitNewPassword()`. Tautan kedaluwarsa kembali ke form reset. `redirect_to` harus terdaftar di Supabase (Auth → URL Configuration); alamatnya sama dengan login Google.
+- **Login Google kembali ke alamat lama:** selama `https://daily-miaw-tracker.my.id/**` belum terdaftar di Supabase (Auth → URL Configuration → Redirect URLs), Supabase mengirim kode login ke Site URL (`tracker-daily-pi.vercel.app`). Verifier tersimpan di alamat atau aplikasi tempat login dimulai, jadi `oauthHandOver()` meneruskan kodenya ke `OAUTH_HOME`; dari sana login selesai di browser, atau `nativeOfferReturn` menawarkan tombol ke aplikasi Android. Kode yang ditolak karena verifier basi (400) ikut diteruskan.
 - **Refresh sesi:** satu permintaan dalam satu waktu; sesi dari tab lain dipakai ulang; hanya penolakan 4xx yang mengakhiri sesi, internet putus tidak.
 - **Keluar:** `scope=local`, perangkat lain tetap masuk. Pengingat di perangkat ini ikut dihentikan (`remindStop`).
 - **Hapus akun:** berhenti dengan pesan bila `api/schedule-deletion` gagal; data tidak dihapus sebelum penghapusan terjadwal.

@@ -38,13 +38,30 @@ async function startGoogleLogin() {
   }
 }
 
+// Alamat resmi situs. Supabase mengembalikan login ke alamat lama (Site URL) selama alamat resmi
+// belum terdaftar di sana, padahal verifier tersimpan di alamat tempat login dimulai.
+const OAUTH_HOME = 'https://daily-miaw-tracker.my.id/';
+
+// Login ini dimulai di tempat lain: antar ke alamat resmi, lalu dari sana ke aplikasi Android.
+// Salah bila tidak ada tempat lain yang bisa dituju.
+function oauthHandOver(query, code) {
+  if (location.hostname.endsWith('.vercel.app')) {
+    location.replace(`${OAUTH_HOME}?${query}`);
+    return true;
+  }
+  return Boolean(code) && nativeOfferReturn(code);
+}
+
 async function consumeOAuthCallback() {
   // 1) Sesi di URL hash: tautan "lupa password" dari email, atau login gaya lama
   if (await consumeOAuthHash()) return true;
   // 2) PKCE: ?code=...&state=... di query -> tukar dengan sesi
   const params = new URLSearchParams(location.search);
   const code = params.get('code');
+  const verifier = localStorage.getItem(OAUTH_VERIFIER_KEY) || sessionStorage.getItem(OAUTH_VERIFIER_KEY) || '';
   if (params.get('error')) {
+    if (!verifier && oauthHandOver(params, '')) return false;
+    localStorage.removeItem(OAUTH_VERIFIER_KEY);
     const desc = params.get('error_description') || params.get('error');
     history.replaceState(null, '', location.pathname);
     authIsBusy = false;
@@ -52,11 +69,9 @@ async function consumeOAuthCallback() {
     return false;
   }
   if (!code) return false;
-  let verifier = localStorage.getItem(OAUTH_VERIFIER_KEY) || sessionStorage.getItem(OAUTH_VERIFIER_KEY) || '';
   history.replaceState(null, '', location.pathname);
   if (!verifier) {
-    // Login dimulai dari aplikasi Android, tetapi kembalinya ke browser
-    if (nativeOfferReturn(code)) return false;
+    if (oauthHandOver(params, code)) return false;
     // Verifier hilang (tab ditutup paksa dsb): restart otomatis alur Google
     startGoogleLogin();
     return true;
@@ -75,6 +90,8 @@ async function consumeOAuthCallback() {
     sessionStorage.removeItem(OAUTH_VERIFIER_KEY);
     localStorage.removeItem(OAUTH_VERIFIER_KEY);
     authIsBusy = false;
+    // 400: verifier di sini sisa login lama yang tidak selesai, kodenya milik login lain
+    if (error.status === 400 && oauthHandOver(params, code)) return false;
     showToast('Gagal menukar kode Google. Coba lagi.');
     return false;
   }

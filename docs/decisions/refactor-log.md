@@ -226,4 +226,5 @@ Keputusan:
 
 Bug yang perlu diingat:
 - `syncBase` sudah terisi sebelum data server datang, jadi tidak bisa dipakai untuk menandai perangkat yang pernah tersinkron. Pakai `syncRev`.
+- Supabase tidak menolak `redirect_to` yang belum terdaftar, tetapi diam-diam memakai Site URL. Login dari `.my.id` dan dari aplikasi berakhir di `.vercel.app`, tempat verifiernya tidak ada, lalu login diulang di sana. Diperbaiki dengan `oauthHandOver`.
 - Halaman utama dan halaman latar di aplikasi Android berbagi penyimpanan. Centang yang sudah dilupakan aplikasi tetapi belum sampai di server hilang bila halaman utama dimuat ulang saat itu juga.
