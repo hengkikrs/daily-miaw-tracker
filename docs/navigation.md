@@ -28,11 +28,7 @@ index.html
 | `project-task` | L1955 | `renderProjectTaskView()` | `js/modules/projects.js` |
 | `goals` | L1962 | `renderGoalsView()` | `js/modules/goals.js` |
 | `catatan` | L1969 | `renderNotesView()` | `js/modules/notes.js` |
-| `dokumen` | L1976 | `renderDocsView()` | `js/modules/finance-documents.js` |
-| `transaksi` | L1984 | `renderTxView()` | `js/modules/finance-transactions.js` |
-| `budget` | L1992 | `renderBudgetView()` | `js/modules/finance-budget.js` |
-| `tabungan` | L2000 | `renderSavingsView()` | `js/modules/finance-savings.js` |
-| `laporan-keuangan` | L2008 | `renderReportView()` (**Laporan Keuangan** = report finance lama) | `js/modules/finance-reports-legacy.js` |
+| `dokumen` | L1976 | `renderDocsView()` | `js/modules/documents.js` |
 | `miawai` | L2018 | `renderMiawAIView()` | `js/modules/miawai.js` |
 | `reports` | L2025 | `renderLaporanView()` (**Laporan lintas modul** + ekspor PDF/DOC) | `js/modules/laporan-export.js` |
 | `dashboard` | L1892 | `renderDashboard()` | `js/modules/dashboard.js` |
@@ -41,7 +37,7 @@ index.html
 | default | L2044 | `renderMonth(activeYear, activeMonth)` (lembar pelacakan bulanan klasik) | `js/modules/habit-legacy.js` + `habit-analytics` |
 
 Catatan penting (hasil pembacaan kode aktual, bukan asumsi):
-- Menu **"Laporan"** di grup Finance (`data-view="laporan-keuangan"`) → `renderReportView()`; menu **"Laporan"** standalone (`data-view="reports"`) → `renderLaporanView()`. Keduanya **berbeda modul**.
+- View keuangan lama (`transaksi`, `akun`, `budget`, `tabungan`, `laporan-keuangan`) sudah dihapus; `savedView()` di `js/core/01-config.js` mengalihkan nilai tersimpan ke `dashboard`.
 - `activeView === 'kalender'` dinormalkan ke `'jadwal'` di L230 (kompatibilitas view lama).
 
 ## Delegasi event: `bindEvents()` — L7479–7948
@@ -70,11 +66,7 @@ Handler aksi yang dipanggil dari dispatch (20 handler, 23 section):
 | `handleGoalAction` | `js/modules/goals.js` (via `submitGoalForm`) |
 | `handleProjectAction`, `handleProjectChange`, `submitProjectSubForm` | `js/modules/projects.js` |
 | `handleNoteAction`, `handleNoteInput` | `js/modules/notes.js` |
-| `handleSaveAction` | `js/modules/finance-savings.js` |
-| `handleBudAction` | `js/modules/finance-budget.js` |
-| `handleTxAction` | `js/modules/finance-transactions.js` |
-| `handleDocAction`, `handleDocSearch`, `handleDocFilePick`, `handleDocImport` | `js/modules/finance-documents.js` |
-| `handleRepAction` | `js/modules/finance-reports-legacy.js` |
+| `handleDocAction`, `handleDocSearch`, `handleDocFilePick`, `handleDocImport` | `js/modules/documents.js` |
 | `handleProgressAction` | `js/modules/progress.js` |
 | `handleDashAction` | `js/modules/dashboard.js` |
 | `handleLaporanAction` | `js/modules/laporan-export.js` |

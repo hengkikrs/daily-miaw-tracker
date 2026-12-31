@@ -478,7 +478,7 @@ function ptToolsHtml(id) {
 }
 
 function ptBadge(p) {
-  const map = { high: ' · 🔴 Tinggi', med: ' · 🟡 Sedang', low: ' · 🟢 Rendah' };
+  const map = { high: ' · <i class="pt-prio p-high"></i> Tinggi', med: ' · <i class="pt-prio p-med"></i> Sedang', low: ' · <i class="pt-prio"></i> Rendah' };
   return map[p] || '';
 }
 
@@ -487,9 +487,9 @@ function ptEditFormHtml(t) {
       <input name="title" value="${escapeHtml(t.title)}" maxlength="90" required placeholder="Judul task" />
       <input name="date" type="date" value="${escapeHtml(t.date || taskTodayIso())}" />
       <select name="priority" aria-label="Prioritas">
-        <option value="low"${(t.priority || 'med') === 'low' ? ' selected' : ''}>🟢 Rendah</option>
-        <option value="med"${(t.priority || 'med') === 'med' ? ' selected' : ''}>🟡 Sedang</option>
-        <option value="high"${t.priority === 'high' ? ' selected' : ''}>🔴 Tinggi</option>
+        <option value="low"${(t.priority || 'med') === 'low' ? ' selected' : ''}>Rendah</option>
+        <option value="med"${(t.priority || 'med') === 'med' ? ' selected' : ''}>Sedang</option>
+        <option value="high"${t.priority === 'high' ? ' selected' : ''}>Tinggi</option>
       </select>
       <input name="time" type="time" value="${escapeHtml(t.time || '')}" />
       <div class="pt-edit-btns"><button type="submit" class="proj-inline-go">Simpan</button><button type="button" class="secondary-button" data-pt-edit-cancel>Batal</button></div>

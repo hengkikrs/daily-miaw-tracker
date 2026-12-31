@@ -160,8 +160,8 @@ function renderGoalsView() {
   const summary = `<div class="goal-summary">
       <span class="goal-summary-label">${doneMs}/${totalMs} milestone selesai</span>
       <span class="goal-summary-pct">${pctAll}%</span>
-    </div>
-    <div class="goal-bar big"><span style="width:${pctAll}%"></span></div>`;
+      <div class="goal-bar big"><span style="width:${pctAll}%"></span></div>
+    </div>`;
   const chips = ['all', 'aktif', 'selesai'].map((f) => `<button type="button" class="goal-chip${goalsFilter === f ? ' on' : ''}" data-goal-filter="${f}">${f === 'all' ? 'Semua' : f === 'aktif' ? 'Aktif' : 'Selesai'}</button>`).join('');
   const shown = filtered;
   const sec = (key) => {

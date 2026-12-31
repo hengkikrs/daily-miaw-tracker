@@ -3,23 +3,24 @@
 Instruksi kerja untuk agen/AI (dan manusia) yang mengubah repo ini. Baca ini **sebelum** menyentuh kode.
 
 ## Apa ini
-**Miaw Tracker** — SPA tracker personal (habit, task, goals, project, catatan, dokumen, keuangan, laporan, AI assistant).
+**Miaw Tracker** — SPA tracker personal (habit, task, goals, project, catatan, dokumen, laporan, AI assistant).
 Lokasi: `/opt/tracker-daily` · Branch utama: `main` · Remote: `github.com/hengkikrs/tracker-daily`
 
 ## Stack aktual (jangan diasumsikan lain)
-- **Vanilla JavaScript**, 33 classic script di `public/js/**` (8906 baris total). **Bukan** React/Next/Vue/Svelte/TypeScript.
+- **Vanilla JavaScript**, classic script di `public/js/**` (daftar resmi: `<script>` di `index.html`). **Bukan** React/Next/Vue/Svelte/TypeScript.
 - **Urutan `<script>` di `index.html` adalah KONTRAK** (hasil topological sort dependency saat-load). Menambah/memindah file wajib memperbarui urutannya.
 - `public/app.js` = shim 3 baris; jangan menambah kode di sana.
 - **Tidak ada bundler, lint, test, atau typecheck.** Tidak ada dependency runtime.
-- HTML statis `public/index.html`; 33 `<script>` **classic** di akhir `<body>` (bukan `type="module"`); tidak ada inline handler.
-- CSS: `public/styles.css` + `public/theme.css`.
+- HTML statis `public/index.html`; `<script>` **classic** di akhir `<body>` (bukan `type="module"`); tidak ada inline handler.
+- CSS, urutan muat: `styles.css` (struktur) → `theme.css` (token & gaya umum) → `css/art.css` (ilustrasi) → `css/views.css` (dashboard & halaman daftar) → `css/landing.css` (halaman depan & masuk) → `css/habits.css` → `css/habit-copy.css`.
+- Ilustrasi & ikon: `js/core/06c-art.js` → `art(nama, kelas)`, `habitArt(namaKebiasaan)`, `uiIcon(nama)`. Pakai ini, bukan emoji, untuk ikon antarmuka.
 - Server lokal: `server.js` (HTTP native). Serverless: `api/lookup-user.js`, `api/miawai-chat.js`, `api/schedule-deletion.js`.
 - Supabase (Auth + tabel `tracker_daily_states`) — opsional; bila `remoteEnabled=false` aplikasi jalan penuh offline.
 - Deploy: Vercel static + functions. `scripts/build-vercel-static.js` menyalin `public/` **rekursif** → subfolder `public/js/**` otomatis ikut.
 
 ## Struktur folder
 ```
-public/      index.html, app.js, styles.css, theme.css, runtime-config.js (generated), cat-logo.svg
+public/      index.html, app.js, styles.css, theme.css, css/*, art/*, runtime-config.js (generated), cat-logo.svg
              js/…        ← tujuan pemecahan modul (lihat docs/architecture.md)
 api/         lookup-user.js, miawai-chat.js, schedule-deletion.js
 scripts/     write-config.js, build-vercel-static.js, sync-vercel-env.js
@@ -38,7 +39,7 @@ Struktur `public/js/**` yang direncanakan + pemetaan LOC: `docs/architecture.md`
 
 ## Storage & sinkronisasi
 - Semua akses lewat `scopedKey()` → kunci data jadi `<key>:<user-id>` saat login.
-- Kunci: `miaw-tracker.state.v1` (state inti + sub-store finance), `jadwal.v1`, `tasks.v1`, `goals.v1`, `proj-tracker.projects.v1`, `notes.v1`, `daily-tasks.v1` (+`.log`), `theme`, `auth-session.v1`, `client-id`, `oauth-verifier.v1`, `username-map.v1`.
+- Kunci: `miaw-tracker.state.v1` (state inti + sub-store dokumen; sub-store keuangan lama `transactions/accounts/budgets/savings/savingsTx/repHist` tidak dipakai lagi tetapi **jangan dihapus** tanpa persetujuan), `jadwal.v1`, `tasks.v1`, `goals.v1`, `proj-tracker.projects.v1`, `notes.v1`, `daily-tasks.v1` (+`.log`), `theme`, `auth-session.v1`, `client-id`, `oauth-verifier.v1`, `username-map.v1`.
 - Remote: `queueRemoteSave` (debounce **150 ms**) → `flushRemoteSave` → `saveRemoteState` (POST `?on_conflict=client_id`); `hydrateRemoteState` (GET `limit=1`) saat login. Detail: `docs/storage.md`.
 
 ## Auth
@@ -55,7 +56,7 @@ Supabase Auth: PKCE + Google OAuth, OTP, password login, refresh token, logout, 
 4. **Use `docs/` as a navigation map, but verify source code before modifying behavior.**
 5. Jangan membaca ulang file yang sudah dipahami; gunakan ringkasan dokumen.
 6. Jangan membuka semua hasil pencarian sekaligus; perluas pembacaan bertahap.
-7. UI/CSS: cari class/fungsi yang relevan, jangan baca `styles.css` (4.857 baris) seluruhnya.
+7. UI/CSS: cari class/fungsi yang relevan, jangan baca `styles.css` (±5.000 baris) seluruhnya.
 8. Perubahan frontend tidak perlu membaca `api/`; perubahan API tidak perlu membaca modul UI lain.
 
 ## ATURAN PERUBAHAN (wajib)
@@ -72,10 +73,11 @@ Supabase Auth: PKCE + Google OAuth, OTP, password login, refresh token, logout, 
 
 ## Perintah validasi
 ```bash
-node scripts/dev/check-syntax.js      # kompilasi 34 file + duplikat deklarasi top-level (exit 1 bila gagal)
+node scripts/dev/check-syntax.js      # kompilasi semua file + duplikat deklarasi top-level (exit 1 bila gagal)
 node scripts/dev/check-theme.js       # guardrail warna: hex literal di luar token tema (exit 1 bila ada)
 python3 scripts/dev/screenshot-cdp.py shot.png 1180 860   # screenshot via CDP langsung (bila capture harness timeout)
 python3 scripts/dev/coverage_check.py # bukti tidak ada baris kode hilang/duplikat antar file
+python3 scripts/gen-i18n-dict.py     # tulis ulang kamus EN dari public/locales/*.json
 node scripts/dev/gen-symbol-index.js  # regenerasi docs/symbol-index.md setelah memindah kode
 node --check public/app.js            # cek sintaks satu file
 PORT=3999 node server.js              # jalankan lokal (http://localhost:3999)

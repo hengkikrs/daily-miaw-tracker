@@ -1,7 +1,7 @@
 # Laporan lintas modul + ekspor PDF/DOC
 
 ## Purpose
-Menu Laporan: mode periode (bulan/3 bulan/tahun), section Activity/Goals/Organization/Finance, ringkasan AI, ekspor PDF & DOC mandiri.
+Menu Laporan: mode periode (bulan/3 bulan/tahun), section Activity/Goals/Organization, ringkasan AI, ekspor PDF & DOC mandiri.
 
 ## Main files
 - Asal (sebelum refactor): `public/app.js` baris 7976-8774 (1024 baris, 24 fungsi, 2 var)
@@ -32,7 +32,6 @@ Menu Laporan: mode periode (bulan/3 bulan/tahun), section Activity/Goals/Organiz
 - `lapActivityBlocks`
 - `lapGoalsBlocks`
 - `lapOrgBlocks`
-- `lapFinanceBlocks`
 - `lapAiBlocks`
 - `lapBuildModel`
 - `lapAiDigest`
@@ -60,12 +59,11 @@ Menu Laporan: mode periode (bulan/3 bulan/tahun), section Activity/Goals/Organiz
 - `core-bootstrap (26)`
 - `init (22)`
 - `habit-model (5)`
-- `budget (5)`
 - `auth+remote-sync (4)`
 - `goals (3)`
 
 ## Safe editing guide
-Render → `renderLaporanView`/`lapBlocksHtml`; model → `lapBuildModel` (+ `lapActivityBlocks`/`lapGoalsBlocks`/`lapOrgBlocks`/`lapFinanceBlocks`); ekspor → `lapDownload`/`lapPdfBytes`/`lapDocHtml`/`lapFileName`; aksi → `handleLaporanAction`.
+Render → `renderLaporanView`/`lapBlocksHtml`; model → `lapBuildModel` (+ `lapActivityBlocks`/`lapGoalsBlocks`/`lapOrgBlocks`); ekspor → `lapDownload`/`lapPdfBytes`/`lapDocHtml`/`lapFileName`; aksi → `handleLaporanAction`.
 
 ## Known risks
 Engine PDF mandiri (tabel lebar font WinAnsi `LAP_PDF_W_*`) — jangan "merapikan" angka tabel itu. AI memakai `lapRunAi`/`lapAiDigest` (prompt dipadatkan agar tidak timeout). `handleLaporanAction` dipanggil dari `bindEvents`.

@@ -122,6 +122,9 @@
   .habit-period-months { gap: 9px; }
   .habit-period-cat { right: 28px; }
   .habit-table .habit-col { width: 158px; min-width: 158px; }
+  .daily-table.mobile-focus .habit-col { width: 146px; min-width: 146px; }
+  .daily-table.mobile-focus .points-col { width: 50px; min-width: 50px; }
+  .daily-table.mobile-focus .progress-col { width: 78px; min-width: 78px; }
   .habit-title { grid-template-columns: 24px 1fr; gap: 0 8px; }
   .habit-title .habit-art { width: 24px; height: 24px; }
   .habit-table thead th { height: 46px; }

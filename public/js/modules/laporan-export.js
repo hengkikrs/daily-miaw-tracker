@@ -271,14 +271,14 @@ async function lapRunAi() {
         : code === 'too_many_requests'
           ? 'Terlalu banyak permintaan ke AI. Tunggu 1 menit lalu coba lagi.'
           : code || 'Analisis AI gagal dibuat. Coba lagi.';
-      lapNotice = `⚠️ ${friendly}`;
+      lapNotice = friendly;
     } else {
       lapAiText = String(data.reply);
       lapAiMeta = { model: data.model || lapAiModel, at: Date.now() };
-      lapNotice = '✅ Analisis AI siap dan ikut disertakan pada PDF/DOC.';
+      lapNotice = 'Analisis AI siap dan ikut disertakan pada PDF/DOC.';
     }
   } catch (e) {
-    lapNotice = '⚠️ Gagal terhubung ke MiawAI. Periksa koneksi lalu coba lagi.';
+    lapNotice = 'Gagal terhubung ke MiawAI. Periksa koneksi lalu coba lagi.';
   }
   lapAiBusy = false;
   renderShell();
@@ -340,8 +340,8 @@ function renderLaporanView() {
         </div>
         <div class="lap-kpis lap-kpis-hero">${model.kpis.map((k) => `<div class="lap-kpi"><span>${escapeHtml(k.label)}</span><b>${escapeHtml(k.value)}</b><small>${escapeHtml(k.note)}</small></div>`).join('')}</div>
         <div class="lap-actions">
-          <button type="button" class="lap-btn" data-lap-dl="pdf">⬇️ Unduh PDF</button>
-          <button type="button" class="lap-btn ghost" data-lap-dl="doc">⬇️ Unduh DOC</button>
+          <button type="button" class="lap-btn" data-lap-dl="pdf">${uiIcon('download')} Unduh PDF</button>
+          <button type="button" class="lap-btn ghost" data-lap-dl="doc">${uiIcon('download')} Unduh DOC</button>
           <span class="lap-hint">Isi laporan mengikuti data tiap menu pada periode ${escapeHtml(model.period.label)}.</span>
         </div>
       </section>

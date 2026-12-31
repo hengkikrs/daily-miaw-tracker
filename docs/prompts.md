@@ -12,7 +12,7 @@ Angka di bawah ini **terukur**, bukan klaim: estimasi token = byte/4.
 
 1. **Sebut repo + peta navigasi.** `Kerjakan di /opt/tracker-daily. Baca AGENTS.md dan docs/navigation.md dulu.`
    → 1.674 + 1.478 ≈ **3.152 token sekali**, menghindari pembacaan buta.
-2. **Sebut modul/view-nya.** `view catatan` / `modules/notes.js` / `finance-transactions.js`.
+2. **Sebut modul/view-nya.** `view catatan` / `modules/notes.js` / `modules/documents.js`.
    → menghilangkan biaya discovery (grep + baca window besar).
 3. **Sebut batasannya.** `Jangan ubah storage key, struktur data tersimpan, auth, atau endpoint api/.`
    → mencegah agen "menjelajah" untuk memastikan.
@@ -53,9 +53,9 @@ Perbaiki minimal (tanpa refactor tambahan), lalu tunjukkan baris yang berubah + 
 
 ### C. Perubahan lintas modul (store/field baru)
 ```
-Di /opt/tracker-daily. Tujuan: <mis. tambah field "tagihan" pada transaksi>.
+Di /opt/tracker-daily. Tujuan: <mis. tambah field "lokasi" pada kegiatan>.
 Rencana wajib sebelum mengedit: sebutkan modul yang terdampak
-(form, render, laporan, dashboard, budget/savings turunan) dan konfirmasi apakah
+(form, render, laporan, dashboard) dan konfirmasi apakah
 field ikut tersinkron (buildStoresPayload/state blob).
 Baca hanya file yang kamu sebut. Jangan ubah nama key atau bentuk data lama (tambahan harus aditif).
 Validasi: check-syntax + coverage_check.py --orig-from-git pre-refactor-baseline + uji view terkait.
@@ -99,7 +99,7 @@ Jangan menulis ulang; cukup temuan + usulan minimal, dengan bukti baris.
 | Prompt boros | Kenapa boros | Versi hemat |
 |---|---|---|
 | "Perbaiki halaman catatan" | agen harus menebak modul → grep + baca window besar | "Ubah view `catatan` → `modules/notes.js`" |
-| "Cek seluruh aplikasi" | memicu pembacaan hampir semua file (≈114 rb token) | "Uji 3 view: dashboard, transaksi, reports — sesuai checklist docs/qa/report.md" |
+| "Cek seluruh aplikasi" | memicu pembacaan hampir semua file (≈114 rb token) | "Uji 3 view: dashboard, goals, reports — sesuai checklist docs/qa/report.md" |
 | "Rapikan kode ini" | refactor buta → baca banyak file tanpa arah | "Batas: fungsi `noteFiltered` di `modules/notes.js` saja" |
 | "Kenapa data tidak sinkron?" | eksplorasi luas tanpa hipotesis | "Dugaan: `buildStoresPayload`/`queueRemoteSave` di `core/05-storage.js` + `auth/13-remote-sync.js`; verifikasi dulu" |
 | "Deploy" (tanpa detail) | agen harus menebak prosedur rilis | pakai template F |
@@ -143,7 +143,7 @@ hermes config set agent.coding_instructions ""
 
 Dengan instruksi tetap di atas, prompt pendek seperti ini sudah memadai:
 - `Tambah filter tag di halaman catatan`
-- `Tombol simpan di form Budget tidak muncul di HP, cek`
+- `Tombol simpan di form Goal tidak muncul di HP, cek`
 - `Perbaiki angka total di laporan bulan ini`
 - `Ubah warna tombol Tambah Dokumen jadi hijau`
 - `Deploy rilis ui43`

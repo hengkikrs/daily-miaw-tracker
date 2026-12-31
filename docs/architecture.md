@@ -88,11 +88,7 @@ Classic script berurutan + **buka pembungkus IIFE**; potong berdasarkan section 
 | `js/modules/goals.js` | 308 | Goals |
 | `js/modules/projects.js` | 557 | Projects + Project Task |
 | `js/modules/notes.js` | 419 | Notes |
-| `js/modules/finance-reports-legacy.js` | 211 | report/keuangan lama |
-| `js/modules/finance-savings.js` | 378 | Tabungan |
-| `js/modules/finance-budget.js` | 288 | Budget |
-| `js/modules/finance-transactions.js` | 289 | Transaksi |
-| `js/modules/finance-documents.js` | 401 | Dokumen |
+| `js/modules/documents.js` | 401 | Dokumen |
 | `js/modules/progress.js` | 216 | Progress |
 | `js/modules/dashboard.js` | 281 | Dashboard |
 | `js/modules/miawai.js` | 190 | MiawAI |

@@ -17,10 +17,10 @@ scopedKey(key) = authSession?.user?.id ? `${key}:${authSession.user.id}` : key
 ## Kunci storage
 | Kunci | Isi | Modul |
 |---|---|---|
-| `miaw-tracker.state.v1` | state inti + **sub-store**: `state.savings`, `state.savingsTx`, `state.transactions`, `state.budgets`, `state.documents`, `state.docCats`, `state.years` (habit) | semua; khususnya finance |
+| `miaw-tracker.state.v1` | state inti + **sub-store**: `state.documents`, `state.docCats`, `state.years` (habit) | semua; khususnya finance |
 | `miaw-tracker.jadwal.v1` | daftar event jadwal | Schedule |
 | `miaw-tracker.tasks.v1` | task/subtask + activity log | Tasks |
-| `miaw-tracker.goals.v1` | goals + milestone. **Juga dipakai modul report/keuangan lama (L4116–4326)** | Goals, finance-reports-legacy |
+| `miaw-tracker.goals.v1` | goals + milestone. | Goals |
 | `proj-tracker.projects.v1` | project + task project (perhatikan prefix `proj-tracker`, bukan `miaw-tracker`) | Projects |
 | `miaw-tracker.notes.v1` | catatan (HTML tersanitasi) | Notes |
 | `miaw-tracker.daily-tasks.v1` | kegiatan sekali (satu tanggal) | Daily Tasks |
@@ -41,7 +41,8 @@ scopedKey(key) = authSession?.user?.id ? `${key}:${authSession.user.id}` : key
 - `buildStoresPayload()` (L469): `{ jadwal, goals, projects, notes, dailyTasks, dailyLog, dailyRoutines, savedAt }`.
 - `applyStoresPayload(stores)` (L483): menulis balik store-store tersebut via `scopedKey`.
 - Store terpisah per modul: `loadDailyTasks/saveDailyTasks`, `loadJadwalEvents/saveJadwalEvents`, `loadTasks/saveTasks`, `loadGoals/saveGoals`, `loadProjects/saveProjects`, `loadNotes/saveNotes`.
-- Finance (`ensureSaveStore/ensureBudStore/ensureTxStore/ensureDocStore`) tidak memakai kunci sendiri: sub-store-nya hidup di dalam `state` lalu ikut `saveState()`.
+- Dokumen (`ensureDocStore`) tidak memakai kunci sendiri: sub-store-nya hidup di dalam `state` lalu ikut `saveState()`.
+- Data keuangan lama (`state.transactions`, `state.accounts`, `state.budgets`, `state.savings`, `state.savingsTx`, `state.repHist`, `goal.savingsId`) tidak dibaca lagi sejak ui150, tetapi tetap ikut tersimpan & tersinkron. Menghapusnya perlu persetujuan pemilik.
 
 ## Remote sync (Supabase) — hanya aktif bila `remoteEnabled`
 `remoteEnabled = Boolean(supabaseConfig.url && supabaseConfig.key && supabaseConfig.table)` (dari `window.MIAW_TRACKER_CONFIG`, hasil `npm run build`).

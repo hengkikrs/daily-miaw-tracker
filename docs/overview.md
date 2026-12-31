@@ -4,9 +4,9 @@ Aplikasi tracker personal satu halaman (SPA) **tanpa framework dan tanpa depende
 Nama produk: **Miaw Tracker** (`🐴 Miaw Tracker - Analitik Kebiasaan`).
 
 ## Stack aktual
-- Vanilla JavaScript, **33 classic script** di `public/js/**` (total 8906 baris) — **bukan** Next.js/React/Vue/TS.
-- HTML statis `public/index.html` (33 `<script>` classic di akhir `<body>`, tanpa inline handler; urutan = kontrak load).
-- CSS: `public/styles.css` (4.857 baris) + `public/theme.css` (456 baris, tema terang/gelap).
+- Vanilla JavaScript, **classic script** di `public/js/**` — **bukan** Next.js/React/Vue/TS.
+- HTML statis `public/index.html` (`<script>` classic di akhir `<body>`, tanpa inline handler; urutan = kontrak load).
+- CSS: `public/styles.css` + `public/theme.css` (token semua tema) + `public/css/*.css` (ilustrasi, halaman depan, kebiasaan, dashboard & daftar).
 - Server lokal: `server.js` (HTTP statis native, tanpa dependency).
 - Serverless: `api/lookup-user.js`, `api/miawai-chat.js`, `api/schedule-deletion.js` (kunci rahasia hanya di server).
 - Backend: Supabase (Auth + tabel `tracker_daily_states`) — bersifat **opsional**: bila `supabaseUrl`/`supabaseKey` kosong maka `remoteEnabled=false` dan aplikasi berjalan penuh secara offline via localStorage.
@@ -24,7 +24,7 @@ node --check public/app.js    # satu-satunya gerbang sintaks yang tersedia
 **Tidak ada** lint, test, typecheck, atau bundler. Validasi = `node --check` + perbandingan perilaku di browser (lihat `docs/decisions/refactor-log.md`).
 
 ## Fitur (menu = 17 `data-view`)
-`dashboard`, `task` (Daily Task), `jadwal`, `goals`, `project`, `project-task`, `habits`, `progress`, `catatan`, `dokumen`, `transaksi`, `budget`, `tabungan`, `laporan-keuangan`, `reports` (laporan keuangan lama), `miawai`, `account`.
+`dashboard`, `task` (Daily Task), `jadwal`, `goals`, `project`, `project-task`, `habits`, `progress`, `catatan`, `dokumen`, `reports` (laporan lintas modul), `miawai`, `account`.
 
 ## Data
 - Semua data pengguna di `localStorage`, di-scope per akun (`<key>:<user-id>`), plus snapshot remote ke Supabase saat login.

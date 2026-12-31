@@ -32,7 +32,7 @@ set PORT=4000 && npm start
 
 ```text
 public/
-|-- index.html          # shell + 33 <script> classic (urutan = kontrak load)
+|-- index.html          # shell + <script> classic (urutan = kontrak load)
 |-- styles.css, theme.css, cat-logo.svg
 |-- runtime-config.js   # hasil `npm run build` (gitignored)
 |-- app.js              # SHIM kompatibilitas (kode sudah pindah ke js/)
@@ -41,7 +41,7 @@ public/
     |                   # 06-toast, 07-theme, 08-nav, 09-router
     |-- auth/           # 11-session, 12-oauth, 13-remote-sync, 14-auth-ui
     |-- modules/        # habit-analytics, habit-legacy, daily-tasks, schedule, tasks, goals,
-    |                   # projects, notes, finance-*, progress, dashboard, miawai, laporan-export
+    |                   # projects, notes, documents, progress, dashboard, miawai, laporan-export
     |-- events/         # 20-bind-events (delegasi event global)
     `-- bootstrap/      # 30-init (dipanggil paling akhir)
 ```

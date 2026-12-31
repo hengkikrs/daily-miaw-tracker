@@ -145,3 +145,15 @@ Select "Goals" (tambah/edit project) dan "Prioritas" (edit Project Task) jatuh k
 ### ui53 — Progress: streak, mingguan, KPI project task done, judul bar, hapus Waktu & Prioritas
 - File: js/modules/progress.js (streak sumber centang aktif-only, byCat Mingguan +specificWeekly, progTaskStats ptDone/ptTotal, kartu prio dihapus), js/core/09-router.js (judul).
 - Verifikasi lokal+produksi browser_exec: streak dihitung dari slots habit store; KPI Project task done 2/7; kartu Kebiasaan September; 0 error JS.
+
+## ui140 — redesain pastel (2026-12-31)
+
+Tema "jurnal pastel": judul Fraunces, isi Inter, latar krem, petak pastel per seksi, ilustrasi kucing dan ikon garis dari `js/core/06c-art.js` (tanpa file gambar, warna ikut token tema). Enam pilihan tema (`light/dark/ocean/sunset/mono/auto`) dan kunci penyimpanannya tidak berubah. Kelas & `data-action` lama dipertahankan.
+
+Bug yang diperbaiki pada saat yang sama: "+" di Daily Task/Jadwal menimpa entri yang sedang diubah, edit Jadwal dari Daftar memindahkan tanggal, kategori rutinitas hilang saat diubah, tombol Ubah di detail Daily Task, tombol saran & hapus lampiran MiawAI, konteks kebiasaan MiawAI kosong, dashboard terkunci di bulan lama, baris `role=button` tidak bisa dibuka lewat keyboard, isian OTP & form Dokumen terhapus saat gambar ulang.
+
+## ui150 — hapus pencatatan keuangan (2026-12-31)
+
+Permintaan pemilik: website fokus ke tracker dan goals. Dihapus: `finance-{transactions,accounts,budget,savings,reports-legacy}.js`, grup menu, delegasi event, bagian Finance di dashboard/laporan/pencarian/tutorial/menu Akun/halaman depan, tautan goal ↔ tabungan, CSS dan kamus EN terkait. `finance-documents.js` → `documents.js`; `txIso` → `localIso` di `core/04-utils.js`.
+
+Tidak dihapus: data keuangan yang sudah tersimpan (lihat `docs/storage.md`), kategori "Keuangan" pada goal/jadwal/dokumen (label milik pengguna), dan `api/`.

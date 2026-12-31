@@ -228,7 +228,7 @@ function renderNoteListPage() {
   const cards = list.length ? noteCardsHtml(list) : noteEmptyHtml(anyExisting);
   const sheet = noteMenuId ? noteActionSheet(noteFind(loadNotes(), noteMenuId)) : '';
   return `<div class="notes-page">
-      <form class="note-capture" id="noteCaptureForm" autocomplete="off"><input name="q" placeholder="⚡ Tangkap cepat, tekan Enter…" maxlength="120" /><button type="submit" class="note-capture-go" aria-label="Simpan catatan cepat">+</button></form>
+      <form class="note-capture" id="noteCaptureForm" autocomplete="off"><input name="q" placeholder="Tangkap cepat, tekan Enter…" maxlength="120" /><button type="submit" class="note-capture-go" aria-label="Simpan catatan cepat">+</button></form>
       <label class="task-search note-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="search" data-note-search placeholder="Cari catatan…" value="${escapeHtml(noteSearch)}" autocomplete="off" /></label>
       <div class="note-tabs">${tabs}</div>

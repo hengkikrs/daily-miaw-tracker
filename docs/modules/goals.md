@@ -69,7 +69,7 @@ Target jangka pendek/menengah/panjang, milestone, kalender goal, dan halaman det
 Render → `renderGoalsView`/`renderGoalDetailPage`/`renderGoalAddPage`/`renderGoalCalendarPage`; aksi → `handleGoalAction`; simpan → `loadGoals`/`saveGoals`.
 
 ## Known risks
-Kunci `miaw-tracker.goals.v1` **juga dipakai modul report/keuangan lama (L4116–4326)** — jangan ubah kunci/bentuk data. `GOAL_TERMS` & `GOAL_CATS` dipakai lintas modul (Projects menautkan goal ke project).
+Jangan ubah kunci/bentuk data `miaw-tracker.goals.v1`; goal lama bisa masih membawa `savingsId` (tautan ke Tabungan yang sudah dihapus) dan nilainya dibiarkan. `GOAL_TERMS` & `GOAL_CATS` dipakai lintas modul (Projects menautkan goal ke project).
 
 ## ui44 — edit/hapus goal + tambah sub goal (perbaikan bug)
 
