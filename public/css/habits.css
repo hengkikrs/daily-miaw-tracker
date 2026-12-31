@@ -1,0 +1,144 @@
+/* ============================================================
+   Miaw Tracker — halaman Kebiasaan ("jurnal pastel").
+   Markup: js/modules/habit-analytics.js (strip bulan, form) dan
+   js/modules/habit-legacy.js (tabel). Struktur dasar di styles.css.
+   ============================================================ */
+
+/* ---------- Strip bulan ---------- */
+.habit-period-panel { position: relative; margin-top: 26px; padding: 22px 24px 24px; background: color-mix(in srgb, var(--p-tan) 45%, var(--panel)); border-color: var(--line-strong); }
+.habit-period-tag { display: inline-flex; padding: 5px 12px; border-radius: 10px 13px 9px 12px; background: var(--p-tan-2); color: var(--p-tan-ink); font-size: var(--fs-xs); font-weight: 600; }
+.habit-period-head h2 { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: clamp(1.3rem, 2.4vw, 1.7rem); }
+.habit-period-swirl { width: 34px; }
+.habit-period-year span { font-weight: 600; text-transform: none; letter-spacing: 0; }
+.habit-period-year select { min-width: 112px; min-height: 42px; border: 1px solid var(--line-strong); border-radius: 12px; background-color: var(--panel); font-weight: 600; }
+.habit-period-months { gap: 14px; margin-top: 4px; }
+.habit-period-month {
+  position: relative;
+  gap: 1px;
+  padding: 11px 6px 12px;
+  border: 1.5px solid transparent;
+  border-radius: 14px 17px 13px 18px;
+  background: var(--t);
+  color: var(--text);
+  font-weight: 500;
+  transition: border-color 0.15s ease;
+}
+.habit-period-month:nth-child(even) { border-radius: 17px 13px 18px 14px; }
+.habit-period-month > span { font-family: var(--font-display); font-size: var(--fs-md); }
+.habit-period-month em { font-size: var(--fs-base); font-weight: 600; font-variant-numeric: tabular-nums; }
+.habit-period-month:hover { border-color: var(--tl); }
+.habit-period-month.on { border-color: var(--teal); background: var(--t); color: var(--p-mint-ink); }
+.habit-period-bar { display: block; width: min(76%, 112px); height: 5px; margin-top: 4px; border-radius: 99px; background: var(--t2); overflow: hidden; }
+.habit-period-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--tl); }
+.habit-period-month.on .habit-period-bar > i { background: var(--teal); }
+.habit-period-sprig { position: absolute; right: -9px; bottom: -8px; width: 30px; }
+.habit-period-cat { position: absolute; right: 176px; bottom: calc(100% - 8px); width: 78px; z-index: 1; }
+
+/* ---------- Form tambah ---------- */
+.control-panel { border-color: var(--line-strong); }
+.habit-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
+.habit-form > label { flex: 0 1 190px; min-width: 0; }
+.habit-form > .habit-name-field { flex: 1 1 240px; }
+.habit-form > .habit-points-field { flex: 0 1 96px; }
+.habit-copy-panel { flex: 1 0 100%; }
+.habit-form label { font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text); }
+.habit-form input,
+.habit-form select { min-height: 46px; }
+.habit-form .primary-button,
+.habit-form .danger-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding-inline: 18px; white-space: nowrap; }
+.habit-form button svg { width: 18px; height: 18px; }
+.habit-form > .danger-button { background: var(--p-peach-2); color: var(--p-peach-ink); }
+.habit-form > .danger-button:hover { filter: none; background: var(--p-peach-line); }
+[data-theme="dark"] .habit-form > .danger-button:hover { background: var(--p-peach-2); filter: brightness(1.12); }
+.habit-copy-open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1.5px dashed var(--line-strong); border-radius: 13px; background: var(--panel-soft); font-weight: 600; }
+.habit-copy-panel { border: 1.5px dashed var(--line-strong); }
+.habit-copy-item input[type="checkbox"] { min-height: 0; }
+
+/* ---------- Tabel ---------- */
+.tracker-section { position: relative; border-color: var(--line-strong); }
+.tracker-section .section-heading { min-height: 76px; padding: 18px 22px 14px; background: transparent; }
+.tracker-section .section-heading h2 { display: flex; align-items: center; gap: 8px; font-size: clamp(1.15rem, 2vw, 1.45rem); }
+.habit-head-spark { width: 24px; }
+.section-chip { border: 0; background: var(--p-mint); color: var(--p-mint-ink); font-weight: 600; }
+.habit-table-cat { position: absolute; top: 16px; right: 262px; width: 92px; z-index: 5; }
+
+.habit-table th,
+.habit-table td { border-bottom: 1px solid var(--line); }
+.habit-table thead th { height: 54px; background: var(--p-tan); color: var(--p-tan-ink); font-size: var(--fs-xs); font-weight: 650; text-transform: none; border-bottom: 0; }
+.habit-table thead .habit-col { background: var(--p-tan); font-size: var(--fs-sm); }
+.habit-table .habit-col { width: 216px; min-width: 216px; }
+.slot-head { display: inline-grid; place-items: center; min-width: 32px; min-height: 32px; padding: 0 6px; border-radius: 11px 9px 12px 8px; background: var(--t2); color: var(--ti); font-size: var(--fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.is-focus-slot .slot-head { box-shadow: 0 0 0 2px var(--teal); }
+
+.rate-row th,
+.rate-row td,
+.habit-table thead .rate-row th,
+.habit-table thead .rate-row .habit-col,
+.habit-table tfoot .rate-row .habit-col { height: 38px; background: var(--p-mint); color: var(--p-mint-ink); font-size: var(--fs-xs); font-weight: 600; }
+.rate-cell { font-variant-numeric: tabular-nums; }
+
+.habit-title { grid-template-columns: 30px 1fr; gap: 0 11px; align-items: center; }
+.habit-title .habit-art { width: 30px; height: 30px; grid-row: 1 / 3; }
+.habit-title strong { font-weight: 650; }
+.habit-meta { font-size: var(--fs-xs); font-weight: 400; }
+.points-pill { min-width: 40px; min-height: 32px; border: 0; background: var(--t2); color: var(--ti); font-size: var(--fs-md); font-weight: 650; }
+
+.slot-check,
+.slot-check[class] { width: 30px; height: 30px; border: 2px solid var(--tl); border-radius: 10px 8px 11px 9px; background: var(--panel-raised); box-shadow: none; }
+[data-theme="dark"] .slot-check[class] { background: var(--panel-soft); }
+.slot-check[class]:hover:not(:disabled) { background: var(--t); }
+.slot-check[class]:checked { border-color: var(--tl); background: var(--t2); }
+.slot-check[class]:checked::after { left: 9px; top: 4px; width: 6px; height: 12px; border-width: 0 2.5px 2.5px 0; border-color: var(--ti); }
+/* hari ini / tanggal fokus: cap kaki kucing, bukan centang biasa */
+.is-focus-slot .slot-check[class] { border-width: 2.5px; border-color: var(--teal); }
+.is-focus-slot .slot-check[class]:checked { border-color: var(--p-peach-line); background: var(--p-peach); }
+.is-focus-slot .slot-check[class]:checked::after {
+  inset: 3px;
+  width: auto;
+  height: auto;
+  border: 0;
+  transform: none;
+  background: var(--art-paw);
+  -webkit-mask: url("../art/paw.svg") center / contain no-repeat;
+  mask: url("../art/paw.svg") center / contain no-repeat;
+}
+.slot-check[class]:focus-visible { box-shadow: var(--focus); }
+
+.progress-stack .progress-bar { background: var(--t, var(--p-tan)); }
+.progress-stack .progress-bar > span { background: var(--ti, var(--teal)); }
+.progress-stack small { font-weight: 400; }
+.progress-stack strong { font-weight: 650; }
+.row-actions .icon-action { border: 0; border-radius: 10px; background: transparent; }
+.row-actions .icon-action:hover { background: var(--p-tan); }
+.row-actions .icon-action.danger:hover { background: var(--danger-soft, var(--p-rose)); }
+
+.habit-scroll-hint { display: flex; align-items: center; justify-content: center; gap: 9px; width: max-content; margin: 14px auto 16px; padding: 7px 16px; border-radius: var(--r-pill); background: var(--p-tan); color: var(--p-tan-ink); font-size: var(--fs-sm); font-weight: 500; }
+.habit-scroll-hint svg { width: 17px; height: 17px; }
+.habit-empty-cat { width: 108px; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 760px) {
+  .habit-period-panel { padding: 18px 16px; }
+  .habit-period-months { gap: 9px; }
+  .habit-period-cat { right: 28px; }
+  .habit-table .habit-col { width: 158px; min-width: 158px; }
+  .habit-title { grid-template-columns: 24px 1fr; gap: 0 8px; }
+  .habit-title .habit-art { width: 24px; height: 24px; }
+  .habit-table thead th { height: 46px; }
+  .slot-check,
+  .slot-check[class] { width: 34px; height: 34px; }
+  .slot-check[class]:checked::after { left: 11px; top: 5px; }
+  .habit-form > label,
+  .habit-form > button { flex: 1 1 100%; }
+  .habit-form > label:first-child { flex: 1 1 58%; }
+  .habit-form > .habit-points-field { flex: 1 1 26%; }
+  .habit-form > .habit-name-field { order: -1; }
+  .habit-table-cat { top: 14px; right: 14px; width: 74px; }
+  .tracker-section:has(.mobile-focus) .habit-scroll-hint { display: none; }
+}
+@media (max-width: 560px) {
+  .habit-period-months { grid-template-columns: repeat(3, 1fr); }
+  .habit-period-head { flex-direction: row; }
+  .habit-period-head p { display: none; }
+  .habit-period-year select { min-width: 96px; }
+}

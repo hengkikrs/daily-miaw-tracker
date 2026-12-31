@@ -211,6 +211,12 @@ function bindEvents() {
       return;
     }
 
+    // Tombol MiawAI tanpa data-action: harus dicek sebelum cabang data-action di bawah.
+    const miawQ = event.target.closest('[data-miaw-q]');
+    if (miawQ) { miawSend(miawQ.dataset.miawQ); return; }
+    const miawRm = event.target.closest('[data-miaw-rmfile]');
+    if (miawRm) { miawFiles.splice(Number(miawRm.dataset.miawRmfile), 1); renderShell(); return; }
+
     const actionButton = event.target.closest('[data-action]');
     if (!actionButton) {
       // Tap di area sel (bukan cuma checkbox kecil) = toggle slot
@@ -301,10 +307,6 @@ function bindEvents() {
       return;
     }
     /* --- MiawAI --- */
-    const miawQ = event.target.closest('[data-miaw-q]');
-    if (miawQ) { miawSend(miawQ.dataset.miawQ); return; }
-    const miawRm = event.target.closest('[data-miaw-rmfile]');
-    if (miawRm) { miawFiles.splice(Number(miawRm.dataset.miawRmfile), 1); renderShell(); return; }
     if (action === 'miaw-new') { miawMessages = []; miawFiles = []; miawDraft = ''; miawContextSent = false; renderShell(); return; }
     if (action === 'miaw-attach') { dom.content.querySelector('#miawFile')?.click(); return; }
     if (action === 'miaw-send') {
@@ -315,6 +317,12 @@ function bindEvents() {
   });
 
   dom.content.addEventListener('keydown', (event) => {
+    // Baris ber-role="button" (bukan <button>) ikut bisa dibuka lewat keyboard.
+    if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('[role="button"][tabindex]:not(button)')) {
+      event.preventDefault();
+      event.target.click();
+      return;
+    }
     if (event.key === 'Enter' && event.target && event.target.id === 'miawInput' && !miawBusy) {
       event.preventDefault();
       miawSend(event.target.value);

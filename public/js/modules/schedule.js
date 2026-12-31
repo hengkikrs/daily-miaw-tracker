@@ -18,7 +18,7 @@ let jadwalAdding = false;
 let jadwalEditingId = null;
 
 function jadwalCatColor(cat) {
-  return JADWAL_COLORS[String(cat || '').toLowerCase()] || '#94A3B8';
+  return JADWAL_COLORS[String(cat || '').toLowerCase()] || 'var(--jv-lain)';
 }
 
 function loadJadwalEvents() {
@@ -117,7 +117,7 @@ function renderJadwalView() {
       <div class="jadwal-add-head"><span>${jadwalEditingId ? 'Edit Jadwal' : 'Tambah Jadwal'}</span><button type="button" class="task-add-x" data-jadwal-cancel aria-label="Batal">×</button></div>
       <input name="title" type="text" maxlength="80" placeholder="Judul jadwal…" autocomplete="off" required value="${jadwalEditingId ? escapeHtml((loadJadwalEvents().find((x) => x.id === jadwalEditingId) || {}).title || '') : ''}" />
       <div class="jadwal-add-grid">
-        <label><span>Tanggal</span><input name="date" type="date" value="${escapeHtml(jadwalSelIso)}" /></label>
+        <label><span>Tanggal</span><input name="date" type="date" value="${escapeHtml((jadwalEditingId && (loadJadwalEvents().find((x) => x.id === jadwalEditingId) || {}).date) || jadwalSelIso)}" /></label>
         <label><span>Jam</span><input name="time" type="time" value="${jadwalEditingId ? escapeHtml((loadJadwalEvents().find((x) => x.id === jadwalEditingId) || {}).time || '09:00') : '09:00'}" /></label>
         <label><span>Kategori</span><input name="category" type="text" maxlength="24" placeholder="Kantor" autocomplete="off" list="jadwalCats" value="${jadwalEditingId ? escapeHtml((loadJadwalEvents().find((x) => x.id === jadwalEditingId) || {}).category || '') : ''}" /></label>
         <label><span>Tipe</span><select name="kind"><option value="event" ${jadwalEditingId && (loadJadwalEvents().find((x) => x.id === jadwalEditingId) || {}).kind !== 'task' ? 'selected' : ''}>Event</option><option value="task" ${jadwalEditingId && (loadJadwalEvents().find((x) => x.id === jadwalEditingId) || {}).kind === 'task' ? 'selected' : ''}>Task</option></select></label>
@@ -206,7 +206,7 @@ function handleJadwalAction(btn) {
     renderShell();
     return true;
   }
-  if (btn.matches('[data-jadwal-add]')) { jadwalAdding = true; renderShell(); setTimeout(() => document.querySelector('#jadwalAddForm [name=title]')?.focus(), 30); return true; }
+  if (btn.matches('[data-jadwal-add]')) { jadwalAdding = true; jadwalEditingId = null; renderShell(); setTimeout(() => document.querySelector('#jadwalAddForm [name=title]')?.focus(), 30); return true; }
   if (btn.matches('[data-jadwal-cancel]')) { jadwalAdding = false; jadwalEditingId = null; renderShell(); return true; }
   if (btn.matches('[data-jadwal-check]')) {
     // checkbox di baris jadwal: tandai selesai (task rutin) / tandai event selesai (log jadwal)

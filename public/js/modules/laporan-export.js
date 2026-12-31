@@ -417,7 +417,7 @@ function renderLaporanView() {
           <h2><span class="lap-dot ai"></span>Analisis AI</h2>
           <div class="lap-ai-tools">
             <select id="lapAiModel" class="lap-select" aria-label="Model AI">${modelOpts}</select>
-            <button type="button" class="lap-btn small" data-lap-ai="1" ${lapAiBusy ? 'disabled' : ''}>${lapAiBusy ? 'Menyusun…' : (lapAiText.trim() ? '🔄 Perbarui analisis' : '✨ Buat analisis AI')}</button>
+            <button type="button" class="lap-btn small" data-lap-ai="1" ${lapAiBusy ? 'disabled' : ''}>${lapAiBusy ? 'Menyusun…' : (lapAiText.trim() ? `${uiIcon('restore')} Perbarui analisis` : `${uiIcon('sparkle')} Buat analisis AI`)}</button>
           </div>
         </div>
         ${lapNotice ? `<div class="lap-note">${escapeHtml(lapNotice)}</div>` : ''}

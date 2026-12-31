@@ -1,0 +1,45 @@
+/* ============================================================
+   Miaw Tracker — ilustrasi doodle (dipakai js/core/06c-art.js).
+   Warna dari token --art-* di theme.css agar ikut tema gelap.
+   ============================================================ */
+.art { display: block; width: auto; height: auto; overflow: visible; flex: none; fill: none; stroke: none; pointer-events: none; }
+
+.ar-f { fill: var(--art-fur); }
+.ar-s { fill: var(--art-spot); }
+.ar-b { fill: var(--art-ear); }
+.ar-c { fill: var(--art-ear); opacity: 0.6; }
+.ar-d { fill: var(--art-line); }
+.ar-l { stroke: var(--art-line); stroke-width: 6.5; stroke-linecap: round; stroke-linejoin: round; }
+.ar-l2 { stroke: var(--art-line); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ar-w { stroke: var(--art-whisker); stroke-width: 5; stroke-linecap: round; }
+.ar-pl { stroke: var(--art-line); stroke-width: 5; stroke-linejoin: round; }
+.ar-ll { stroke: var(--art-leaf-line); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.ar-stem { stroke: var(--art-leaf-line); stroke-width: 7; stroke-linecap: round; }
+.ar-tail { stroke: var(--art-spot-deep); stroke-width: 13; stroke-linecap: round; }
+.ar-tan { stroke: var(--art-tan); stroke-width: 2; stroke-linecap: round; }
+.ar-thin { stroke-width: 4; }
+.ar-thin2 { stroke-width: 2; }
+.ar-sw2 { stroke-width: 2.2; }
+.ar-lav-l { stroke-width: 1.7; }
+.ar-n { fill: none; }
+.ar-pap { fill: var(--art-paper); }
+.ar-pot { fill: var(--art-pot); }
+.ar-potd { fill: var(--art-pot-deep); }
+.ar-soil { fill: var(--art-soil); }
+.ar-leaf { fill: var(--art-leaf); }
+.ar-cell { fill: var(--art-cell); }
+.ar-ring { fill: var(--art-fur); stroke-width: 3.5; }
+.ar-ok { fill: var(--p-mint-2); stroke: var(--teal); stroke-width: 3.5; }
+.ar-okl { stroke: var(--teal-strong); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.ar-paw { fill: var(--art-paw); }
+.ar-spark { fill: var(--art-spark); }
+.ar-petal { fill: var(--art-pot); }
+.ar-scr { fill: var(--art-metal); }
+.ar-met { fill: var(--art-metal); }
+.ar-glass, .ar-water { fill: var(--art-water); }
+.ar-dot { fill: var(--art-paper); }
+.ar-peach { fill: var(--art-pot); }
+.ar-butter { fill: var(--art-butter); }
+.ar-lav { fill: var(--art-lav); }
+.ar-aqua { fill: var(--art-aqua); }
+.ar-hi { stroke: var(--art-paper); }

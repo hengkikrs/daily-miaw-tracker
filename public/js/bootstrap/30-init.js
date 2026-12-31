@@ -7,6 +7,8 @@
 async function init() {
   initLang();
   initTheme();
+  const brandMark = document.getElementById('brandMark');
+  if (brandMark) brandMark.innerHTML = art('cat-logo');
   await consumeOAuthCallback();
   if (authSession) await getAccessToken();
   ensureYear(activeYear);

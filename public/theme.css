@@ -1,320 +1,399 @@
 /* ============================================================
-   Miaw Tracker — Design System "Minimal Green" v4 (2026-09-16)
-   Satu bahasa visual: hijau primer + slate netral, Inter,
-   permukaan putih, border tipis, shadow halus. Dimuat SETELAH
-   styles.css; menimpa design tokens + lapisan visual tanpa
-   mengubah struktur/layout yang sudah teruji.
+   Miaw Tracker — Design System "Pastel Journal" v5 (2026-12)
+   Kertas krem hangat, teks cokelat tua, hijau sage sebagai aksi
+   utama, dan delapan warna pastel untuk membedakan isi.
+   Judul: Fraunces (serif lembut) · Isi: Inter.
+   Dimuat SETELAH styles.css; menimpa design tokens + lapisan
+   visual tanpa mengubah struktur/layout yang sudah teruji.
+
+   Keluarga pastel --p-<nama>: latar · -2 (chip) · -line (garis) ·
+   -ink (teks). Semua pasangan ink/latar dan muted/latar ≥ 4,5:1.
    ============================================================ */
 
 /* ---------- Tokens: Light ---------- */
-:root {
+:root,
+[data-theme="light"] {
   color-scheme: light;
 
-  --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", "Recoleta", Georgia, "Times New Roman", serif;
   --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* permukaan netral */
-  --bg: #F8FAFC;
-  --panel: #FFFFFF;
-  --panel-soft: #F1F5F9;
+  /* permukaan kertas */
+  --bg: #FAF6ED;
+  --panel: #FFFCF7;
+  --panel-soft: #F7F0E5;
   --panel-raised: #FFFFFF;
 
-  --text: #0F172A;
-  --muted: #475569;
-  --line: #E2E8F0;
-  --line-strong: #CBD5E1;
+  --text: #33241C;
+  --muted: #735E4E;
+  --line: #EBDFCF;
+  --line-strong: #DAC7B1;
 
-  --sidebar: #FFFFFF;
-  --sidebar-soft: #F1F5F9;
-  --sidebar-text: #0F172A;
+  --sidebar: #FBF8F0;
+  --sidebar-soft: #F3EADC;
+  --sidebar-text: #33241C;
 
-  /* primer hijau — satu aksen utama */
-  --teal: #16A34A;
-  --teal-strong: #15803D;
-  --teal-deep: #166534;
-  --accent-ink: #146C36;
-  --nav-ink: #0F172A;
-  --nav-ink-soft: #475569;
-  --nav-ink-active: #15803D;
-  --danger-bg: #B91C1C;
-  --cyan: #22C55E;
-  --green: #16A34A;
+  /* sage — satu aksen aksi */
+  --teal: #5B8D69;
+  --teal-strong: #47785A;
+  --teal-deep: #3A654B;
+  --accent-ink: #356349;
+  --nav-ink: #33241C;
+  --nav-ink-soft: #735E4E;
+  --nav-ink-active: #2F6045;
+  --danger-bg: #BF4F3E;
+  --cyan: #8DBB99;
+  --green: #5B8D69;
 
-  /* netral untuk status yang dulu berwarna-warni */
-  --blue: #475569;
-  --violet: #475569;
-  --rose: #64748B;
-  --pink: #64748B;
-  --lime: #22C55E;
+  /* keluarga pastel */
+  --p-mint: #E4F2E6;    --p-mint-2: #CFE5D3;    --p-mint-line: #A9CDB1;    --p-mint-ink: #2F6045;
+  --p-peach: #FDEBE0;   --p-peach-2: #FBD9C7;   --p-peach-line: #EDBBA3;   --p-peach-ink: #8A452A;
+  --p-lav: #EFEAFB;     --p-lav-2: #DFD7F5;     --p-lav-line: #C6B8E8;     --p-lav-ink: #57468A;
+  --p-butter: #FFF5D9;  --p-butter-2: #FBE7AE;  --p-butter-line: #EACD82;  --p-butter-ink: #74540F;
+  --p-aqua: #E3F2EF;    --p-aqua-2: #CBE5E0;    --p-aqua-line: #9FCBC4;    --p-aqua-ink: #285D56;
+  --p-rose: #FBE8EA;    --p-rose-2: #F6D2D7;    --p-rose-line: #E6AFB8;    --p-rose-ink: #863B4A;
+  --p-sky: #E5EDF6;     --p-sky-2: #CFDDEE;     --p-sky-line: #A9C0DC;     --p-sky-ink: #36557B;
+  --p-tan: #F3E8D9;     --p-tan-2: #EADBC3;     --p-tan-line: #D3BC9B;     --p-tan-ink: #654A2F;
 
-  /* semantik terkendali */
-  --orange: #D97706;   /* hanya peringatan/subtle */
-  --amber: #D97706;
-  --danger: #B91C1C;   /* hanya error nyata (AA di atas putih & panel-soft) */
+  /* warna isi (grafik, garis, titik) */
+  --blue: #6A8CB5;
+  --violet: #8C7AC4;
+  --rose: #C9798A;
+  --pink: #C9798A;
+  --lime: #8DBB99;
+  --orange: #CF7F58;
+  --amber: #C2912F;
+  --danger: #B0432F;
 
-  --focus: 0 0 0 3px rgba(22, 163, 74, 0.22);
+  --focus: 0 0 0 3px rgba(91, 141, 105, 0.32);
 
-  /* kedalaman sangat halus */
-  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-lift: 0 4px 12px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
-  --radius: 12px;
+  /* bayangan hangat, bukan abu-abu */
+  --shadow: 0 2px 0 rgba(122, 88, 58, 0.05), 0 3px 10px rgba(122, 88, 58, 0.06);
+  --shadow-lift: 0 3px 0 rgba(122, 88, 58, 0.06), 0 12px 28px rgba(122, 88, 58, 0.13);
+  --radius: 16px;
 
   /* --- Lapisan semantik --- */
-  --green-strong: #15803D;
-  --green-soft: #DCFCE7;
-  --blue-strong: #334155;
-  --violet-soft: #E2E8F0;
-  --rose-strong: #B91C1C;
-  --amber-strong: #92400E;
-  --amber-soft: #FEF3C7;
-  --orange-strong: #92400E;
-  --danger-soft: #FEE2E2;
-  --accent-strong: #15803D;
-  --brown: #475569;
-  --coral: #92400E;
+  --green-strong: #2F6045;
+  --green-soft: #CFE5D3;
+  --blue-strong: #36557B;
+  --violet-soft: #DFD7F5;
+  --rose-strong: #863B4A;
+  --amber-strong: #74540F;
+  --amber-soft: #FBE7AE;
+  --orange-strong: #8A452A;
+  --danger-soft: #FADAD3;
+  --accent-strong: #2F6045;
+  --brown: #654A2F;
+  --coral: #8A452A;
 
-  /* kategori goal — ramp hijau/slate/amber yang tenang */
-  --cat-karier: #146C36;
-  --cat-keuangan: #92400E;
-  --cat-kesehatan: #047857;
-  --cat-pendidikan: #475569;
-  --cat-personal: #334155;
-  --cat-lainnya: #52525B;
+  /* kategori goal */
+  --cat-karier: #36557B;
+  --cat-keuangan: #74540F;
+  --cat-kesehatan: #2F6045;
+  --cat-pendidikan: #57468A;
+  --cat-personal: #863B4A;
+  --cat-lainnya: #654A2F;
 
   /* status project */
-  --st-planning: #52525B;
-  --st-active: #146C36;
-  --st-onhold: #92400E;
-  --st-completed: #475569;
-  --st-archived: #52525B;
+  --st-planning: #57468A;
+  --st-active: #2F6045;
+  --st-onhold: #74540F;
+  --st-completed: #285D56;
+  --st-archived: #654A2F;
 
   /* kategori agenda */
-  --jv-kantor: #15803D;
-  --jv-sales: #92400E;
-  --jv-marketing: #475569;
-  --jv-konten: #334155;
-  --jv-keuangan: #047857;
-  --jv-pribadi: #52525B;
-  --jv-belajar: #3F3F46;
+  --jv-kantor: #5B8D69;
+  --jv-sales: #CF7F58;
+  --jv-marketing: #6A8CB5;
+  --jv-konten: #8C7AC4;
+  --jv-keuangan: #C2912F;
+  --jv-pribadi: #C9798A;
+  --jv-belajar: #58A095;
+  --jv-lain: #A98C70;
 
-  /* palet chart — monokrom hijau + slate + satu amber */
-  --chart-1: #16A34A;
-  --chart-2: #22C55E;
-  --chart-3: #475569;
-  --chart-4: #94A3B8;
-  --chart-5: #D97706;
-  --chart-6: #15803D;
-  --chart-7: #64748B;
-  --chart-8: #CBD5E1;
-  --chart-9: #86EFAC;
+  /* palet grafik — urutan dibuat agar tetangga mudah dibedakan */
+  --chart-1: #6FA37E;
+  --chart-2: #E39A76;
+  --chart-3: #9C8AD0;
+  --chart-4: #E0B451;
+  --chart-5: #6FB0A6;
+  --chart-6: #D98797;
+  --chart-7: #7F9FC6;
+  --chart-8: #C7A67F;
+  --chart-9: #A9CDB1;
 
   /* aksen tombol utama */
-  --accent-1: #16A34A;
-  --accent-2: #15803D;
-  --accent-3: #22C55E;
-  --accent-ghost: #16A34A;
+  --accent-1: #5B8D69;
+  --accent-2: #47785A;
+  --accent-3: #8DBB99;
+  --accent-ghost: #5B8D69;
   --on-accent: #FFFFFF;
 
-  /* aksen per seksi disatukan ke primer (satu bahasa visual) */
-  --sec-activity: var(--teal);
-  --sec-goals: var(--teal);
-  --sec-org: var(--teal);
-  --sec-finance: var(--teal);
+  /* satu pastel per seksi menu — dipakai konsisten di sidebar, dashboard, landing */
+  --sec-activity: #D98A66;
+  --sec-goals: #5B8D69;
+  --sec-org: #8C7AC4;
+  --sec-finance: #C2912F;
 
   /* panel Miaw AI */
-  --miaw-surface: #F8FAFC;
-  --miaw-bubble: #FFFFFF;
-  --miaw-you: #16A34A;
-  --miaw-ink: #0F172A;
-  --miaw-ink-soft: #475569;
-  --miaw-border: #E2E8F0;
-  --miaw-dot: #94A3B8;
-  --miaw-avatar: #16A34A;
+  --miaw-surface: #FAF6ED;
+  --miaw-bubble: #FFFCF7;
+  --miaw-you: #47785A;
+  --miaw-ink: #33241C;
+  --miaw-ink-soft: #735E4E;
+  --miaw-border: #EBDFCF;
+  --miaw-dot: #C7A67F;
+  --miaw-avatar: #F6C3B0;
+
+  /* ilustrasi (css/art.css) */
+  --art-line: #5B4335;
+  --art-whisker: #8A6F5D;
+  --art-fur: #FBEAD3;
+  --art-spot: #E3C9AC;
+  --art-spot-deep: #B08E72;
+  --art-ear: #F4BDB2;
+  --art-tan: #C3A488;
+  --art-paper: #FFFBF0;
+  --art-pot: #F6C3B0;
+  --art-pot-deep: #F8CDBC;
+  --art-soil: #8A6550;
+  --art-leaf: #B5D9BC;
+  --art-leaf-line: #5B8D69;
+  --art-cell: #E9DECF;
+  --art-paw: #E8A48C;
+  --art-spark: #E6BF7C;
+  --art-metal: #D5D3D8;
+  --art-water: #B9DCF0;
+  --art-butter: #FBE3A6;
+  --art-lav: #D3C8F0;
+  --art-aqua: #CBE7E2;
 }
 
 /* ---------- Tema pilihan (menu Akun): Ocean / Sunset / Mono ---------- */
-/* Nama token sama, nilai berbeda — styles.css tak perlu tahu. */
+/* Kertas kremnya sama; hanya keluarga warna aksi yang berganti. */
 [data-theme="ocean"] {
   color-scheme: light;
-  --teal: #0EA5E9;
-  --teal-strong: #0369A1;
-  --teal-deep: #075985;
-  --accent-ink: #075985;
-  --nav-ink-active: #0369A1;
-  --green: #0EA5E9;
-  --cyan: #38BDF8;
-  --green-strong: #0369A1;
-  --green-soft: #E0F2FE;
-  --accent-1: #0EA5E9;
-  --accent-2: #0369A1;
-  --accent-3: #38BDF8;
-  --accent-strong: #0369A1;
-  --accent-ghost: #0EA5E9;
-  --sec-activity: var(--teal);
-  --sec-goals: var(--teal);
-  --sec-org: var(--teal);
-  --sec-finance: var(--teal);
-  --miaw-you: #0EA5E9;
-  --miaw-avatar: #0EA5E9;
-  --focus: 0 0 0 3px rgba(14, 165, 233, 0.25);
+  --bg: #F4F7FA;
+  --panel-soft: #EAF0F6;
+  --line: #DAE4EE;
+  --line-strong: #BFD0E0;
+  --sidebar: #F8FAFC;
+  --sidebar-soft: #E8EFF6;
+  --teal: #5A8BAE;
+  --teal-strong: #416D8C;
+  --teal-deep: #345972;
+  --accent-ink: #345972;
+  --nav-ink-active: #345972;
+  --green: #5A8BAE;
+  --cyan: #93B9D3;
+  --green-strong: #345972;
+  --green-soft: #CFDDEE;
+  --accent-1: #5A8BAE;
+  --accent-2: #416D8C;
+  --accent-3: #93B9D3;
+  --accent-strong: #345972;
+  --accent-ghost: #5A8BAE;
+  --chart-1: #6F9FC0;
+  --sec-goals: #5A8BAE;
+  --miaw-surface: #F4F7FA;
+  --miaw-you: #416D8C;
+  --miaw-border: #DAE4EE;
+  --focus: 0 0 0 3px rgba(90, 139, 174, 0.32);
 }
 
 [data-theme="sunset"] {
   color-scheme: light;
-  --teal: #EA580C;
-  --teal-strong: #C2410C;
-  --teal-deep: #9A3412;
-  --accent-ink: #9A3412;
-  --nav-ink-active: #C2410C;
-  --green: #EA580C;
-  --cyan: #FB923C;
-  --green-strong: #C2410C;
-  --green-soft: #FFEDD5;
-  --accent-1: #EA580C;
-  --accent-2: #C2410C;
-  --accent-3: #FB923C;
-  --accent-strong: #C2410C;
-  --accent-ghost: #EA580C;
-  --sec-activity: var(--teal);
-  --sec-goals: var(--teal);
-  --sec-org: var(--teal);
-  --sec-finance: var(--teal);
-  --miaw-you: #EA580C;
-  --miaw-avatar: #EA580C;
-  --focus: 0 0 0 3px rgba(234, 88, 12, 0.25);
+  --bg: #FDF5EE;
+  --panel-soft: #FBEBDF;
+  --line: #F2DDCD;
+  --line-strong: #E5C3AC;
+  --sidebar: #FEF8F2;
+  --sidebar-soft: #FAE8DB;
+  --teal: #C9744F;
+  --teal-strong: #A5553A;
+  --teal-deep: #87432C;
+  --accent-ink: #87432C;
+  --nav-ink-active: #87432C;
+  --green: #C9744F;
+  --cyan: #EBA98B;
+  --green-strong: #87432C;
+  --green-soft: #FBD9C7;
+  --accent-1: #C9744F;
+  --accent-2: #A5553A;
+  --accent-3: #EBA98B;
+  --accent-strong: #87432C;
+  --accent-ghost: #C9744F;
+  --chart-1: #DE8E6A;
+  --chart-2: #6FA37E;
+  --sec-goals: #C9744F;
+  --miaw-surface: #FDF5EE;
+  --miaw-you: #A5553A;
+  --miaw-border: #F2DDCD;
+  --focus: 0 0 0 3px rgba(201, 116, 79, 0.32);
 }
 
 [data-theme="mono"] {
   color-scheme: light;
-  --teal: #334155;
-  --teal-strong: #1E293B;
-  --teal-deep: #0F172A;
-  --accent-ink: #0F172A;
-  --nav-ink-active: #1E293B;
-  --green: #334155;
-  --cyan: #64748B;
-  --green-strong: #1E293B;
-  --green-soft: #E2E8F0;
-  --accent-1: #334155;
-  --accent-2: #1E293B;
-  --accent-3: #64748B;
-  --accent-strong: #1E293B;
-  --accent-ghost: #334155;
-  --sec-activity: var(--teal);
-  --sec-goals: var(--teal);
-  --sec-org: var(--teal);
-  --sec-finance: var(--teal);
-  --miaw-you: #334155;
-  --miaw-avatar: #334155;
-  --focus: 0 0 0 3px rgba(51, 65, 85, 0.25);
+  --teal: #8A7564;
+  --teal-strong: #665548;
+  --teal-deep: #4F4137;
+  --accent-ink: #4F4137;
+  --nav-ink-active: #4F4137;
+  --green: #8A7564;
+  --cyan: #BBA48F;
+  --green-strong: #4F4137;
+  --green-soft: #EADBC3;
+  --accent-1: #8A7564;
+  --accent-2: #665548;
+  --accent-3: #BBA48F;
+  --accent-strong: #4F4137;
+  --accent-ghost: #8A7564;
+  --chart-1: #8A7564;
+  --sec-activity: #A98C70;
+  --sec-goals: #8A7564;
+  --sec-org: #7D7268;
+  --sec-finance: #B39263;
+  --miaw-you: #665548;
+  --focus: 0 0 0 3px rgba(138, 117, 100, 0.32);
 }
 
-/* ---------- Tokens: Dark ---------- */
+/* ---------- Tokens: Dark (cokelat hangat, pastel diredupkan) ---------- */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0B1220;
-  --panel: #111827;
-  --panel-soft: #0F172A;
-  --panel-raised: #1E293B;
+  --bg: #211A17;
+  --panel: #2B231F;
+  --panel-soft: #261E1A;
+  --panel-raised: #372D27;
 
-  --text: #F1F5F9;
-  --muted: #94A3B8;
-  --line: #1F2937;
-  --line-strong: #334155;
+  --text: #F5EBDF;
+  --muted: #C2AE9D;
+  --line: #3E332C;
+  --line-strong: #594A40;
 
-  --sidebar: #0F172A;
-  --sidebar-soft: rgba(255, 255, 255, 0.06);
-  --sidebar-text: #E2E8F0;
+  --sidebar: #261E1A;
+  --sidebar-soft: rgba(245, 235, 223, 0.07);
+  --sidebar-text: #F5EBDF;
 
-  --teal: #22C55E;
-  --teal-strong: #15803D;
-  --teal-deep: #15803D;
-  --accent-ink: #86EFAC;
-  --nav-ink: #E2E8F0;
-  --nav-ink-soft: #CBD5E1;
-  --nav-ink-active: #86EFAC;
-  --danger-bg: #B91C1C;
-  --cyan: #4ADE80;
-  --green: #22C55E;
+  --teal: #8CC29C;
+  --teal-strong: #47785A;
+  --teal-deep: #3A654B;
+  --accent-ink: #A6D3B2;
+  --nav-ink: #F5EBDF;
+  --nav-ink-soft: #C2AE9D;
+  --nav-ink-active: #B9DEC3;
+  --danger-bg: #B0493A;
+  --cyan: #A6D3B2;
+  --green: #8CC29C;
 
-  --blue: #94A3B8;
-  --violet: #94A3B8;
-  --rose: #94A3B8;
-  --pink: #94A3B8;
-  --lime: #4ADE80;
+  --p-mint: #2A3A30;    --p-mint-2: #37503F;    --p-mint-line: #4F7059;    --p-mint-ink: #B9DEC3;
+  --p-peach: #41302A;   --p-peach-2: #5B4036;   --p-peach-line: #805848;   --p-peach-ink: #F5C6AE;
+  --p-lav: #37314A;     --p-lav-2: #4A4266;     --p-lav-line: #675C8C;     --p-lav-ink: #D3C8F3;
+  --p-butter: #40371F;  --p-butter-2: #584B2A;  --p-butter-line: #7D6A3A;  --p-butter-ink: #F0D793;
+  --p-aqua: #273B39;    --p-aqua-2: #34504C;    --p-aqua-line: #4B706B;    --p-aqua-ink: #AEDAD3;
+  --p-rose: #432E32;    --p-rose-2: #5E3F45;    --p-rose-line: #83575F;    --p-rose-ink: #F3BEC8;
+  --p-sky: #2B3747;     --p-sky-2: #3A4B62;     --p-sky-line: #536A88;     --p-sky-ink: #BDD2EE;
+  --p-tan: #3A3029;     --p-tan-2: #4E4136;     --p-tan-line: #705D4C;     --p-tan-ink: #E3CDB0;
 
-  --orange: #FBBF24;
-  --amber: #FBBF24;
-  --danger: #F87171;
+  --blue: #9DB9DC;
+  --violet: #B7A8E6;
+  --rose: #E3A0AE;
+  --pink: #E3A0AE;
+  --lime: #A6D3B2;
+  --orange: #EBA582;
+  --amber: #EBCB85;
+  --danger: #F0A08E;
 
-  --focus: 0 0 0 3px rgba(34, 197, 94, 0.32);
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-lift: 0 4px 12px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.35);
+  --focus: 0 0 0 3px rgba(140, 194, 156, 0.38);
+  --shadow: 0 2px 8px rgba(12, 7, 4, 0.28);
+  --shadow-lift: 0 10px 28px rgba(12, 7, 4, 0.45);
 
-  --green-strong: #86EFAC;
-  --green-soft: #14532D;
-  --blue-strong: #CBD5E1;
-  --violet-soft: #1E293B;
-  --rose-strong: #FCA5A5;
-  --amber-strong: #FCD34D;
-  --amber-soft: #451A03;
-  --orange-strong: #FCD34D;
-  --danger-soft: #7F1D1D;
-  --accent-strong: #86EFAC;
-  --brown: #CBD5E1;
-  --coral: #FCD34D;
+  --green-strong: #B9DEC3;
+  --green-soft: #37503F;
+  --blue-strong: #BDD2EE;
+  --violet-soft: #4A4266;
+  --rose-strong: #F3BEC8;
+  --amber-strong: #F0D793;
+  --amber-soft: #584B2A;
+  --orange-strong: #F5C6AE;
+  --danger-soft: #5C342C;
+  --accent-strong: #B9DEC3;
+  --brown: #E3CDB0;
+  --coral: #F5C6AE;
 
-  --cat-karier: #22C55E;
-  --cat-keuangan: #FBBF24;
-  --cat-kesehatan: #4ADE80;
-  --cat-pendidikan: #94A3B8;
-  --cat-personal: #CBD5E1;
-  --cat-lainnya: #94A3B8;
+  --cat-karier: #BDD2EE;
+  --cat-keuangan: #F0D793;
+  --cat-kesehatan: #B9DEC3;
+  --cat-pendidikan: #D3C8F3;
+  --cat-personal: #F3BEC8;
+  --cat-lainnya: #E3CDB0;
 
-  --st-planning: #94A3B8;
-  --st-active: #22C55E;
-  --st-onhold: #FBBF24;
-  --st-completed: #CBD5E1;
-  --st-archived: #94A3B8;
+  --st-planning: #D3C8F3;
+  --st-active: #B9DEC3;
+  --st-onhold: #F0D793;
+  --st-completed: #AEDAD3;
+  --st-archived: #E3CDB0;
 
-  --jv-kantor: #22C55E;
-  --jv-sales: #FBBF24;
-  --jv-marketing: #94A3B8;
-  --jv-konten: #CBD5E1;
-  --jv-keuangan: #4ADE80;
-  --jv-pribadi: #64748B;
-  --jv-belajar: #94A3B8;
+  --jv-kantor: #8CC29C;
+  --jv-sales: #EBA582;
+  --jv-marketing: #9DB9DC;
+  --jv-konten: #B7A8E6;
+  --jv-keuangan: #EBCB85;
+  --jv-pribadi: #E3A0AE;
+  --jv-belajar: #8ECABF;
+  --jv-lain: #C9AF94;
 
-  --chart-1: #22C55E;
-  --chart-2: #4ADE80;
-  --chart-3: #94A3B8;
-  --chart-4: #CBD5E1;
-  --chart-5: #FBBF24;
-  --chart-6: #16A34A;
-  --chart-7: #64748B;
-  --chart-8: #475569;
-  --chart-9: #86EFAC;
+  --chart-1: #8CC29C;
+  --chart-2: #EBA582;
+  --chart-3: #B7A8E6;
+  --chart-4: #EBCB85;
+  --chart-5: #8ECABF;
+  --chart-6: #E3A0AE;
+  --chart-7: #9DB9DC;
+  --chart-8: #D6BB99;
+  --chart-9: #5F8C6D;
 
-  --accent-1: #22C55E;
-  --accent-2: #16A34A;
-  --accent-3: #4ADE80;
-  --accent-ghost: #22C55E;
+  --accent-1: #8CC29C;
+  --accent-2: #47785A;
+  --accent-3: #A6D3B2;
+  --accent-ghost: #8CC29C;
   --on-accent: #FFFFFF;
 
-  --sec-activity: var(--teal);
-  --sec-goals: var(--teal);
-  --sec-org: var(--teal);
-  --sec-finance: var(--teal);
+  --sec-activity: #EBA582;
+  --sec-goals: #8CC29C;
+  --sec-org: #B7A8E6;
+  --sec-finance: #EBCB85;
 
-  --miaw-surface: #0F172A;
-  --miaw-bubble: #111827;
-  --miaw-you: #16A34A;
-  --miaw-ink: #F1F5F9;
-  --miaw-ink-soft: #94A3B8;
-  --miaw-border: #1F2937;
-  --miaw-dot: #64748B;
-  --miaw-avatar: #22C55E;
+  --miaw-surface: #261E1A;
+  --miaw-bubble: #2B231F;
+  --miaw-you: #47785A;
+  --miaw-ink: #F5EBDF;
+  --miaw-ink-soft: #C2AE9D;
+  --miaw-border: #3E332C;
+  --miaw-dot: #C9AF94;
+  --miaw-avatar: #5B4036;
+
+  --art-line: #4A362B;
+  --art-whisker: #A98E7B;
+  --art-fur: #F3DFC5;
+  --art-spot: #D5B797;
+  --art-spot-deep: #B08E72;
+  --art-ear: #EBAEA2;
+  --art-tan: #8F7763;
+  --art-paper: #F7ECDA;
+  --art-pot: #E8AD98;
+  --art-pot-deep: #EDBBA8;
+  --art-soil: #6E4F3E;
+  --art-leaf: #9CC7A6;
+  --art-leaf-line: #5F8C6D;
+  --art-cell: #DCCAB4;
+  --art-paw: #E09A82;
+  --art-spark: #D9B26E;
+  --art-metal: #BDBAC2;
+  --art-water: #A4CBE2;
+  --art-butter: #EFD48F;
+  --art-lav: #BFB1E3;
+  --art-aqua: #B1D6CF;
 }
 
 /* ---------- Tipografi ---------- */
@@ -335,22 +414,34 @@ textarea {
 /* <small> bawaan browser 0,8333em -> bisa < 11,5px; beri lantai eksplisit */
 small { font-size: 11.5px; }
 
+/* Serif lembut untuk judul halaman & judul kartu; angka dan label tetap Inter. */
 h1, h2, h3,
-.brand-copy h1,
+.brand-name,
 .title-group h1,
 .section-heading h3,
+.proj-detail-title b,
+.goal-hero h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
 .metric-card strong,
 .day-score strong,
 .month-score-card strong,
 .sheet-tile strong,
 .label-tile strong,
 .cat-card strong,
-.auth-copy h1,
 .auth-card strong {
-  font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
+.section-heading h2,
+.panel > h2,
+.panel > h3 { margin-block: 0; }
+.section-heading h2 { font-size: var(--fs-xl); }
+
+/* label kecil: huruf biasa, bukan kapital semua */
 .kicker,
 .nav-label,
 .metric-card span,
@@ -358,11 +449,9 @@ h1, h2, h3,
 .category-card span,
 .auth-kicker,
 .habit-meta {
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
-
-/* ---------- Latar & permukaan (datar, tenang) ---------- */
 
 /* ---------- Skala design system (P2) ---------- */
 :root {
@@ -385,10 +474,10 @@ h1, h2, h3,
   --r-2xl: 24px;
   --r-pill: 999px;
   --r-full: 50%;
-  --sh-1: 0 1px 3px rgba(15, 23, 42, 0.05);
-  --sh-2: 0 4px 12px rgba(15, 23, 42, 0.08);
-  --sh-3: 0 8px 24px rgba(15, 23, 42, 0.10);
-  --sh-4: 0 16px 40px rgba(15, 23, 42, 0.16);
+  --sh-1: 0 2px 0 rgba(122, 88, 58, 0.05);
+  --sh-2: 0 4px 12px rgba(74, 50, 32, 0.08);
+  --sh-3: 0 8px 24px rgba(74, 50, 32, 0.10);
+  --sh-4: 0 16px 40px rgba(74, 50, 32, 0.16);
 }
 
 body {
@@ -403,24 +492,46 @@ body {
   background: var(--panel);
 }
 
-/* ---------- Topbar: solid + border (tanpa glass) ---------- */
+/* ---------- Topbar ---------- */
 .topbar {
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 92%, var(--panel));
+  border-bottom: 1px solid var(--line-strong);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+.title-group h1 { display: inline-flex; align-items: center; gap: 10px; font-size: clamp(1.3rem, 2.2vw, 1.75rem); }
+/* kilau kecil di samping judul halaman (aset digambar sebagai mask agar ikut tema) */
+.title-group h1::after {
+  content: "";
+  width: 24px;
+  height: 24px;
+  flex: none;
+  background: var(--art-spark);
+  -webkit-mask: url("art/sparkle.svg") center / contain no-repeat;
+  mask: url("art/sparkle.svg") center / contain no-repeat;
+}
+.icon-button { border-color: var(--line-strong); background: var(--panel-soft); }
 
-/* ---------- Sidebar: permukaan bersih ---------- */
+/* panel akun di topbar */
+.auth-card { border-color: var(--line-strong); border-radius: 15px; background: var(--panel-soft); }
+.auth-card.signed-in { background: var(--panel-soft); }
+.auth-kicker { color: var(--muted); font-weight: 600; }
+.auth-button.secondary { border-color: var(--line-strong); background: var(--panel); font-weight: 600; }
+.auth-button.secondary:hover { background: var(--p-tan); }
+
+/* ---------- Sidebar ---------- */
 .sidebar {
   background: var(--sidebar);
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--line-strong);
   box-shadow: none;
 }
-
-.brand-copy h1 { color: var(--text); }
+.brand { gap: 10px; padding: 4px 6px 16px; border-bottom: 2px dashed var(--line-strong); }
+.brand-mark { width: 50px; height: 50px; filter: none; }
+.brand-mark .art { width: 100%; height: 100%; }
+.brand-copy .brand-name { color: var(--p-peach-ink); font-size: var(--fs-xl); }
 .brand-copy p { color: var(--muted); }
 .nav-label { color: var(--muted); }
+.nav { gap: 4px; }
 
 .nav-icon svg,
 .icon-button svg,
@@ -432,50 +543,52 @@ body {
   stroke-linejoin: round;
 }
 
-.nav-item {
-  color: var(--nav-ink, var(--text));
-  border-radius: 10px;
+/* tiap menu punya petak pastel sendiri; warna sama dipakai di dashboard */
+.nav-item[data-view="dashboard"] { --t: var(--p-tan); --t2: var(--p-tan-2); --ti: var(--p-tan-ink); }
+.nav-item[data-view="reports"] { --t: var(--p-aqua); --t2: var(--p-aqua-2); --ti: var(--p-aqua-ink); }
+.nav-item[data-view="miawai"] { --t: var(--p-rose); --t2: var(--p-rose-2); --ti: var(--p-rose-ink); }
+.nav-item[data-view="account"] { --t: var(--p-sky); --t2: var(--p-sky-2); --ti: var(--p-sky-ink); }
+.nav-group[data-group="activity"] { --t: var(--p-peach); --t2: var(--p-peach-2); --ti: var(--p-peach-ink); }
+.nav-group[data-group="goals"] { --t: var(--p-mint); --t2: var(--p-mint-2); --ti: var(--p-mint-ink); }
+.nav-group[data-group="organization"] { --t: var(--p-lav); --t2: var(--p-lav-2); --ti: var(--p-lav-ink); }
+.nav-group[data-group="keuangan"] { --t: var(--p-butter); --t2: var(--p-butter-2); --ti: var(--p-butter-ink); }
+
+.nav-item,
+.nav-group-toggle {
+  color: var(--nav-ink);
+  border-radius: 13px;
+  font-size: var(--fs-md);
+  font-weight: 600;
   transition: background 0.15s ease, color 0.15s ease;
 }
-
-.nav-item:hover { background: var(--sidebar-soft); }
-
-/* active = soft green */
-.nav-item.active {
-  background: color-mix(in srgb, var(--teal) 12%, transparent);
-  color: var(--nav-ink-active, var(--teal-strong));
-  font-weight: 600;
-  box-shadow: none;
+.sidebar .nav-item:not(.sub),
+.sidebar .nav-group-toggle { min-height: 46px; padding: 6px 10px; }
+.sidebar .nav-item.sub { min-height: 40px; padding: 6px 12px 6px 52px; }
+.sidebar .nav-icon,
+.nav-group-toggle .nav-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px 12px 9px 13px;
+  background: var(--t2, var(--p-tan));
+  color: var(--ti, var(--p-tan-ink));
 }
-.nav-item.active .nav-icon { color: var(--teal); }
+.nav-group.open > .nav-group-toggle .nav-icon,
+.nav-group.active > .nav-group-toggle .nav-icon { filter: none; }
 
-.nav-item.sub { color: var(--nav-ink-soft, var(--muted)); }
-.nav-item.sub.active { color: var(--nav-ink-active, var(--teal-strong)); }
+.sidebar .nav-item:hover,
+.sidebar .nav-group-toggle:hover { background: var(--sidebar-soft); border-color: transparent; color: var(--nav-ink); }
+.sidebar .nav-item.active,
+.nav-group .nav-group-items .nav-item.sub.active {
+  background: var(--t, var(--p-mint));
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--ti, var(--nav-ink-active));
+  font-weight: 650;
+}
+.nav-item.sub { color: var(--nav-ink-soft); font-weight: 500; }
+.nav-group .nav-group-items .nav-item.sub:not(.active):hover { background: var(--sidebar-soft); }
 
-.nav-group-toggle { color: var(--muted); }
-.nav-group-toggle[aria-expanded="true"],
-.nav-group-toggle.active { color: var(--text); }
-/* ---------- Dark: ink menu sidebar (spesifisitas lebih tinggi agar menang) ---------- */
-/* Beberapa aturan sidebar lawas memakai token light-mode; kunci nilainya di dark. */
-html[data-theme="dark"] .sidebar .nav-item,
-html[data-theme="dark"] .sidebar button.nav-item { color: var(--nav-ink) !important; }
-html[data-theme="dark"] .sidebar .nav-item.sub { color: var(--nav-ink-soft) !important; }
-html[data-theme="dark"] .sidebar .nav-item.active,
-html[data-theme="dark"] .sidebar .nav-item.sub.active { color: var(--nav-ink-active) !important; }
-[data-theme="dark"] .sidebar .nav-item { color: var(--nav-ink); }
-[data-theme="dark"] .sidebar .nav-item.sub { color: var(--nav-ink-soft); }
-[data-theme="dark"] .sidebar .nav-item.active,
-[data-theme="dark"] .sidebar .nav-item.sub.active,
-[data-theme="dark"] .sidebar .nav-group-toggle[aria-expanded="true"],
-[data-theme="dark"] .sidebar .nav-group-toggle.active { color: var(--nav-ink-active); }
-[data-theme="dark"] .sidebar .nav-group-toggle,
-[data-theme="dark"] .sidebar .nav-group-name,
-[data-theme="dark"] .sidebar .nav-label { color: var(--nav-ink-soft); }
-
-/* ikon menu seragam (monokrom); hijau hanya saat aktif */
-.nav-group .nav-icon { color: inherit; }
-
-/* ---------- Kartu metrik: border seragam ---------- */
+/* ---------- Kartu metrik ---------- */
 .metric-card {
   border: 1px solid var(--line);
   border-left-width: 1px;
@@ -483,52 +596,80 @@ html[data-theme="dark"] .sidebar .nav-item.sub.active { color: var(--nav-ink-act
   box-shadow: var(--shadow);
   transition: box-shadow 0.16s ease;
 }
-.metric-card:hover { transform: none; box-shadow: var(--shadow-lift); }
+.metric-card:hover { transform: none; box-shadow: var(--shadow); }
 .metric-card strong { font-weight: 700; }
 
-/* ---------- Tombol utama: hijau solid gelap (kontras AA dgn teks putih) ---------- */
+/* ---------- Tombol: tebal-bawah seperti stempel karet ---------- */
 .primary-button,
-.auth-primary {
+.auth-primary,
+.btn.primary {
   border: 0;
+  border-radius: 13px;
   background: var(--teal-strong);
   color: var(--on-accent);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 2px 0 var(--teal-deep);
   font-weight: 600;
   letter-spacing: 0;
-  transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.12s ease;
 }
 .primary-button:hover:not(:disabled),
-.auth-primary:hover:not(:disabled) {
+.auth-primary:hover:not(:disabled),
+.btn.primary:hover:not(:disabled) {
   background: var(--teal-deep);
   transform: none;
   filter: none;
-  box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+  box-shadow: 0 2px 0 var(--teal-deep);
 }
 .primary-button:active:not(:disabled),
-.auth-primary:active:not(:disabled) {
-  transform: scale(0.99);
+.auth-primary:active:not(:disabled),
+.btn.primary:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--teal-deep);
 }
+.primary-button:disabled { box-shadow: none; }
+
+/* .btn dipakai modul keuangan & dokumen; dasar dibuat global supaya halaman
+   baru (mis. Akun) tidak jatuh ke tombol bawaan browser. */
+.btn:not(.primary) {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 13px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn.primary { min-height: 42px; padding: 0 18px; font-size: var(--fs-md); cursor: pointer; }
+.btn:not(.primary):hover { background: var(--panel-soft); }
+.btn.danger { color: var(--danger); }
+.btn.tiny { min-height: 34px; padding: 0 12px; border-radius: var(--r-sm); font-size: var(--fs-xs); }
 
 .secondary-button {
   background: var(--panel);
   border: 1px solid var(--line-strong);
   color: var(--text);
+  font-weight: 600;
 }
 .secondary-button:hover { background: var(--panel-soft); }
+
+.danger-button { border: 0; border-radius: 13px; background: var(--danger-bg); color: var(--on-accent); font-weight: 600; box-shadow: none; }
+.danger-button:hover { filter: brightness(0.94); }
 
 /* ghost / icon */
 .small-button,
 .icon-button,
 .icon-action,
 .auth-button {
-  border-radius: 10px;
+  border-radius: 13px;
   transition: background 0.15s ease, color 0.15s ease;
 }
 .small-button:hover,
 .icon-button:hover,
-.icon-action:hover { transform: none; background: var(--panel-soft); }
+.icon-action:hover { transform: none; background: var(--p-tan); }
 
-/* ---------- Form: fokus hijau ---------- */
+/* ---------- Form ---------- */
 input,
 select,
 textarea,
@@ -537,10 +678,14 @@ textarea,
 .account-form input,
 .auth-page-form input {
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  background: var(--panel);
+  border-radius: 12px;
+  background: var(--panel-raised);
   color: var(--text);
 }
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea { background: var(--panel-soft); }
+::placeholder { color: var(--muted); opacity: 0.85; }
 input:focus,
 select:focus,
 textarea:focus,
@@ -553,46 +698,30 @@ textarea:focus,
   box-shadow: var(--focus);
   outline: none;
 }
-
-/* ---------- Auth ---------- */
-.auth-screen { background: var(--bg); }
-.auth-card { box-shadow: var(--shadow-lift); border: 1px solid var(--line); }
-.auth-hero { background: var(--panel); }
-.auth-card, .auth-hero { border-radius: 16px; }
+input[type="checkbox"],
+input[type="radio"] { accent-color: var(--teal-strong); }
 
 /* ---------- Toast ---------- */
 .toast {
   background: var(--text);
   color: var(--bg);
-  border-radius: 10px;
+  border-radius: 14px;
   box-shadow: var(--shadow-lift);
   font-weight: 500;
-}
-
-/* ---------- Habit: centang hijau solid ---------- */
-.slot-check:checked {
-  background: var(--teal);
-  border-color: var(--teal);
-}
-.slot-check.tone-teal:checked,
-.slot-check.tone-blue:checked,
-.slot-check.tone-amber:checked,
-.slot-check.tone-rose:checked {
-  background: var(--teal);
-  border-color: var(--teal);
 }
 
 /* ---------- Grafik tren ---------- */
 .chart-line { stroke: var(--teal); stroke-width: 2.5; }
 .chart-point circle { fill: var(--panel); stroke: var(--teal); }
 
-/* ---------- Tab aktif: hijau, bukan warna per-seksi ---------- */
+/* ---------- Tab & chip aktif ---------- */
 .jadwal-seg-btn.active,
 .goal-chip.on,
 .task-chip.on {
-  background: color-mix(in srgb, var(--teal) 12%, transparent);
-  color: var(--accent-ink);
-  border-color: color-mix(in srgb, var(--teal) 40%, var(--line));
+  background: var(--p-mint-2);
+  color: var(--p-mint-ink);
+  border-color: var(--p-mint-line);
+  box-shadow: none;
 }
 
 /* ---------- Reduced motion ---------- */
@@ -606,34 +735,31 @@ textarea:focus,
   }
 }
 
-/* ---------- Toggle bahasa (topbar) ---------- */
+/* ---------- Toggle bahasa ---------- */
 .lang-toggle {
   display: inline-flex;
+  padding: 3px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  overflow: hidden;
-  background: var(--panel);
+  background: var(--panel-soft);
   flex: none;
 }
 .lang-btn {
+  min-width: 38px;
+  min-height: 34px;
+  padding: 0 10px;
   border: 0;
+  border-radius: 999px;
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: var(--fs-2xs);
-  font-weight: 800;
-  letter-spacing: 0.4px;
-  min-height: 34px;
-  min-width: 40px;
-  padding: 0 10px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
-.lang-btn[aria-pressed="true"] {
-  background: var(--teal);
-  color: var(--on-accent);
-}
-.lang-btn:not([aria-pressed="true"]):hover { background: var(--panel-soft); }
+.lang-btn[aria-pressed="true"] { background: var(--p-peach-2); color: var(--p-peach-ink); }
+.lang-btn:not([aria-pressed="true"]):hover { color: var(--text); }
 
 /* ---------- Pemilih tema (menu Akun) ---------- */
 .theme-picker {
@@ -653,7 +779,7 @@ textarea:focus,
   color: var(--text);
   font: inherit;
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
@@ -663,17 +789,16 @@ textarea:focus,
   box-shadow: var(--focus);
 }
 .theme-opt b { flex: 1; text-align: left; }
+/* data-theme pada swatch membuat token tema itu berlaku di dalamnya */
 .theme-swatch {
-  width: 20px;
-  height: 20px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   flex: none;
-  border: 2px solid var(--panel);
-  box-shadow: 0 0 0 1px var(--line-strong);
+  border: 2px solid var(--line-strong);
+  background: linear-gradient(135deg, var(--bg) 0 34%, var(--cyan) 34% 67%, var(--teal) 67%);
 }
-.theme-swatch-auto {
-  background: linear-gradient(90deg, #FFFFFF 50%, #0B1220 50%);
-}
+.theme-swatch-2 { margin-left: -20px; }
 .theme-check {
   color: var(--teal);
   font-weight: 900;

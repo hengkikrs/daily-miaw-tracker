@@ -12,17 +12,32 @@ const SAVE_CATS = [
   { name: 'Bisnis', icon: '💼' }, { name: 'Lainnya', icon: '📦' },
 ];
 const SAVE_ICONS = ['🐱', '🏠', '🚗', '✈️', '🎓', '💻', '📷', '🎸', '🚑', '💍', '🛟', '🌱'];
-// Palet warna tabungan (disimpan per item) — keluarga warna hangat.
-const SAVE_COLORS = ['#16A34A', '#475569', '#D97706', '#22C55E', '#64748B', '#94A3B8'];
-// Warna lama (pra ui61) dipetakan ke palet baru agar data tersimpan tetap senada.
+// Palet warna tabungan (disimpan per item) — sama dengan --chart-* di theme.css.
+const SAVE_COLORS = ['#6FA37E', '#E39A76', '#9C8AD0', '#E0B451', '#7F9FC6', '#D98797'];
+// Warna lama dipetakan ke palet pastel saat ditampilkan; data tersimpan tidak diubah.
 const SAVE_COLOR_LEGACY = {
-  '#2e7d5b': '#16A34A', '#4a7fb5': '#475569', '#d99a2b': '#D97706', '#b5567d': '#64748B',
-  '#6a5acd': '#94A3B8', '#2e7d4f': '#16A34A', '#2c6e63': '#22C55E', '#3d9a5f': '#16A34A',
-  '#3e7b8c': '#475569', '#7d685c': '#64748B', '#b0557a': '#94A3B8', '#7c5cbf': '#94A3B8',
+  '#16a34a': '#6FA37E',
+  '#475569': '#7F9FC6',
+  '#d97706': '#E0B451',
+  '#22c55e': '#E39A76',
+  '#64748b': '#D98797',
+  '#94a3b8': '#9C8AD0',
+  '#2e7d5b': '#6FA37E',
+  '#2e7d4f': '#6FA37E',
+  '#3d9a5f': '#6FA37E',
+  '#2c6e63': '#6FA37E',
+  '#4a7fb5': '#7F9FC6',
+  '#3e7b8c': '#7F9FC6',
+  '#d99a2b': '#E0B451',
+  '#7d685c': '#E39A76',
+  '#b5567d': '#D98797',
+  '#b0557a': '#D98797',
+  '#6a5acd': '#9C8AD0',
+  '#7c5cbf': '#9C8AD0',
 };
 function saveColorOf(item) {
   const c = (item && item.color) || SAVE_COLORS[0];
-  return SAVE_COLOR_LEGACY[c] || c;
+  return SAVE_COLOR_LEGACY[String(c).toLowerCase()] || c;
 }
 
 let saveFilter = 'all';      // all | aktif | selesai | arsip
@@ -46,11 +61,11 @@ function seedSavingsDemo() {
   const d = (n) => { const t = new Date(); t.setDate(t.getDate() + n); return txIso(t); };
   const now = Date.now();
   state.savings = [
-    { id: uid('sv'), name: 'Dana Darurat 6 Bulan', desc: '3x pengeluaran bulanan, untuk PHK/sakit/mendesak.', target: 15000000, balance: 6200000, deadline: d(120), cat: 'Dana Darurat', icon: '🛟', color: '#16A34A', archived: false, createdAt: now - 86400000 * 60 },
-    { id: uid('sv'), name: 'Laptop Kerja Baru', desc: 'Upgrade buat rendering & coding, cicil tiap gajian.', target: 12000000, balance: 9450000, deadline: d(45), cat: 'Keuangan Pribadi', icon: '💻', color: '#475569', archived: false, createdAt: now - 86400000 * 90 },
-    { id: uid('sv'), name: 'Liburan ke Bali', desc: '4 hari 3 malam buat dua orang, termasuk motor sewaan.', target: 5000000, balance: 1800000, deadline: d(150), cat: 'Liburan', icon: '✈️', color: '#D97706', archived: false, createdAt: now - 86400000 * 30 },
-    { id: uid('sv'), name: 'DP Motor', desc: 'Target 30% harga unit, cash biar ringan cicilan.', target: 4200000, balance: 4200000, deadline: '', cat: 'Kendaraan', icon: '🏍️', color: '#64748B', archived: false, createdAt: now - 86400000 * 200 },
-    { id: uid('sv'), name: 'Kursus Data Science', desc: 'Beasiswa gagal, bayar sendiri. Sudah selesai ✓', target: 2500000, balance: 2500000, deadline: '', cat: 'Pendidikan', icon: '🎓', color: '#94A3B8', archived: true, createdAt: now - 86400000 * 300 },
+    { id: uid('sv'), name: 'Dana Darurat 6 Bulan', desc: '3x pengeluaran bulanan, untuk PHK/sakit/mendesak.', target: 15000000, balance: 6200000, deadline: d(120), cat: 'Dana Darurat', icon: '🛟', color: '#6FA37E', archived: false, createdAt: now - 86400000 * 60 },
+    { id: uid('sv'), name: 'Laptop Kerja Baru', desc: 'Upgrade buat rendering & coding, cicil tiap gajian.', target: 12000000, balance: 9450000, deadline: d(45), cat: 'Keuangan Pribadi', icon: '💻', color: '#7F9FC6', archived: false, createdAt: now - 86400000 * 90 },
+    { id: uid('sv'), name: 'Liburan ke Bali', desc: '4 hari 3 malam buat dua orang, termasuk motor sewaan.', target: 5000000, balance: 1800000, deadline: d(150), cat: 'Liburan', icon: '✈️', color: '#E0B451', archived: false, createdAt: now - 86400000 * 30 },
+    { id: uid('sv'), name: 'DP Motor', desc: 'Target 30% harga unit, cash biar ringan cicilan.', target: 4200000, balance: 4200000, deadline: '', cat: 'Kendaraan', icon: '🏍️', color: '#D98797', archived: false, createdAt: now - 86400000 * 200 },
+    { id: uid('sv'), name: 'Kursus Data Science', desc: 'Beasiswa gagal, bayar sendiri. Sudah selesai ✓', target: 2500000, balance: 2500000, deadline: '', cat: 'Pendidikan', icon: '🎓', color: '#9C8AD0', archived: true, createdAt: now - 86400000 * 300 },
   ];
   const sv = state.savings;
   const mk = (si, kind, amt, note, daysAgo, srcTxt) => ({ id: uid('stx'), svId: sv[si].id, kind, amount: amt, note, date: txIso(new Date(now - 86400000 * daysAgo)), source: srcTxt || 'Transfer bank', ts: now - 86400000 * daysAgo * 1000 });
@@ -135,11 +150,11 @@ function renderSavingsView() {
   return `<div class="sv-page">
     <div class="panel sv-hero">
       <div class="sv-nums">
-        <div><span>💰 Terkumpul</span><b class="green">${txRp(totalSaved)}</b></div>
-        <div><span>🎯 Total Target</span><b>${txRp(totalTarget)}</b></div>
-        <div><span>📉 Sisa Target</span><b>${txRp(Math.max(0, totalTarget - totalSaved))}</b></div>
-        <div><span>📊 Progress</span><b class="${pctAll >= 100 ? 'green' : 'amber'}">${pctAll.toFixed(0)}%</b></div>
-        <div><span>🔥 Aktif</span><b>${active.length} target</b></div>
+        <div><span>${uiIcon('coin')} Terkumpul</span><b class="green">${txRp(totalSaved)}</b></div>
+        <div><span>${uiIcon('target')} Total Target</span><b>${txRp(totalTarget)}</b></div>
+        <div><span>${uiIcon('down')} Sisa Target</span><b>${txRp(Math.max(0, totalTarget - totalSaved))}</b></div>
+        <div><span>${uiIcon('chart')} Progress</span><b class="${pctAll >= 100 ? 'green' : 'amber'}">${pctAll.toFixed(0)}%</b></div>
+        <div><span>${uiIcon('flame')} Aktif</span><b>${active.length} target</b></div>
       </div>
       ${saveBarHtml({ balance: totalSaved, target: totalTarget, archived: false })}
       <div class="sv-hero-actions">
@@ -154,7 +169,7 @@ function renderSavingsView() {
     <div class="sv-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" class="sv-tab ${saveFilter === k ? 'on' : ''}" data-sv-filter="${k}">${l}<small>${k === 'all' ? all.length : all.filter((s) => saveStatus(s) === k).length}</small></button>`).join('')}</div>
 
     ${filtered.length === 0 ? `<div class="panel sv-empty">
-      <div class="sv-empty-ic">🐾</div>
+      <div class="sv-empty-ic">${art('cat-sleep')}</div>
       <h2>${all.length === 0 ? 'Belum ada target tabungan' : 'Kosong di filter ini'}</h2>
       <p>${all.length === 0 ? 'Buat target pertama — dana darurat, laptop baru, atau liburan. Setoran kecil rutin yang dihitung otomatis.' : 'Coba filter lain atau buat target baru.'}</p>
       <div><button type="button" class="btn primary" data-sv-new>+ Tambah Tabungan</button>${all.length > 0 ? '<button type="button" class="btn" data-sv-filter="all">Lihat Semua</button>' : ''}</div>
@@ -175,7 +190,7 @@ function renderSavingsView() {
           <span>Terkumpul <b class="green">${txRp(s.balance)}</b></span>
           <span>Sisa <b>${c.done ? 'Lunas 🎉' : txRp(c.left)}</b></span>
         </div>
-        <div class="sv-card-foot"><span class="${dl.tone}">⏳ ${dl.text}</span><span class="${c.done ? 'green' : 'muted'}">${c.pctReal.toFixed(0)}%</span></div>
+        <div class="sv-card-foot"><span class="${dl.tone}">${uiIcon('hourglass')} ${dl.text}</span><span class="${c.done ? 'green' : 'muted'}">${c.pctReal.toFixed(0)}%</span></div>
       </button>`; }).join('')}</div>`}
   </div>`;
 }
@@ -197,7 +212,7 @@ function renderSaveDetail(s) {
         <span class="sv-ic lg" style="background:${saveColorOf(s)}1f">${saveCatIcon(s)}</span>
         <div><h2>${escapeHtml(s.name)}</h2><small>${s.cat || 'Umum'} · ${saveStatus(s) === 'aktif' ? 'Aktif' : saveStatus(s) === 'selesai' ? 'Selesai ✓' : 'Diarsipkan'}</small></div>
       </div>
-      ${s.desc ? `<p class="sv-det-note">📝 ${escapeHtml(s.desc)}</p>` : ''}
+      ${s.desc ? `<p class="sv-det-note">${uiIcon('note')} ${escapeHtml(s.desc)}</p>` : ''}
       <div class="sv-nums sv-nums-3">
         <div><span>Target</span><b>${txRp(s.target)}</b></div>
         <div><span>Terkumpul</span><b class="green">${txRp(s.balance)} · ${c.pctReal.toFixed(0)}%</b></div>
@@ -205,15 +220,15 @@ function renderSaveDetail(s) {
       </div>
       ${saveBarHtml(s)}
       <div class="sv-det-meta">
-        <span>⏳ ${saveDeadlineLabel(s.deadline).text}</span>
-        ${est ? `<span>🧮 Butuh <b>${txRp(Math.ceil(est / 1000) * 1000)}/hari</b> ${saveRp2(estMonth)} × ${dl} hari</span>` : ''}
-        ${c.done ? '<span>🎯 Target tercapai — jangan berhenti nabung!</span>' : ''}
+        <span>${uiIcon('hourglass')} ${saveDeadlineLabel(s.deadline).text}</span>
+        ${est ? `<span>${uiIcon('calc')} Butuh <b>${txRp(Math.ceil(est / 1000) * 1000)}/hari</b> ${saveRp2(estMonth)} × ${dl} hari</span>` : ''}
+        ${c.done ? `<span>${uiIcon('target')} Target tercapai — jangan berhenti nabung!</span>` : ''}
       </div>
       <div class="sv-hero-actions">
         <button type="button" class="btn primary" data-sv-deposit="${s.id}">+ Setoran ke Ini</button>
-        <button type="button" class="btn" data-sv-edit="${s.id}">✏️ Edit</button>
-        <button type="button" class="btn" data-sv-archive="${s.id}">${s.archived ? '↩️ Pulihkan' : '📦 Arsip'}</button>
-        <button type="button" class="btn danger" data-sv-del="${s.id}">🗑 Hapus</button>
+        <button type="button" class="btn" data-sv-edit="${s.id}">${uiIcon('edit')} Edit</button>
+        <button type="button" class="btn" data-sv-archive="${s.id}">${s.archived ? `${uiIcon('restore')} Pulihkan` : `${uiIcon('archive')} Arsip`}</button>
+        <button type="button" class="btn danger" data-sv-del="${s.id}">${uiIcon('trash')} Hapus</button>
       </div>
     </div>
     ${saveTxOpen ? renderSvTxForm() : ''}
@@ -242,10 +257,10 @@ function renderSvForm() {
   const editing = saveEditingId ? saveFind(saveEditingId) : null;
   const d = saveDraft || (editing ? {
     name: editing.name, desc: editing.desc || '', target: String(editing.target), balance: String(editing.balance),
-    deadline: editing.deadline || '', cat: editing.cat || SAVE_CATS[0].name, icon: editing.icon || '', color: editing.color || SAVE_COLORS[0],
+    deadline: editing.deadline || '', cat: editing.cat || SAVE_CATS[0].name, icon: editing.icon || '', color: saveColorOf(editing),
   } : { name: '', desc: '', target: '', balance: '', deadline: '', cat: SAVE_CATS[0].name, icon: SAVE_ICONS[0], color: SAVE_COLORS[0] });
   return `<form id="svForm" class="panel sv-form" novalidate>
-    <h2>${editing ? '✏️ Edit Tabungan' : '➕ Tambah Tabungan'}</h2>
+    <h2>${editing ? `${uiIcon('edit')} Edit Tabungan` : `${uiIcon('plus')} Tambah Tabungan`}</h2>
     <div class="tx-form-grid">
       <label class="field"><span>Nama Target</span><input name="svName" value="${escapeHtml(d.name)}" placeholder="mis. Dana Darurat" maxlength="60" required></label>
       <label class="field"><span>Kategori</span><select name="svCat">${SAVE_CATS.map((x) => `<option value="${x.name}" ${x.name === d.cat ? 'selected' : ''}>${x.icon} ${x.name}</option>`).join('')}</select></label>
@@ -301,7 +316,7 @@ function renderSvTxForm() {
   const d = saveTxDraft || { svId: (list.find((s) => s.id === saveTxPreset) || list[0]).id, kind: 'deposit', amount: '', date: txIso(new Date()), source: 'Transfer bank', note: '' };
   const sv = list.find((x) => x.id === d.svId) || list[0];
   return `<form id="svTxForm" class="panel sv-form" novalidate>
-    <h2>💸 Catat Setoran / Penarikan</h2>
+    <h2>${uiIcon('wallet')} Catat Setoran / Penarikan</h2>
     <div class="tx-form-grid">
       <label class="field"><span>Target Tabungan</span><select name="stxSv">${list.map((x) => `<option value="${x.id}" ${x.id === sv.id ? 'selected' : ''}>${saveCatIcon(x)} ${escapeHtml(x.name)} (${saveCompact(x.balance)}/${saveCompact(x.target)})</option>`).join('')}</select></label>
       <label class="field"><span>Jenis</span><select name="stxKind"><option value="deposit" ${d.kind === 'deposit' ? 'selected' : ''}>⬇️ Setoran</option><option value="withdraw" ${d.kind === 'withdraw' ? 'selected' : ''}>⬆️ Penarikan</option></select></label>

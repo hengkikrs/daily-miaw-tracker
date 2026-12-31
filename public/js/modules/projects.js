@@ -16,16 +16,30 @@ const PROJ_STATUS = {
   archived: { label: 'Archived', color: 'var(--st-archived)' },
 };
 const PROJ_ICONS = ['🧩', '🚀', '🏗️', '💻', '📣', '🎨', '📚', '🏠', '💼', '🌱'];
-// Palet warna project (disimpan per project) — keluarga warna hangat.
-const PROJ_COLORS = ['#16A34A', '#475569', '#D97706', '#22C55E', '#64748B', '#94A3B8', '#15803D', '#CBD5E1'];
-// Warna lama (pra ui61) dipetakan ke palet baru agar data tersimpan tetap senada.
+// Palet warna project (disimpan per project) — sama dengan --chart-* di theme.css.
+const PROJ_COLORS = ['#6FA37E', '#E39A76', '#9C8AD0', '#E0B451', '#6FB0A6', '#D98797', '#7F9FC6', '#C7A67F'];
+// Warna lama dipetakan ke palet pastel saat ditampilkan; data tersimpan tidak diubah.
 const PROJ_COLOR_LEGACY = {
-  '#3f9d63': '#16A34A', '#ea8a2f': '#D97706', '#2f8fbf': '#475569', '#8b7bb8': '#64748B',
-  '#d4576b': '#64748B', '#3f9a8f': '#22C55E', '#9a8452': '#94A3B8', '#9a917f': '#94A3B8',
+  '#16a34a': '#6FA37E',
+  '#475569': '#7F9FC6',
+  '#d97706': '#E0B451',
+  '#22c55e': '#6FB0A6',
+  '#64748b': '#D98797',
+  '#94a3b8': '#9C8AD0',
+  '#15803d': '#E39A76',
+  '#cbd5e1': '#C7A67F',
+  '#3f9d63': '#6FA37E',
+  '#ea8a2f': '#E0B451',
+  '#2f8fbf': '#7F9FC6',
+  '#8b7bb8': '#9C8AD0',
+  '#d4576b': '#D98797',
+  '#3f9a8f': '#6FB0A6',
+  '#9a8452': '#C7A67F',
+  '#9a917f': '#C7A67F',
 };
 function projColor(project) {
   const c = (project && project.color) || PROJ_COLORS[0];
-  return PROJ_COLOR_LEGACY[c] || c;
+  return PROJ_COLOR_LEGACY[String(c).toLowerCase()] || c;
 }
 const PROJ_FILTERS = [
   { key: 'all', label: 'Semua' },
@@ -47,7 +61,7 @@ let projTab = 'overview';
 let projTaskFilter = 'all';
 let projMenuOpen = false;
 let projFormId = null;         // null = tambah baru, id = edit
-let projFormSel = { status: 'active', icon: '🧩', color: '#16A34A' };
+let projFormSel = { status: 'active', icon: '🧩', color: PROJ_COLORS[0] };
 let projFormSelId = null;      // project yang sedang diinisialisasi pilihan form-nya
 let projTaskEditId = null;     // id project task yang sedang diubah inline
 let projFormDraft = { name: '', description: '', category: '', start: '', deadline: '', goalId: '', err: '' };
@@ -62,7 +76,7 @@ function projSeed() {
   const m = today.slice(5, 7);
   const day = (n) => `${y}-${m}-${String(n).padStart(2, '0')}`;
   return [
-    { id: 'p1', name: 'Marketing Batu Bata', icon: '📣', color: '#D97706', category: 'Bisnis', status: 'active', goalId: 'g1',
+    { id: 'p1', name: 'Marketing Batu Bata', icon: '📣', color: '#E39A76', category: 'Bisnis', status: 'active', goalId: 'g1',
       start: day(1), deadline: day(20), createdAt: day(1),
       description: 'Kampanye pemasaran digital untuk toko batu bata: landing page, iklan, dan follow-up pelanggan.',
       milestones: [
@@ -80,7 +94,7 @@ function projSeed() {
         { id: 'pf2', name: 'Desain banner (Figma)', url: 'https://figma.com/file/batu-bata-banner' },
       ],
       activity: [] },
-    { id: 'p2', name: 'Website Toko Online', icon: '💻', color: '#475569', category: 'Teknis', status: 'active', goalId: 'g1',
+    { id: 'p2', name: 'Website Toko Online', icon: '💻', color: '#7F9FC6', category: 'Teknis', status: 'active', goalId: 'g1',
       start: day(5), deadline: day(28), createdAt: day(5),
       description: 'Bangun website toko online lengkap dengan katalog, keranjang, dan pembayaran.',
       milestones: [
@@ -91,7 +105,7 @@ function projSeed() {
       notes: [{ id: 'pn3', text: 'Pakai domain .co.id, hosting di VPS lama.', at: Date.now() - 86400000 }],
       files: [{ id: 'pf3', name: 'Arsitektur sistem.md', url: 'https://example.com/arsitektur.md' }],
       activity: [] },
-    { id: 'p3', name: 'Renovasi Dapur', icon: '🏠', color: '#16A34A', category: 'Rumah', status: 'onhold', goalId: 'g3',
+    { id: 'p3', name: 'Renovasi Dapur', icon: '🏠', color: '#6FA37E', category: 'Rumah', status: 'onhold', goalId: 'g3',
       start: day(2), deadline: `${y}-${m}-25`, createdAt: day(2),
       description: 'Perbaikan kabinet, keramik, dan sirkulasi udara dapur.',
       milestones: [
@@ -99,7 +113,7 @@ function projSeed() {
         { id: 'pm9', text: 'Bongkar kabinet lama', done: false },
       ],
       notes: [], files: [], activity: [] },
-    { id: 'p4', name: 'Skripsi Data Science', icon: '📚', color: '#94A3B8', category: 'Pendidikan', status: 'planning', goalId: 'g2',
+    { id: 'p4', name: 'Skripsi Data Science', icon: '📚', color: '#9C8AD0', category: 'Pendidikan', status: 'planning', goalId: 'g2',
       start: day(15), deadline: `${y}-12-15`, createdAt: today,
       description: 'Penelitian prediksi harga komoditas dengan machine learning.',
       milestones: [
@@ -108,7 +122,7 @@ function projSeed() {
       ],
       notes: [{ id: 'pn4', text: 'Konsultasi dosen pembimbing tiap Selasa.', at: Date.now() - 3 * 86400000 }],
       files: [], activity: [] },
-    { id: 'p5', name: 'Otomasi Laporan Bulanan', icon: '🤖', color: '#22C55E', category: 'Produktivitas', status: 'completed', goalId: 'g2',
+    { id: 'p5', name: 'Otomasi Laporan Bulanan', icon: '🤖', color: '#E0B451', category: 'Produktivitas', status: 'completed', goalId: 'g2',
       start: day(1), deadline: day(8), createdAt: day(1),
       description: 'Script Python yang menyusun laporan penjualan otomatis tiap awal bulan.',
       milestones: [
@@ -117,7 +131,7 @@ function projSeed() {
         { id: 'pm14', text: 'Jadwal cron jalan', done: true },
       ],
       notes: [], files: [{ id: 'pf4', name: 'repo: laporan-bot', url: 'https://github.com/contoh/laporan-bot' }], activity: [] },
-    { id: 'p6', name: 'Event Workshop 2025', icon: '🎨', color: '#64748B', category: 'Acara', status: 'archived', goalId: 'g4',
+    { id: 'p6', name: 'Event Workshop 2025', icon: '🎨', color: '#D98797', category: 'Acara', status: 'archived', goalId: 'g4',
       start: `${y}-06-01`, deadline: `${y}-07-30`, createdAt: today,
       description: 'Workshop desain untuk komunitas lokal (sudah selesai,arsip).',
       milestones: [], notes: [], files: [], activity: [] },
@@ -236,7 +250,7 @@ function projCardHtml(p) {
       <span class="proj-ico" style="--pc:${projColor(p)}">${p.icon || '🧩'}</span>
       <span class="proj-card-main">
         <span class="proj-card-head"><span class="proj-card-title">${escapeHtml(p.name)}</span>${projStatusChip(p.status)}</span>
-        <span class="proj-card-desc">${gt ? `🎯 ${escapeHtml(gt)} · ` : ''}${escapeHtml(p.description || 'Tanpa deskripsi')}</span>
+        <span class="proj-card-desc">${gt ? `${uiIcon('target')} ${escapeHtml(gt)} · ` : ''}${escapeHtml(p.description || 'Tanpa deskripsi')}</span>
         <span class="goal-bar"><span style="width:${pr.pct}%;background:${projColor(p)}"></span></span>
         <span class="proj-card-sub"><span>${pr.done}/${pr.total} ${pr.from === 'task' ? 'task' : 'milestone'} · ${pr.pct}%</span>${projDeadlineLabel(p)}</span>
       </span>
@@ -255,7 +269,7 @@ function renderProjectListPage() {
   const chips = PROJ_FILTERS.map((f) => `<button type="button" class="goal-chip${projFilter === f.key ? ' on' : ''}" data-proj-filter="${f.key}">${f.label}</button>`).join('');
   const cards = list.length
     ? list.map(projCardHtml).join('')
-    : `<div class="proj-empty"><span>${q ? '🔍' : '🗂️'}</span><b>${q ? 'Project tidak ditemukan' : 'Belum ada project'}</b><p>${q ? 'Coba kata kunci lain atau ubah filter.' : 'Tekan tombol + untuk membuat project pertamamu.'}</p></div>`;
+    : `<div class="proj-empty"><span>${art('cat-peek')}</span><b>${q ? 'Project tidak ditemukan' : 'Belum ada project'}</b><p>${q ? 'Coba kata kunci lain atau ubah filter.' : 'Tekan tombol + untuk membuat project pertamamu.'}</p></div>`;
   return `<div class="goals-page">
       <div class="proj-stat-row">
         <div class="proj-stat"><b>${active}</b><span>Project Aktif</span></div>
@@ -319,7 +333,7 @@ function renderProjectDetailPage() {
   } else {
     const files = p.files || [];
     const rows = files.length
-      ? files.map((f) => `<div class="proj-file"><span class="proj-file-ico">🔗</span><a href="${escapeHtml(f.url || '#')}" target="_blank" rel="noopener">${escapeHtml(f.name)}</a><button type="button" class="proj-del" data-proj-file-del="${f.id}" aria-label="Hapus file">×</button></div>`).join('')
+      ? files.map((f) => `<div class="proj-file"><span class="proj-file-ico">${uiIcon('link')}</span><a href="${escapeHtml(f.url || '#')}" target="_blank" rel="noopener">${escapeHtml(f.name)}</a><button type="button" class="proj-del" data-proj-file-del="${f.id}" aria-label="Hapus file">×</button></div>`).join('')
       : '<p class="proj-hint">Belum ada file atau link terkait.</p>';
     const add = projFileAdding
       ? `<div>${projFileErr ? `<p class="proj-err">${escapeHtml(projFileErr)}</p>` : ''}<form class="proj-inline col" id="projFileForm"><input name="name" placeholder="Nama file / link" required maxlength="80" /><input name="url" placeholder="https://…" required /><button type="submit" class="proj-inline-go">Simpan Link</button></form></div>`
@@ -327,7 +341,7 @@ function renderProjectDetailPage() {
     body = `<div class="goal-detail-card proj-blk">${rows}</div>${add}`;
   }
   const menu = projMenuOpen
-    ? `<div class="proj-menu"><button type="button" data-proj-edit="${p.id}">✏️ Edit Project</button><button type="button" data-proj-archive="${p.id}">${p.status === 'archived' ? '♻️ Pulihkan' : '🗄️ Arsipkan'}</button><button type="button" class="danger" data-proj-del="${p.id}">🗑️ Hapus</button></div>`
+    ? `<div class="proj-menu"><button type="button" data-proj-edit="${p.id}">${uiIcon('edit')} Edit Project</button><button type="button" data-proj-archive="${p.id}">${p.status === 'archived' ? `${uiIcon('restore')} Pulihkan` : `${uiIcon('archive')} Arsipkan`}</button><button type="button" class="danger" data-proj-del="${p.id}">${uiIcon('trash')} Hapus</button></div>`
     : '';
   return `<div class="goals-page">
       <div class="task-detail-top">
@@ -337,12 +351,12 @@ function renderProjectDetailPage() {
         <button type="button" class="icon-button proj-menu-btn" data-proj-menu aria-label="Menu aksi">⋮</button>
       </div>
       ${menu}
-      <div class="proj-meta-row"><span>📅 Mulai ${escapeHtml(taskDateRead(p.start || p.createdAt || ''))}</span><span>⏳ ${p.deadline ? escapeHtml(taskDateRead(p.deadline)) : '—'}</span><span>✅ ${pr.done}/${pr.total}</span></div>
+      <div class="proj-meta-row"><span>${uiIcon('calendar')} Mulai ${escapeHtml(taskDateRead(p.start || p.createdAt || ''))}</span><span>${uiIcon('hourglass')} ${p.deadline ? escapeHtml(taskDateRead(p.deadline)) : '—'}</span><span>${uiIcon('check')} ${pr.done}/${pr.total}</span></div>
       <div class="proj-status-row">
         <span class="proj-status-row-label">Status:</span>
         ${Object.entries(PROJ_STATUS).map(([k, s]) => `<button type="button" class="goal-cat-chip${p.status === k ? ' on' : ''}" data-proj-setstatus="${k}" title="Ubah status project"><span class="goal-cat-dot" style="background:${s.color}"></span>${s.label}</button>`).join('')}
       </div>
-      ${p.goalId ? `<div class="proj-goal-row">🎯 Goal: <button type="button" class="goal-proj-chip link" data-goal-from-proj="${p.goalId}">${escapeHtml(goalTitleOf(p.goalId) || 'Goal (terhapus)')}</button></div>` : '<div class="proj-goal-row">🎯 Belum terhubung ke goal — edit project untuk memilih goal.</div>'}
+      ${p.goalId ? `<div class="proj-goal-row">${uiIcon('target')} Goal: <button type="button" class="goal-proj-chip link" data-goal-from-proj="${p.goalId}">${escapeHtml(goalTitleOf(p.goalId) || 'Goal (terhapus)')}</button></div>` : `<div class="proj-goal-row">${uiIcon('target')} Belum terhubung ke goal — edit project untuk memilih goal.</div>`}
       <div class="goal-bar big"><span style="width:${pr.pct}%;background:${projColor(p)}"></span></div>
       <div class="jadwal-seg proj-tabs">${tabs}</div>
       ${body}
@@ -354,7 +368,7 @@ function renderProjectFormPage() {
   // hanya inisialisasi sekali per project: kalau tidak, pilihan status/ikon/warna yang
   // baru diklik akan ter-reset setiap render (sebab status tidak bisa diubah).
   if (editing && projFormSelId !== editing.id) {
-    projFormSel = { status: editing.status, icon: editing.icon || '🧩', color: editing.color || '#16A34A' };
+    projFormSel = { status: editing.status, icon: editing.icon || '🧩', color: projColor(editing) };
     projFormSelId = editing.id;
   }
   const d = editing ? { name: editing.name, description: editing.description || '', category: editing.category || '', start: editing.start || '', deadline: editing.deadline || '', goalId: editing.goalId || '', err: '' } : projFormDraft;
@@ -405,7 +419,7 @@ function renderProjectTaskView() {
       <input type="checkbox" data-task-toggle="${t.id}"${t.done ? ' checked' : ''} />
       <span class="proj-task-main">
         <span class="proj-task-title">${escapeHtml(t.title)}</span>
-        <span class="proj-task-meta">${escapeHtml(taskDateRead(t.date || ''))}${t.time ? ` · ⏱ ${escapeHtml(t.time)}` : ''}${ptBadge(t.priority)}</span>
+        <span class="proj-task-meta">${escapeHtml(taskDateRead(t.date || ''))}${t.time ? ` · ${uiIcon('clock')} ${escapeHtml(t.time)}` : ''}${ptBadge(t.priority)}</span>
       </span>
     </label>
     <span class="dt-row-tools">${ptToolsHtml(t.id)}</span>
@@ -415,10 +429,10 @@ function renderProjectTaskView() {
     const gt = goalTitleOf(g.p.goalId);
     return `<section class="proj-blk goal-detail-card pt-group">
       <header class="pt-group-head">
-        <span class="pt-group-icon" style="background:${escapeHtml(g.p.color || '#16A34A')}">${g.p.icon || '🧩'}</span>
+        <span class="pt-group-icon" style="background:${escapeHtml(projColor(g.p))}">${g.p.icon || '🧩'}</span>
         <div class="pt-group-title">
           <strong>${escapeHtml(g.p.name)}</strong>
-          <span class="pt-group-sub">${gt ? `🎯 ${escapeHtml(gt)} · ` : ''}${g.done}/${g.ts.length} selesai · ${pct}%</span>
+          <span class="pt-group-sub">${gt ? `${uiIcon('target')} ${escapeHtml(gt)} · ` : ''}${g.done}/${g.ts.length} selesai · ${pct}%</span>
         </div>
         <span class="pt-group-actions">
           <button type="button" class="ghost-button" data-pt-add-task="${g.p.id}">+ Task</button>
@@ -430,7 +444,7 @@ function renderProjectTaskView() {
   }).join('');
   const orphan = noProj.length ? `<section class="proj-blk goal-detail-card pt-group pt-orphan">
       <header class="pt-group-head">
-        <span class="pt-group-icon" style="background:var(--muted)">⚠️</span>
+        <span class="pt-group-icon" style="background:var(--muted)">${uiIcon('warn')}</span>
         <div class="pt-group-title"><strong>Belum ada Project</strong><span class="pt-group-sub">Semua task harus berdasarkan project — pindahkan di bawah</span></div>
       </header>
       ${noProj.map((t) => `<div class="pt-orphan-row">
@@ -460,7 +474,7 @@ function renderProjectTaskView() {
 
 /* Tombol ubah/hapus task project — dipakai di daftar Project Task & tab Task project. */
 function ptToolsHtml(id) {
-  return `<button class="dt-tool edit" type="button" data-pt-edit="${id}" aria-label="Ubah task" title="Ubah task">✎</button><button class="dt-tool" type="button" data-pt-del="${id}" aria-label="Hapus task" title="Hapus task">✕</button>`;
+  return `<button class="dt-tool edit" type="button" data-pt-edit="${id}" aria-label="Ubah task" title="Ubah task">${uiIcon('edit')}</button><button class="dt-tool" type="button" data-pt-del="${id}" aria-label="Hapus task" title="Hapus task">${uiIcon('close')}</button>`;
 }
 
 function ptBadge(p) {
@@ -514,7 +528,7 @@ function submitProjectForm(form) {
 }
 
 function handleProjectAction(btn) {
-  if (btn.matches('[data-proj-add]')) { projFormId = null; projFormSelId = null; projTaskEditId = null; projFormDraft = { name: '', description: '', category: '', start: taskTodayIso(), deadline: '', goalId: '', err: '' }; projFormSel = { status: 'active', icon: '🧩', color: '#16A34A' }; projPage = 'form'; renderShell(); setTimeout(() => document.querySelector('#projForm [name=name]')?.focus(), 30); return true; }
+  if (btn.matches('[data-proj-add]')) { projFormId = null; projFormSelId = null; projTaskEditId = null; projFormDraft = { name: '', description: '', category: '', start: taskTodayIso(), deadline: '', goalId: '', err: '' }; projFormSel = { status: 'active', icon: '🧩', color: PROJ_COLORS[0] }; projPage = 'form'; renderShell(); setTimeout(() => document.querySelector('#projForm [name=name]')?.focus(), 30); return true; }
   if (btn.matches('[data-proj-form-back]')) { projPage = projFormId ? 'detail' : 'list'; renderShell(); return true; }
   if (btn.matches('[data-proj-filter]')) { projFilter = btn.dataset.projFilter; renderShell(); return true; }
   if (btn.matches('[data-proj-open]')) { projDetailId = btn.dataset.projOpen; projPage = 'detail'; projTab = 'overview'; projMenuOpen = false; projTaskAdding = projNoteAdding = projFileAdding = false; activeView = 'project'; state.selectedView = 'project'; renderShell(); return true; }
@@ -528,7 +542,7 @@ function handleProjectAction(btn) {
   if (btn.matches('[data-proj-edit]')) {
     const pj = loadProjects().find((x) => x.id === btn.dataset.projEdit);
     // inisialisasi pilihan form dari project sekali saja; render berikutnya (klik chip) tidak boleh menimpanya
-    if (pj) projFormSel = { status: pj.status, icon: pj.icon || '🧩', color: pj.color || '#16A34A' };
+    if (pj) projFormSel = { status: pj.status, icon: pj.icon || '🧩', color: projColor(pj) };
     projFormSelId = btn.dataset.projEdit;
     projFormId = btn.dataset.projEdit;
     projFormDraft = { name: '', description: '', category: '', start: '', deadline: '', goalId: '', err: '' };
@@ -634,7 +648,7 @@ function handleProjectChange(el) {
         .filter((p) => !q || `${p.name} ${p.description || ''} ${p.category || ''}`.toLowerCase().includes(q));
       list.innerHTML = filtered.length
         ? filtered.map(projCardHtml).join('')
-        : `<div class="proj-empty"><span>🔍</span><b>Project tidak ditemukan</b><p>Coba kata kunci lain atau ubah filter.</p></div>`;
+        : `<div class="proj-empty"><span>${art('cat-peek')}</span><b>Project tidak ditemukan</b><p>Coba kata kunci lain atau ubah filter.</p></div>`;
     }
     return true;
   }

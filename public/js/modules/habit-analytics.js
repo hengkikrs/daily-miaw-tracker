@@ -23,21 +23,26 @@ function habitSetPeriod(year, monthIndex) {
   habitNavMonth = monthIndex;
 }
 
+// Nada pastel bergilir: petak bulan & baris kebiasaan.
+const HABIT_MONTH_TONES = ['peach', 'lav', 'aqua', 'butter', 'rose', 'mint'];
+
 // Strip navigasi tahun + 12 bulan untuk halaman Kebiasaan (pengganti widget sidebar).
 function habitPeriodStripHtml() {
   const period = habitPeriod();
   const years = buildYearOptions();
   const months = MONTHS.map((month, monthIndex) => {
-    const on = monthIndex === period.monthIndex ? ' on' : '';
-    const avg = compactPercent(calculateMonthStats(period.year, monthIndex).average);
-    return `<button type="button" class="habit-period-month${on}" data-habit-period="${monthIndex}" aria-pressed="${monthIndex === period.monthIndex}"><span>${month.slice(0, 3)}</span><em>${avg}</em></button>`;
+    const isOn = monthIndex === period.monthIndex;
+    const average = calculateMonthStats(period.year, monthIndex).average;
+    const tone = isOn ? 'mint' : HABIT_MONTH_TONES[monthIndex % HABIT_MONTH_TONES.length];
+    return `<button type="button" class="habit-period-month tone-${tone}${isOn ? ' on' : ''}" data-habit-period="${monthIndex}" aria-pressed="${isOn}"><span>${month.slice(0, 3)}</span><em>${compactPercent(average)}</em><i class="habit-period-bar" aria-hidden="true"><i style="width:${clamp(average, 0, 100)}%"></i></i>${isOn ? art('sprig', 'habit-period-sprig') : ''}</button>`;
   }).join('');
   return `
     <section class="panel habit-period-panel">
+      ${art('cat-peek', 'habit-period-cat')}
       <div class="habit-period-head">
         <div>
-          <span class="kicker">Riwayat kebiasaan</span>
-          <h2>${MONTHS[period.monthIndex]} ${period.year}</h2>
+          <span class="habit-period-tag">Riwayat kebiasaan</span>
+          <h2>${MONTHS[period.monthIndex]} ${period.year} ${art('swirl', 'habit-period-swirl')}</h2>
           <p>Pilih bulan untuk melihat riwayat centang. Bulan berjalan dipakai sebagai default.</p>
         </div>
         <label class="habit-period-year">
@@ -345,7 +350,7 @@ function renderHabitsTab(year, monthIndex) {
   const totalHabits = CATEGORY_ORDER.reduce((s, k) => s + ((monthData.categories || {})[k] || []).length, 0);
   const emptyState = totalHabits === 0
     ? `<section class="panel habit-empty"><div class="empty-state">
-        <div class="empty-ico" aria-hidden="true">🌱</div>
+        ${art('cat-wave', 'habit-empty-cat')}
         <h2>Belum ada kebiasaan di ${MONTHS[monthIndex]} ${year}</h2>
         <p>Tambahkan kebiasaan pertamamu lewat form di bawah — harian, mingguan, atau bulanan.</p>
       </div></section>`
@@ -373,8 +378,8 @@ function renderHabitsTab(year, monthIndex) {
             <span>Poin</span>
             <input name="points" type="number" min="1" max="100" step="1" placeholder="Auto" />
           </label>
-          <button class="primary-button" type="submit">Tambah Kebiasaan</button>
-          <button class="danger-button" type="button" data-action="reset-month">Reset Centang</button>
+          <button class="primary-button" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Tambah Kebiasaan</span></button>
+          <button class="danger-button" type="button" data-action="reset-month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg><span>Reset Centang</span></button>
           ${habitCopyPanelHtml()}
         </form>
       </section>

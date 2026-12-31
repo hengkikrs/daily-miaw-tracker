@@ -177,10 +177,10 @@ function renderProgressView() {
       </div>
 
       <div class="prog-kpis">
-        <div class="prog-kpi"><span>🔥</span><b>${H.streak > 0 ? H.streak + ' hari' : '—'}</b><em>Streak harian</em></div>
-        <div class="prog-kpi"><span>📌</span><b>${T.ptDone}/${T.ptTotal}</b><em>Project task done</em></div>
-        <div class="prog-kpi"><span>🎯</span><b>${G.msDone}/${G.msTotal}</b><em>Milestone</em></div>
-        <div class="prog-kpi"><span>⭐</span><b>${H.earned}</b><em>Poin kebiasaan</em></div>
+        <div class="prog-kpi"><span>${uiIcon('flame')}</span><b>${H.streak > 0 ? H.streak + ' hari' : '—'}</b><em>Streak harian</em></div>
+        <div class="prog-kpi"><span>${uiIcon('pin')}</span><b>${T.ptDone}/${T.ptTotal}</b><em>Project task done</em></div>
+        <div class="prog-kpi"><span>${uiIcon('target')}</span><b>${G.msDone}/${G.msTotal}</b><em>Milestone</em></div>
+        <div class="prog-kpi"><span>${uiIcon('star')}</span><b>${H.earned}</b><em>Poin kebiasaan</em></div>
       </div>
 
       <section class="panel" style="padding:14px 16px">
@@ -190,7 +190,7 @@ function renderProgressView() {
 
       <section class="panel" style="padding:14px 16px">
         <div class="prog-card-head"><h2>Tren 6 Bulan</h2><span class="prog-card-sub">total penyelesaian</span></div>
-        ${progBars(months, '#475569')}
+        ${progBars(months, 'var(--chart-3)')}
       </section>
 
       <section class="panel" style="padding:14px 16px">

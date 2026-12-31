@@ -102,7 +102,7 @@ function renderDashboard(year) {
 
   // ===== kartu modul (ringkas) =====
   const activityCard = dashCard({
-    icon: '⚡', title: 'Activity', pct: d.activityPct, tone: 'activity', view: 'task', cta: 'Buka Daily Task',
+    icon: art('d-clock'), title: 'Activity', pct: d.activityPct, tone: 'activity', view: 'task', cta: 'Buka Daily Task',
     stats: `
       <div class="dash-stat"><span>Kegiatan hari ini</span><b>${d.doneToday}/${d.tasksToday.length}</b></div>
       <div class="dash-stat"><span>Rutinitas</span><b>${d.rtDone}/${d.rt.length}</b></div>
@@ -110,7 +110,7 @@ function renderDashboard(year) {
       <div class="dash-stat"><span>Agenda hari ini</span><b>${d.schedToday.length}</b></div>`,
   });
   const goalsCard = dashCard({
-    icon: '🎯', title: 'Goals & Habit', pct: Math.round((d.avgGoal + d.habitAvg) / 2), tone: 'goals', view: 'goals', cta: 'Buka Goals',
+    icon: art('d-mountain'), title: 'Goals & Habit', pct: Math.round((d.avgGoal + d.habitAvg) / 2), tone: 'goals', view: 'goals', cta: 'Buka Goals',
     stats: `
       <div class="dash-stat"><span>Progress goals</span><b>${d.avgGoal}%</b></div>
       <div class="dash-stat"><span>Habit ${MONTHS[activeMonth]}</span><b>${d.habitAvg}%</b></div>
@@ -118,7 +118,7 @@ function renderDashboard(year) {
       <div class="dash-stat"><span>Project aktif</span><b>${d.projActive}</b></div>`,
   });
   const orgCard = dashCard({
-    icon: '🗂️', title: 'Organization', pct: clamp(Math.round(((d.notes.length + d.docs.length) / 30) * 100), 0, 100), tone: 'org', view: 'catatan', cta: 'Buka Catatan',
+    icon: art('d-paper'), title: 'Organization', pct: clamp(Math.round(((d.notes.length + d.docs.length) / 30) * 100), 0, 100), tone: 'org', view: 'catatan', cta: 'Buka Catatan',
     stats: `
       <div class="dash-stat"><span>Catatan aktif</span><b>${d.notes.length}</b></div>
       <div class="dash-stat"><span>Dokumen</span><b>${d.docs.length}</b></div>
@@ -129,7 +129,7 @@ function renderDashboard(year) {
   // skor gabungan: rata-rata activity, habit, dan separuh (goals + kas)
   const score = clamp(Math.round((d.activityPct + d.habitAvg + Math.round((d.avgGoal + financePct) / 2)) / 3), 0, 100);
   const financeCard = dashCard({
-    icon: '💰', title: 'Finance', pct: financePct, tone: 'finance', view: 'laporan-keuangan', cta: 'Buka Laporan Keuangan',
+    icon: art('i-coin'), title: 'Finance', pct: financePct, tone: 'finance', view: 'laporan-keuangan', cta: 'Buka Laporan Keuangan',
     stats: `
       <div class="dash-stat"><span>Arus kas bersih</span><b class="${d.fCur.net >= 0 ? 'green' : 'coral'}">${dashCompact(d.fCur.net)}</b></div>
       <div class="dash-stat"><span>Saldo kas</span><b>${dashCompact(d.balance)}</b></div>
@@ -189,7 +189,7 @@ function renderDashboard(year) {
     .sort((a, b) => b.checkedSlots - a.checkedSlots || b.progress - a.progress);
   const pctOf = (r) => (r.totalSlots ? Math.round((r.checkedSlots / r.totalSlots) * 100) : 0);
   const barOf = (r) => `<i class="dhb-bar"><b style="width:${pctOf(r)}%"></b></i>`;
-  const rowHtml = (r) => `<div class="dh-row"><span class="dh-name">${escapeHtml(r.name)}</span><span class="dh-val"><b class="dh-n">${r.checkedSlots}<small>/${r.totalSlots}</small></b>${barOf(r)}</span></div>`;
+  const rowHtml = (r) => `<div class="dh-row">${habitArt(r.name, 'dh-art')}<span class="dh-name">${escapeHtml(r.name)}</span><span class="dh-val"><b class="dh-n">${r.checkedSlots}<small>/${r.totalSlots}</small></b>${barOf(r)}</span></div>`;
   let habitRankRows;
   if (!rankRows.length) {
     habitRankRows = '<p class="task-empty">Belum ada habit. Centang mulai dari halaman Habit.</p>';
@@ -208,15 +208,16 @@ function renderDashboard(year) {
   return `
     <div class="dash-page">
       <section class="dash-hero">
+        ${art('cat-peek', 'dash-hero-cat')}
         <div class="dash-hero-main">
           <span class="kicker">Ringkasan ${MONTHS[activeMonth]} ${year}</span>
           <h2>Pantau semuanya dari satu tempat</h2>
           <div class="dash-hero-chips">
-            <span class="dash-chip" data-sec="activity">✅ ${d.doneToday}/${d.tasksToday.length} kegiatan hari ini</span>
-            <span class="dash-chip" data-sec="activity">🔥 ${d.rtDone}/${d.rt.length} rutinitas</span>
-            <span class="dash-chip" data-sec="goals">🎯 ${d.avgGoal}% goals</span>
-            <span class="dash-chip" data-sec="goals">💚 ${d.habitAvg}% habit</span>
-            <span class="dash-chip ${d.fCur.net >= 0 ? '' : 'bad'}" data-sec="finance">💰 ${d.fCur.net >= 0 ? '+' : '−'}${dashCompact(Math.abs(d.fCur.net))} kas</span>
+            <span class="dash-chip" data-sec="activity">${uiIcon('check')} ${d.doneToday}/${d.tasksToday.length} kegiatan hari ini</span>
+            <span class="dash-chip" data-sec="activity">${uiIcon('flame')} ${d.rtDone}/${d.rt.length} rutinitas</span>
+            <span class="dash-chip" data-sec="goals">${uiIcon('target')} ${d.avgGoal}% goals</span>
+            <span class="dash-chip" data-sec="goals">${uiIcon('heart')} ${d.habitAvg}% habit</span>
+            <span class="dash-chip ${d.fCur.net >= 0 ? '' : 'bad'}" data-sec="finance">${uiIcon('coin')} ${d.fCur.net >= 0 ? '+' : '−'}${dashCompact(Math.abs(d.fCur.net))} kas</span>
           </div>
         </div>
         <aside class="dash-hero-ring ${scoreClass(score)}" role="img" aria-label="Skor gabungan ${score} persen">

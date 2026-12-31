@@ -2,7 +2,7 @@
 // scripts/dev/check-theme.js — guardrail tema Miaw Tracker.
 //
 // Gagal (exit 1) bila menemukan warna hex literal di luar blok token
-// (:root / [data-theme="dark"]) pada styles.css, theme.css, dan public/js/**.
+// (:root / [data-theme="…"]) pada styles.css, theme.css, css/*.css, dan public/js/**.
 //
 // Pengecualian yang diizinkan:
 //   - aset brand: logo Google (#4285F4 #34A853 #FBBC05 #EA4335)
@@ -35,20 +35,20 @@ function walk(dir, out = []) {
   return out;
 }
 
-const files = [path.join(ROOT, 'styles.css'), path.join(ROOT, 'theme.css')].concat(walk(path.join(ROOT, 'js')));
+const pageCss = fs.readdirSync(path.join(ROOT, 'css')).filter((f) => f.endsWith('.css')).map((f) => path.join(ROOT, 'css', f));
+const files = [path.join(ROOT, 'styles.css'), path.join(ROOT, 'theme.css')].concat(pageCss, walk(path.join(ROOT, 'js')));
 const tokenHexes = new Set();
 
 // Blok token yang dikenali: :root, [data-theme="dark"], dan tema pilihan lain
 // (ocean/sunset/mono) — definisi nilai token SELALU boleh berisi hex.
-const TOKEN_BLOCK_START = /^\s*(?::root|\[data-theme(?:=["'][a-z-]+["'])?\\?\]\s*\{|html\[data-theme(?:=["'][a-z-]+["'])?\\?\])\s*\{/;
+const TOKEN_BLOCK_START = /^(?::root,?$|\[data-theme="light"\] \{$)|^\s*(?::root|\[data-theme(?:=["'][a-z-]+["'])?\\?\]\s*\{|html\[data-theme(?:=["'][a-z-]+["'])?\\?\])\s*\{/;
 
 for (const rel of ['styles.css', 'theme.css']) {
   const txt = fs.readFileSync(path.join(ROOT, rel), 'utf8');
-  const blocks = txt.match(/^(\[data-theme="[a-z-]+"\]|:root)\s*\{[\s\S]*?^\}/gm) || [];
+  const blocks = txt.match(/^(?::root,\n)?(\[data-theme="[a-z-]+"\]|:root)\s*\{[\s\S]*?^\}/gm) || [];
   for (const b of blocks) {
     for (const line of b.split('\n')) {
-      const m = line.match(/--[a-z0-9-]+\s*:\s*(#[0-9a-fA-F]{3,6})\s*;/);
-      if (m) tokenHexes.add(norm(m[1]));
+      for (const m of line.matchAll(/--[a-z0-9-]+\s*:\s*(#[0-9a-fA-F]{3,6})\s*;/g)) tokenHexes.add(norm(m[1]));
     }
   }
 }

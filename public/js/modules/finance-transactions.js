@@ -128,8 +128,8 @@ function txStatsHtml(month) {
   const cards = [
     { v: txRp(tot.inn), l: `Masuk · ${txMonthLabel(month)}`, c: 'green', i: '↑' },
     { v: txRp(tot.out), l: `Keluar · ${txMonthLabel(month)}`, c: 'coral', i: '↓' },
-    { v: `${tot.net < 0 ? '−' : ''}${txRp(tot.net)}`, l: 'Saldo Bulan Ini', c: tot.net >= 0 ? 'green' : 'coral', i: tot.net >= 0 ? '📈' : '📉' },
-    { v: `${netToday < 0 ? '−' : '+'}${txRp(netToday)}`, l: `Hari Ini · ${tc} transaksi`, c: netToday >= 0 ? 'green' : 'coral', i: '💸' },
+    { v: `${tot.net < 0 ? '−' : ''}${txRp(tot.net)}`, l: 'Saldo Bulan Ini', c: tot.net >= 0 ? 'green' : 'coral', i: tot.net >= 0 ? uiIcon('up') : uiIcon('down') },
+    { v: `${netToday < 0 ? '−' : '+'}${txRp(netToday)}`, l: `Hari Ini · ${tc} transaksi`, c: netToday >= 0 ? 'green' : 'coral', i: uiIcon('wallet') },
   ];
   return `<div class="tx-stats">${cards.map((c) => `<div class="tx-stat ${c.c}"><span class="tx-stat-ic">${c.i}</span><div><b>${c.v}</b><span>${c.l}</span></div></div>`).join('')}</div>`;
 }
@@ -143,7 +143,7 @@ function txFormHtml() {
   const editAcc = editing && txActiveListHas(editing.accId) ? editing.accId : '';
   const accVal = editing ? editAcc : draftAcc;
   return `<div class="panel tx-form-card">
-    <div class="tx-form-head"><h2>${editing ? '✏️ Edit Transaksi' : '➕ Catat Transaksi'}</h2>
+    <div class="tx-form-head"><h2>${editing ? `${uiIcon('edit')} Edit Transaksi` : `${uiIcon('plus')} Catat Transaksi`}</h2>
       ${editing ? '<button type="button" class="btn tiny" data-tx-canceledit>Batal</button>' : ''}</div>
     <form id="txForm" class="tx-form">
       <div class="tx-type-toggle" role="group">
@@ -196,7 +196,7 @@ function txCalendarHtml(month) {
   const isCur = month === txMonthNow();
   return `<div class="panel tx-cal-card">
     <div class="tx-cal-head">
-      <h2>📊 Kalender Cashflow</h2>
+      <h2>${uiIcon('chart')} Kalender Cashflow</h2>
       <div class="tx-cal-nav">
         <button type="button" class="btn tiny" data-tx-mprev aria-label="Bulan sebelumnya">‹</button>
         <b>${txMonthLabel(month)}</b>
@@ -209,7 +209,7 @@ function txCalendarHtml(month) {
     <div class="tx-cal-foot">
       <div class="tx-legend"><span class="tx-lg bad3"></span><span class="tx-lg bad2"></span><span class="tx-lg bad1"></span><span class="rugi">Keluar</span><span class="tx-lg zero"></span><span class="tx-lg ok1"></span><span class="tx-lg ok2"></span><span class="tx-lg ok3"></span><span class="profit">Masuk</span></div>
       <div class="tx-cal-sum">${profitDays} hari masuk · ${lossDays} hari keluar${best && best[1] > 0 ? ` · terbesar ${txGroupLabel(best[0])} <b class="pos">+${txCompact(best[1])}</b>` : ''}${worst && worst[1] < 0 ? ` · terbesar ${txGroupLabel(worst[0])} <b class="neg">−${txCompact(worst[1])}</b>` : ''}</div>
-      ${txDaySel ? `<button type="button" class="btn tiny" data-tx-dayclear>✕ Lepas pilihan hari (${txGroupLabel(txDaySel)})</button>` : ''}
+      ${txDaySel ? `<button type="button" class="btn tiny" data-tx-dayclear>${uiIcon('close')} Lepas pilihan hari (${txGroupLabel(txDaySel)})</button>` : ''}
     </div>
   </div>`;
 }
@@ -218,8 +218,8 @@ function txListHtml() {
   const rows = txFiltered();
   const tabs = [['all', 'Semua'], ['in', '↑ Masuk'], ['out', '↓ Keluar']];
   if (!rows.length) {
-    return `<div class="panel tx-list-card"><div class="tx-list-head"><h2>🧾 Riwayat Transaksi</h2><div class="tx-tabs">${tabs.map(([k, l]) => `<button type="button" class="tx-tab ${txFilter === k ? 'on' : ''}" data-tx-ftype="${k}">${l}</button>`).join('')}</div></div>
-      <div class="tx-empty"><span>💸</span><b>${txList().length ? 'Tidak ada hasil' : 'Belum ada transaksi'}</b>
+    return `<div class="panel tx-list-card"><div class="tx-list-head"><h2>${uiIcon('receipt')} Riwayat Transaksi</h2><div class="tx-tabs">${tabs.map(([k, l]) => `<button type="button" class="tx-tab ${txFilter === k ? 'on' : ''}" data-tx-ftype="${k}">${l}</button>`).join('')}</div></div>
+      <div class="tx-empty"><span>${art('cat-sleep')}</span><b>${txList().length ? 'Tidak ada hasil' : 'Belum ada transaksi'}</b>
       <p>${txList().length ? 'Ubah filter atau pilih hari lain di kalender.' : 'Mulai catat uang masuk & keluar pertamamu.'}</p>
       <button type="button" class="btn primary" data-tx-focus>+ Tambah Data</button></div></div>`;
   }
@@ -239,11 +239,11 @@ function txListHtml() {
         <span>${escapeHtml(t.cat || '')}${accLabel}${time ? ` · ${time}` : ''}</span></div>
       <div class="tx-row-amt ${isIn ? 'pos' : 'neg'}">${isIn ? '+' : '−'}${txRp(t.amount)}</div>
       <div class="tx-row-act">
-        <button type="button" class="tx-icobtn" data-tx-edit="${t.id}" title="Edit">✏️</button>
-        <button type="button" class="tx-icobtn danger" data-tx-del="${t.id}" title="Hapus">🗑</button>
+        <button type="button" class="tx-icobtn" data-tx-edit="${t.id}" title="Edit">${uiIcon('edit')}</button>
+        <button type="button" class="tx-icobtn danger" data-tx-del="${t.id}" title="Hapus">${uiIcon('trash')}</button>
       </div></div>`;
   });
-  return `<div class="panel tx-list-card"><div class="tx-list-head"><h2>🧾 Riwayat Transaksi</h2><div class="tx-tabs">${tabs.map(([k, l]) => `<button type="button" class="tx-tab ${txFilter === k ? 'on' : ''}" data-tx-ftype="${k}">${l}</button>`).join('')}</div></div>${html}</div>`;
+  return `<div class="panel tx-list-card"><div class="tx-list-head"><h2>${uiIcon('receipt')} Riwayat Transaksi</h2><div class="tx-tabs">${tabs.map(([k, l]) => `<button type="button" class="tx-tab ${txFilter === k ? 'on' : ''}" data-tx-ftype="${k}">${l}</button>`).join('')}</div></div>${html}</div>`;
 }
 
 function renderTxView() {

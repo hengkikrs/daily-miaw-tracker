@@ -122,9 +122,9 @@ function docOpen(d) {
 }
 
 function docsEmptyHtml(hasAny) {
-  return `<div class="doc-empty"><span>🗂️</span><b>${hasAny ? 'Tidak ada hasil' : 'Belum ada dokumen'}</b>
+  return `<div class="doc-empty"><span>${art('cat-peek')}</span><b>${hasAny ? 'Tidak ada hasil' : 'Belum ada dokumen'}</b>
     <p>${hasAny ? 'Coba kata kunci lain atau ubah filter.' : 'Simpan berkas & tautan penting di satu tempat — mulai dari sini.'}</p>
-    <div class="doc-empty-cta"><button type="button" class="btn primary" data-doc-new>＋ Tambah Dokumen</button><button type="button" class="btn" data-doc-link>🔗 Tambah Link</button></div></div>`;
+    <div class="doc-empty-cta"><button type="button" class="btn primary" data-doc-new>＋ Tambah Dokumen</button><button type="button" class="btn" data-doc-link>${uiIcon('link')} Tambah Link</button></div></div>`;
 }
 
 function docsStatsHtml() {
@@ -141,7 +141,7 @@ function docsStatsHtml() {
 
 function docsRowsHtml(list) {
   return list.map((d) => `<tr class="doc-row" data-doc-open="${d.id}">
-    <td data-l="Dokumen"><div class="doc-cell"><span class="doc-ic">${docIcon(d)}</span><div class="doc-cell-t"><b>${d.favorite ? '⭐ ' : ''}${escapeHtml(d.name)}</b>${d.desc ? `<small>${escapeHtml(d.desc)}</small>` : ''}</div></div></td>
+    <td data-l="Dokumen"><div class="doc-cell"><span class="doc-ic">${docIcon(d)}</span><div class="doc-cell-t"><b>${d.favorite ? `${uiIcon('star')} ` : ''}${escapeHtml(d.name)}</b>${d.desc ? `<small>${escapeHtml(d.desc)}</small>` : ''}</div></div></td>
     <td data-l="Tipe"><span class="doc-type ${d.kind}">${docKindLabel(d)}</span></td>
     <td data-l="Kategori"><span class="doc-cat">${escapeHtml(d.category || '—')}</span></td>
     <td data-l="Tag">${(d.tags || []).length ? `<span class="doc-tags">${d.tags.slice(0, 3).map((t) => `<span>#${escapeHtml(t)}</span>`).join('')}${d.tags.length > 3 ? `<span>+${d.tags.length - 3}</span>` : ''}</span>` : '<span class="doc-dim">—</span>'}</td>
@@ -162,10 +162,10 @@ function renderDocListPage() {
     <div class="doc-toolbar"><button type="button" class="btn primary" data-doc-new>＋ Tambah Dokumen</button></div>
     ${docsStatsHtml()}
     <div class="doc-actions">
-      <button type="button" class="doc-qact" data-doc-upload><span>📤</span>Upload File</button>
-      <button type="button" class="doc-qact" data-doc-link><span>🔗</span>Tambah Link</button>
-      <button type="button" class="doc-qact" data-doc-addcat><span>📁</span>Buat Folder</button>
-      <button type="button" class="doc-qact" data-doc-import><span>📥</span>Import</button>
+      <button type="button" class="doc-qact" data-doc-upload><span>${uiIcon('upload')}</span>Upload File</button>
+      <button type="button" class="doc-qact" data-doc-link><span>${uiIcon('link')}</span>Tambah Link</button>
+      <button type="button" class="doc-qact" data-doc-addcat><span>${uiIcon('folder')}</span>Buat Folder</button>
+      <button type="button" class="doc-qact" data-doc-import><span>${uiIcon('download')}</span>Import</button>
     </div>
     <label class="task-search doc-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input type="search" data-doc-search placeholder="Cari nama, deskripsi, kategori, tag…" value="${escapeHtml(docSearch)}" autocomplete="off" /></label>
@@ -173,7 +173,7 @@ function renderDocListPage() {
     <div class="doc-filterrow">
       <select data-doc-ftype aria-label="Filter tipe"><option value="all"${docType === 'all' ? ' selected' : ''}>Semua tipe</option><option value="file"${docType === 'file' ? ' selected' : ''}>Berkas</option><option value="link"${docType === 'link' ? ' selected' : ''}>Tautan</option></select>
       <select data-doc-sort aria-label="Urutkan">${[['terbaru', 'Terbaru diperbarui'], ['lama', 'Terlama dibuat'], ['nama', 'Nama A-Z']].map(([k, l]) => `<option value="${k}"${docSort === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
-      <button type="button" class="goal-chip doc-tab${docFavOnly ? ' on' : ''}" data-doc-favfil>⭐ Favorit</button>
+      <button type="button" class="goal-chip doc-tab${docFavOnly ? ' on' : ''}" data-doc-favfil>${uiIcon('star')} Favorit</button>
       <span class="doc-count">${list.length} dokumen</span>
     </div>
     <div class="doc-tablewrap">${list.length ? `<table class="doc-table"><thead><tr><th>Dokumen</th><th>Tipe</th><th>Kategori</th><th>Tag</th><th>Ukuran</th><th>Diperbarui</th><th></th></tr></thead><tbody>${docsRowsHtml(list)}</tbody></table>` : docsEmptyHtml(hasAny)}</div>
@@ -193,12 +193,12 @@ function renderDocModal() {
   const picked = docPickedFile;
   return `<div class="doc-modal-wrap" data-doc-closeform>
     <form class="doc-modal" id="docForm" autocomplete="off">
-      <div class="doc-modal-head"><b>${edit ? 'Edit Dokumen' : 'Tambah Dokumen'}</b><button type="button" class="icon-button" data-doc-closeform aria-label="Tutup">✕</button></div>
+      <div class="doc-modal-head"><b>${edit ? 'Edit Dokumen' : 'Tambah Dokumen'}</b><button type="button" class="icon-button" data-doc-closeform aria-label="Tutup">${uiIcon('close')}</button></div>
       <div class="doc-mtypes">
-        <button type="button" class="doc-mtype${!isFile ? ' on' : ''}" data-doc-mtype="link">🔗 Tautan / URL</button>
-        <button type="button" class="doc-mtype${isFile ? ' on' : ''}" data-doc-mtype="file">📄 Upload File</button>
+        <button type="button" class="doc-mtype${!isFile ? ' on' : ''}" data-doc-mtype="link">${uiIcon('link')} Tautan / URL</button>
+        <button type="button" class="doc-mtype${isFile ? ' on' : ''}" data-doc-mtype="file">${uiIcon('file')} Upload File</button>
       </div>
-      ${isFile ? `<div class="doc-drop" data-doc-pickfile>${picked ? `<b>${escapeHtml(picked.name)}</b><small>${docFmtBytes(picked.size)} • klik untuk ganti berkas</small>` : '<span>📤</span><b>Pilih berkas</b><small>PNG, JPG, PDF, TXT… maks 2 MB (tersimpan & tersinkron)</small>'}<input type="file" name="docFile" hidden /></div>` : docFieldRow('URL', `<input name="docUrl" type="url" placeholder="https://…" value="${escapeHtml(edit?.url || '')}" required />`)}
+      ${isFile ? `<div class="doc-drop" data-doc-pickfile>${picked ? `<b>${escapeHtml(picked.name)}</b><small>${docFmtBytes(picked.size)} • klik untuk ganti berkas</small>` : `<span>${uiIcon('upload')}</span><b>Pilih berkas</b><small>PNG, JPG, PDF, TXT… maks 2 MB (tersimpan & tersinkron)</small>`}<input type="file" name="docFile" hidden /></div>` : docFieldRow('URL', `<input name="docUrl" type="url" placeholder="https://…" value="${escapeHtml(edit?.url || '')}" required />`)}
       ${docFieldRow('Nama dokumen', `<input name="docName" maxlength="80" placeholder="mis. Jurnal Langit — draf" value="${escapeHtml(edit?.name || '')}" required />`)}
       ${docFieldRow('Deskripsi', `<textarea name="docDesc" rows="2" maxlength="200" placeholder="Opsional…">${escapeHtml(edit?.desc || '')}</textarea>`)}
       <div class="doc-mgrid">${docFieldRow('Kategori', `<select name="docCategory">${cats}</select>`)}${docFieldRow('Tags', `<input name="docTags" maxlength="80" placeholder="pisahkan dengan koma" value="${escapeHtml((edit?.tags || []).join(', '))}" />`)}</div>
@@ -216,12 +216,12 @@ function docActionSheet(d) {
   return `<div class="note-sheet-wrap" data-doc-sheet-close>
     <div class="note-sheet">
       <div class="note-sheet-grip"></div>
-      <div class="note-sheet-head"><b>${escapeHtml(d.name)}</b><button type="button" class="icon-button" data-doc-menu-close aria-label="Tutup">✕</button></div>
-      <button type="button" class="note-sheet-btn" data-doc-open2="${d.id}">${d.kind === 'link' ? '↗️ Buka tautan' : (d.data ? '👁️ Buka / unduh berkas' : '↗️ Buka')}</button>
-      <button type="button" class="note-sheet-btn" data-doc-edit="${d.id}">✏️ Edit</button>
-      <button type="button" class="note-sheet-btn" data-doc-fav="${d.id}">${d.favorite ? '☆ Hapus favorit' : '⭐ Tandai favorit'}</button>
-      ${docMoveOpen ? `<div class="doc-movegrid">${cats.map((c) => `<button type="button" class="goal-chip" data-doc-move="${d.id}:${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}</div>` : '<button type="button" class="note-sheet-btn" data-doc-moveopen="1">📁 Pindahkan kategori</button>'}
-      <button type="button" class="note-sheet-btn danger" data-doc-del="${d.id}">🗑️ Hapus</button>
+      <div class="note-sheet-head"><b>${escapeHtml(d.name)}</b><button type="button" class="icon-button" data-doc-menu-close aria-label="Tutup">${uiIcon('close')}</button></div>
+      <button type="button" class="note-sheet-btn" data-doc-open2="${d.id}">${d.kind === 'link' ? `${uiIcon('open')} Buka tautan` : (d.data ? `${uiIcon('eye')} Buka / unduh berkas` : `${uiIcon('open')} Buka`)}</button>
+      <button type="button" class="note-sheet-btn" data-doc-edit="${d.id}">${uiIcon('edit')} Edit</button>
+      <button type="button" class="note-sheet-btn" data-doc-fav="${d.id}">${d.favorite ? `${uiIcon('star')} Hapus favorit` : `${uiIcon('star')} Tandai favorit`}</button>
+      ${docMoveOpen ? `<div class="doc-movegrid">${cats.map((c) => `<button type="button" class="goal-chip" data-doc-move="${d.id}:${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}</div>` : `<button type="button" class="note-sheet-btn" data-doc-moveopen="1">${uiIcon('folder')} Pindahkan kategori</button>`}
+      <button type="button" class="note-sheet-btn danger" data-doc-del="${d.id}">${uiIcon('trash')} Hapus</button>
     </div></div>`;
 }
 
@@ -240,20 +240,34 @@ function handleDocSearch(value) {
   if (cnt) cnt.textContent = `${list.length} dokumen`;
 }
 
+// Render ulang modal tanpa menghapus isian yang sudah diketik.
+function docRenderKeepForm() {
+  const read = () => dom.content.querySelector('#docForm');
+  const before = read();
+  const keep = {};
+  ['docUrl', 'docName', 'docDesc', 'docCategory', 'docTags'].forEach((n) => { if (before && before[n]) keep[n] = before[n].value; });
+  const fav = before && before.docFav ? before.docFav.checked : null;
+  renderShell();
+  const after = read();
+  if (!after) return;
+  Object.keys(keep).forEach((n) => { if (after[n]) after[n].value = keep[n]; });
+  if (fav !== null && after.docFav) after.docFav.checked = fav;
+}
+
 function handleDocFilePick(input) {
   const f = input.files && input.files[0];
   if (!f) return;
   if (f.size > DOC_FILE_LIMIT) { showToast(`Berkas terlalu besar (${docFmtBytes(f.size)}). Maks 2 MB.`); input.value = ''; return; }
   const reader = new FileReader();
-  docBusy = true; renderShell();
+  docBusy = true; docRenderKeepForm();
   reader.onload = () => {
     docPickedFile = { name: f.name, size: f.size, type: f.type || 'application/octet-stream', data: String(reader.result) };
     docBusy = false;
-    renderShell();
+    docRenderKeepForm();
     const nameInp = dom.content.querySelector('#docForm [name=docName]');
     if (nameInp && !nameInp.value.trim()) { nameInp.value = f.name.replace(/\.[^.]+$/, '').slice(0, 80); }
   };
-  reader.onerror = () => { docBusy = false; input.value = ''; showToast('Gagal membaca berkas.'); renderShell(); };
+  reader.onerror = () => { docBusy = false; input.value = ''; showToast('Gagal membaca berkas.'); docRenderKeepForm(); };
   reader.readAsDataURL(f);
 }
 

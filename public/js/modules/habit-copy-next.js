@@ -153,9 +153,7 @@ async function habitCopyExecute() {
 function habitCopyPanelHtml() {
   if (!habitCopyOpen) {
     return `
-      <button class="small-button" type="button" data-action="habit-copy-open" title="Copy kebiasaan ke bulan berikutnya">
-        Copy ke Bulan Berikutnya
-      </button>
+      <button class="small-button habit-copy-open" type="button" data-action="habit-copy-open" title="Copy kebiasaan ke bulan berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V5a1 1 0 0 1 1-1h10v1"/></svg><span>Copy ke Bulan Berikutnya</span></button>
     `;
   }
 

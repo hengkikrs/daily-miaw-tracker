@@ -144,7 +144,7 @@ function renderReportView() {
   const pctTxt = (n) => (n >= 0 ? '+' : '') + n.toFixed(0) + '%';
   return `<div class="rep-page">
     <div class="panel rep-hero">
-      <div class="rep-hero-top"><h2>📊 Kondisi Finansialmu</h2><small>${repMonthLabel(cur)} · data 6 bulan terakhir</small></div>
+      <div class="rep-hero-top"><h2>${uiIcon('chart')} Kondisi Finansialmu</h2><small>${repMonthLabel(cur)} · data 6 bulan terakhir</small></div>
       <div class="rep-nums">
         <div><span>Saldo Kas</span><b class="${balance >= 0 ? 'green' : 'coral'}">${txRp(balance)}</b></div>
         <div><span>Nilai Bersih*</span><b>${txRp(netWorth)}</b></div>
@@ -153,9 +153,9 @@ function renderReportView() {
         <div><span>Sisa Bulan Ini</span><b class="${fCur.net >= 0 ? 'green' : 'coral'}">${txRp(fCur.net)}</b></div>
       </div>
       <div class="rep-chips">
-        <span class="rep-chip">💼 Menabung <b class="${rate >= 20 ? 'green' : rate >= 0 ? 'amber' : 'coral'}">${rate.toFixed(0)}%</b> dari pemasukan</span>
-        ${expDelta == null ? '' : `<span class="rep-chip">📉 Ekspending vs bulan lalu <b class="${expDelta <= 0 ? 'green' : 'coral'}">${pctTxt(expDelta)}</b></span>`}
-        <span class="rep-chip">🪙 Terkumpul di tabungan <b>${txRp(savedTotal)}</b></span>
+        <span class="rep-chip">${uiIcon('case')} Menabung <b class="${rate >= 20 ? 'green' : rate >= 0 ? 'amber' : 'coral'}">${rate.toFixed(0)}%</b> dari pemasukan</span>
+        ${expDelta == null ? '' : `<span class="rep-chip">${uiIcon('down')} Ekspending vs bulan lalu <b class="${expDelta <= 0 ? 'green' : 'coral'}">${pctTxt(expDelta)}</b></span>`}
+        <span class="rep-chip">${uiIcon('coin')} Terkumpul di tabungan <b>${txRp(savedTotal)}</b></span>
       </div>
       <p class="rep-fineprint">* Saldo kas + total terkumpul di target tabungan.</p>
     </div>
@@ -173,19 +173,19 @@ function renderReportView() {
           <div class="rep-legend-list">${cats.slice(0, 6).map((it, i) => { const COL = chartPalette(9); const share = catTotal ? (it.amt / catTotal) * 100 : 0; return `<div class="rep-lg"><i style="background:${COL[i % COL.length]}"></i><b>${escapeHtml(it.cat)}</b><small>${share.toFixed(0)}%</small><span>${txRp(it.amt)}</span></div>`; }).join('')}</div></div>`}
       </div>
       <div class="panel rep-card">
-        <div class="rep-card-head"><h2>🔭 Outlook</h2><small>proyeksi bulan depan</small></div>
+        <div class="rep-card-head"><h2>${uiIcon('eye')} Outlook</h2><small>proyeksi bulan depan</small></div>
         <div class="rep-out">
           <div><span>Perkiraan pengeluaran</span><b>${txRp(Math.round(avgExp / 1000) * 1000)}</b><small>rata-rata ${recent3.length || 1} bln terakhir</small></div>
           ${nextBudgetGap == null ? '' : `<div><span>Pos anggaran tersisa</span><b class="${nextBudgetGap >= 0 ? 'green' : 'coral'}">${txRp(nextBudgetGap)}</b><small>dari pagu ${txRp(budSum)}</small></div>`}
           <div><span>Dana darurat</span><b class="${ddMonths >= 3 ? 'green' : ddMonths >= 1 ? 'amber' : 'coral'}">${ddMonths.toFixed(1)} bln</b><small>cover pengeluaran · target 3–6 bln</small></div>
           ${svDue.length ? `<div><span>Setoran harian</span><b>${txRp(Math.ceil((svDue[0].left / svDue[0].dl) / 1000) * 1000)}/hari</b><small>agar "${escapeHtml(svDue[0].s.name)}" tepat waktu · ${svDue[0].dl} hari lagi</small></div>` : ''}
         </div>
-        ${budOver.length ? `<p class="rep-warn">⚠️ ${budOver.length} pos budget melebihi anggaran bulan ini — cek halaman Budget.</p>` : (svActive.length ? `<p class="rep-tip">💡 ${svActive.length} target masih berjalan; setoran rutin ${recent3.length ? txRp(Math.round((recent3.length ? avgExp : fCur.exp) * 0.1 / 1000) * 1000) : 'kecil tapi rutin'}/bln bisa menambah ${saveCompact((recent3.length ? avgExp : fCur.exp) * 0.1)} ke tabungan.</p>` : '')}
+        ${budOver.length ? `<p class="rep-warn">${uiIcon('warn')} ${budOver.length} pos budget melebihi anggaran bulan ini — cek halaman Budget.</p>` : (svActive.length ? `<p class="rep-tip">${uiIcon('bulb')} ${svActive.length} target masih berjalan; setoran rutin ${recent3.length ? txRp(Math.round((recent3.length ? avgExp : fCur.exp) * 0.1 / 1000) * 1000) : 'kecil tapi rutin'}/bln bisa menambah ${saveCompact((recent3.length ? avgExp : fCur.exp) * 0.1)} ke tabungan.</p>` : '')}
       </div>
     </div>
 
     <div class="panel rep-card">
-      <div class="rep-card-head"><h2>🧾 Rekap Budget ${repMonthLabel(cur)}</h2><small>${buds.length} pos · pagu ${txRp(budSum)}</small></div>
+      <div class="rep-card-head"><h2>${uiIcon('receipt')} Rekap Budget ${repMonthLabel(cur)}</h2><small>${buds.length} pos · pagu ${txRp(budSum)}</small></div>
       ${budRows.length === 0 ? '<p class="muted rep-empty-line">Belum ada budget untuk bulan ini — buat di halaman Budget.</p>' : budRows.map(({ b, c }) => {
         const cls = c.status === 'over' ? 'over' : c.status === 'warn' ? 'warn' : 'ok';
         return `<div class="rep-row">
@@ -197,7 +197,7 @@ function renderReportView() {
     </div>
 
     <div class="panel rep-card">
-      <div class="rep-card-head"><h2>🪙 Rekap Tabungan</h2><small>${svActive.length + svDone.length} target aktif/selesai · ${svDone.length} tercapai</small></div>
+      <div class="rep-card-head"><h2>${uiIcon('coin')} Rekap Tabungan</h2><small>${svActive.length + svDone.length} target aktif/selesai · ${svDone.length} tercapai</small></div>
       ${saveList().length === 0 ? '<p class="muted rep-empty-line">Belum ada target tabungan.</p>' : saveList().map((s) => {
         const c = saveCalc(s);
         return `<div class="rep-row">
@@ -209,7 +209,7 @@ function renderReportView() {
     </div>
 
     <div class="panel rep-card">
-      <div class="rep-card-head"><h2>🏦 Saldo per Akun</h2><small>${typeof accList === 'function' ? accList().length : 0} akun · transfer internal tidak dihitung ganda</small></div>
+      <div class="rep-card-head"><h2>${uiIcon('bank')} Saldo per Akun</h2><small>${typeof accList === 'function' ? accList().length : 0} akun · transfer internal tidak dihitung ganda</small></div>
       ${(typeof accList === 'function' && accList().length) ? accList().map((a) => {
         const bal = accBalance(a.id);
         const meta = accTypeMeta(a.type);

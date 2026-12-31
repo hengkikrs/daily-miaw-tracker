@@ -64,6 +64,9 @@ function renderMonth(year, monthIndex) {
   `;
 }
 
+// Nada pastel per baris (pil poin, tepi kotak centang, ikon).
+const HABIT_ROW_TONES = ['mint', 'peach', 'lav', 'butter', 'aqua', 'rose'];
+
 function renderHabitSection(categoryKey, monthData, year, monthIndex, dailyRates = null, focusDayIndex = 0) {
   const config = CATEGORY_CONFIG[categoryKey];
   const habits = monthData.categories[categoryKey];
@@ -86,7 +89,7 @@ function renderHabitSection(categoryKey, monthData, year, monthIndex, dailyRates
     <section class="panel tracker-section tone-${config.color} ${isCollapsed ? 'mobile-collapsed' : ''}" aria-labelledby="${sectionId}" data-category="${categoryKey}">
       <div class="section-heading">
         <div>
-          <h2 id="${sectionId}">${config.label}</h2>
+          <h2 id="${sectionId}">${config.label} ${art('sparkle', 'habit-head-spark')}</h2>
           <p>${config.description}</p>
         </div>
         <div class="section-head-actions">
@@ -98,6 +101,7 @@ function renderHabitSection(categoryKey, monthData, year, monthIndex, dailyRates
         </div>
       </div>
 
+      ${isDaily ? art('cat-sleep', 'habit-table-cat') : ''}
       <div class="grid-scroller" data-scroll-key="${categoryKey}">
         <table class="habit-table ${tableClass}">
           <thead>
@@ -106,7 +110,7 @@ function renderHabitSection(categoryKey, monthData, year, monthIndex, dailyRates
               <th class="points-col">Poin</th>
               ${slotIndexes.map((slotIndex) => `
                 <th class="slot-col ${slotIndex === focusDayIndex ? 'is-focus-slot' : ''}" data-slot-index="${slotIndex}" title="${escapeHtml(slotTitle(categoryKey, slotIndex, year, monthIndex))}">
-                  ${escapeHtml(slotLabel(categoryKey, slotIndex, year, monthIndex))}
+                  <span class="slot-head tone-${HABIT_ROW_TONES[(slotIndex + 1) % HABIT_ROW_TONES.length]}">${escapeHtml(slotLabel(categoryKey, slotIndex, year, monthIndex))}</span>
                 </th>
               `).join('')}
               <th class="progress-col">Progres</th>
@@ -115,13 +119,14 @@ function renderHabitSection(categoryKey, monthData, year, monthIndex, dailyRates
             ${isDaily ? renderDailyRateRow(dailyRates, 'top', focusDayIndex) : ''}
           </thead>
           <tbody>
-            ${habits.length === 0 ? renderEmptyHabitRow(slotCount) : habits.map((habit) => (
-              renderHabitRow(habit, categoryKey, year, monthIndex, slotIndexes, focusDayIndex)
+            ${habits.length === 0 ? renderEmptyHabitRow(slotCount) : habits.map((habit, rowIndex) => (
+              renderHabitRow(habit, categoryKey, year, monthIndex, slotIndexes, focusDayIndex, rowIndex)
             )).join('')}
           </tbody>
           ${isDaily ? `<tfoot>${renderDailyRateRow(dailyRates, 'bottom', focusDayIndex)}</tfoot>` : ''}
         </table>
       </div>
+      ${isDaily ? '<p class="habit-scroll-hint">Geser untuk melihat hari berikutnya <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></p>' : ''}
     </section>
   `;
 }
@@ -152,16 +157,17 @@ function renderEmptyHabitRow(slotCount) {
   `;
 }
 
-function renderHabitRow(habit, categoryKey, year, monthIndex, slotIndexes, focusDayIndex = 0) {
+function renderHabitRow(habit, categoryKey, year, monthIndex, slotIndexes, focusDayIndex = 0, rowIndex = 0) {
   const config = CATEGORY_CONFIG[categoryKey];
   const progressData = calculateHabitProgress(habit, categoryKey, year, monthIndex);
-  const rowClass = habit.active ? '' : 'is-paused';
+  const rowClass = `tone-${HABIT_ROW_TONES[rowIndex % HABIT_ROW_TONES.length]}${habit.active ? '' : ' is-paused'}`;
   const statusLabel = habit.active ? 'Aktif' : 'Dijeda';
 
   return `
     <tr class="${rowClass}" data-habit-id="${habit.id}" data-category="${categoryKey}">
       <th class="habit-col" scope="row">
         <div class="habit-title">
+          ${habitArt(habit.name, 'habit-art')}
           <strong>${escapeHtml(habit.name)}</strong>
           <span class="habit-meta">${config.shortLabel} - ${statusLabel}</span>
         </div>

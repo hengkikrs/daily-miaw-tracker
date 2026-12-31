@@ -322,7 +322,7 @@ function renderTaskDetail() {
     <section class="task-card task-detail-sec">
       <h2>Attachment</h2>
       <div class="task-attach-list">
-        ${atts.length ? atts.map((a) => `<span class="task-chip att">📎 ${escapeHtml(String(a))}</span>`).join('') : '<p class="task-empty">Belum ada lampiran.</p>'}
+        ${atts.length ? atts.map((a) => `<span class="task-chip att">${uiIcon('link')} ${escapeHtml(String(a))}</span>`).join('') : '<p class="task-empty">Belum ada lampiran.</p>'}
       </div>
     </section>
     <div class="task-detail-actions">
@@ -381,9 +381,9 @@ function renderTaskView() {
       </label>
       <span class="task-main" data-task-open="${t.id}" role="button" tabindex="0" aria-label="Buka detail ${escapeHtml(t.title)}">
         <span class="task-name">${escapeHtml(t.title)}</span>
-        <span class="task-meta">${chip(t.project)}${t.tag ? chip(t.tag, 'tag') : ''}${t.time ? `<span class="task-time">⏱ ${escapeHtml(t.time)}</span>` : ''}</span>
+        <span class="task-meta">${chip(t.project)}${t.tag ? chip(t.tag, 'tag') : ''}${t.time ? `<span class="task-time">${uiIcon('clock')} ${escapeHtml(t.time)}</span>` : ''}</span>
       </span>
-      <button class="task-del icon-button" type="button" data-task-delete="${t.id}" aria-label="Hapus task">✕</button>
+      <button class="task-del icon-button" type="button" data-task-delete="${t.id}" aria-label="Hapus task">${uiIcon('close')}</button>
     </div>`;
 
   const composer = taskAdding ? `
@@ -509,7 +509,7 @@ function renderTaskAddPage() {
       </div>
       <div class="task-add-block">
         <div class="task-add-block-head"><span>Attachment</span></div>
-        ${d.attachments.length ? `<div class="task-add-att-chips">${d.attachments.map((a, i) => `<span class="task-chip att">📎 ${escapeHtml(a.text || '')}<button type="button" class="task-add-x" data-task-att-del="${i}" aria-label="Hapus lampiran">×</button></span>`).join('')}</div>` : '<p class="task-empty">Belum ada lampiran.</p>'}
+        ${d.attachments.length ? `<div class="task-add-att-chips">${d.attachments.map((a, i) => `<span class="task-chip att">${uiIcon('link')} ${escapeHtml(a.text || '')}<button type="button" class="task-add-x" data-task-att-del="${i}" aria-label="Hapus lampiran">×</button></span>`).join('')}</div>` : '<p class="task-empty">Belum ada lampiran.</p>'}
         <div class="task-add-inline">
           <input name="opt-att-new" type="text" maxlength="60" placeholder="Nama file / link…" autocomplete="off" />
           <button type="button" class="task-add-mini" data-task-att-add>Tambah</button>

@@ -15,9 +15,9 @@ function scopedKey(key) {
 function applyUserScope() {
   state = loadState();
   if (state.selectedView === 'kalender') { state.selectedView = 'jadwal'; }
-  activeYear = Number(state.selectedYear) || runtimeYear;
+  activeYear = runtimeYear;
   activeView = state.selectedView || 'dashboard';
-  activeMonth = Number.isInteger(state.selectedMonth) ? state.selectedMonth : new Date().getMonth();
+  activeMonth = new Date().getMonth();
   openNavGroups = new Set(state.openNavGroups || (NAV_GROUP_OF[activeView] ? [NAV_GROUP_OF[activeView]] : []));
   mobileDailyExpanded = false;
   taskFilter = 'today';
@@ -79,7 +79,9 @@ function migrateLegacyStores() {
 migrateLegacyStores();
 
 let state = loadState();
-let activeYear = Number(state.selectedYear) || runtimeYear;
+// Periode selalu mulai dari bulan berjalan. Dulu memakai pilihan terakhir yang
+// tersimpan, padahal pemilih bulannya sudah tidak ada sehingga dashboard macet di bulan lama.
+let activeYear = runtimeYear;
 let activeView = state.selectedView || 'dashboard';
 if (activeView === 'kalender') { activeView = 'jadwal'; state.selectedView = 'jadwal'; }
 let openNavGroups = new Set(state.openNavGroups || (NAV_GROUP_OF[activeView] ? [NAV_GROUP_OF[activeView]] : []));
@@ -95,7 +97,7 @@ function syncNavGroups() {
     if (toggle) toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   });
 }
-let activeMonth = Number.isInteger(state.selectedMonth) ? state.selectedMonth : new Date().getMonth();
+let activeMonth = new Date().getMonth();
 let mobileDailyExpanded = false;
 let mobileOpenSections = new Set(['daily']);
 let toastTimer = null;

@@ -49,7 +49,7 @@ function gsResultsHtml() {
   const html = [
     gsRows(goalRes, {
       label: 'Goals', limit: 5,
-      html: (g) => `<button type="button" class="gs-row" data-gs-open="goal:${g.id}"><span class="gs-row-ico">🎯</span><span class="gs-row-main"><b>${escapeHtml(g.title)}</b><small>${escapeHtml(g.category || 'Goal')} · ${goalProgress(g).pct}%</small></span><span class="gs-row-go">→</span></button>`,
+      html: (g) => `<button type="button" class="gs-row" data-gs-open="goal:${g.id}"><span class="gs-row-ico">${uiIcon('target')}</span><span class="gs-row-main"><b>${escapeHtml(g.title)}</b><small>${escapeHtml(g.category || 'Goal')} · ${goalProgress(g).pct}%</small></span><span class="gs-row-go">→</span></button>`,
     }),
     gsRows(projRes, {
       label: 'Project', limit: 5,
@@ -57,11 +57,11 @@ function gsResultsHtml() {
     }),
     gsRows(noteRes, {
       label: 'Catatan', limit: 5,
-      html: (n) => `<button type="button" class="gs-row" data-gs-open="note:${n.id}"><span class="gs-row-ico">📝</span><span class="gs-row-main"><b>${escapeHtml(n.title)}</b><small>Catatan${n.category ? ' · ' + escapeHtml(n.category) : ''}</small></span><span class="gs-row-go">→</span></button>`,
+      html: (n) => `<button type="button" class="gs-row" data-gs-open="note:${n.id}"><span class="gs-row-ico">${uiIcon('note')}</span><span class="gs-row-main"><b>${escapeHtml(n.title)}</b><small>Catatan${n.category ? ' · ' + escapeHtml(n.category) : ''}</small></span><span class="gs-row-go">→</span></button>`,
     }),
     gsRows(dailyRes, {
       label: 'Kegiatan & Rutinitas', limit: 5,
-      html: (t) => `<button type="button" class="gs-row" data-gs-open="task"><span class="gs-row-ico">✅</span><span class="gs-row-main"><b>${escapeHtml(t.title)}</b><small>Daily Task${t.category ? ' · ' + escapeHtml(t.category) : ''}</small></span><span class="gs-row-go">→</span></button>`,
+      html: (t) => `<button type="button" class="gs-row" data-gs-open="task"><span class="gs-row-ico">${uiIcon('check')}</span><span class="gs-row-main"><b>${escapeHtml(t.title)}</b><small>Daily Task${t.category ? ' · ' + escapeHtml(t.category) : ''}</small></span><span class="gs-row-go">→</span></button>`,
     }),
     gsRows(taskRes, {
       label: 'Project Task', limit: 5,
@@ -69,11 +69,11 @@ function gsResultsHtml() {
     }),
     gsRows(docRes, {
       label: 'Dokumen', limit: 5,
-      html: (d) => `<button type="button" class="gs-row" data-gs-open="dokumen"><span class="gs-row-ico">📎</span><span class="gs-row-main"><b>${escapeHtml(d.name)}</b><small>Dokumen${d.category ? ' · ' + escapeHtml(d.category) : ''}</small></span><span class="gs-row-go">→</span></button>`,
+      html: (d) => `<button type="button" class="gs-row" data-gs-open="dokumen"><span class="gs-row-ico">${uiIcon('link')}</span><span class="gs-row-main"><b>${escapeHtml(d.name)}</b><small>Dokumen${d.category ? ' · ' + escapeHtml(d.category) : ''}</small></span><span class="gs-row-go">→</span></button>`,
     }),
     gsRows(jadRes, {
       label: 'Agenda', limit: 5,
-      html: (e) => `<button type="button" class="gs-row" data-gs-open="jadwal"><span class="gs-row-ico">📅</span><span class="gs-row-main"><b>${escapeHtml(e.title)}</b><small>${escapeHtml(e.date || '')}${e.time ? ' · ' + escapeHtml(e.time) : ''}</small></span><span class="gs-row-go">→</span></button>`,
+      html: (e) => `<button type="button" class="gs-row" data-gs-open="jadwal"><span class="gs-row-ico">${uiIcon('calendar')}</span><span class="gs-row-main"><b>${escapeHtml(e.title)}</b><small>${escapeHtml(e.date || '')}${e.time ? ' · ' + escapeHtml(e.time) : ''}</small></span><span class="gs-row-go">→</span></button>`,
     }),
     gsRows(txRes, {
       label: 'Transaksi', limit: 6,
@@ -111,7 +111,7 @@ function renderGlobalSearch() {
     <div class="gs-backdrop" data-gs-close></div>
     <div class="gs-card" role="dialog" aria-modal="true" aria-label="Pencarian global">
       <div class="gs-inputrow">
-        <span class="gs-ico" aria-hidden="true">🔍</span>
+        <span class="gs-ico" aria-hidden="true">${uiIcon('search')}</span>
         <input id="gsInput" type="search" placeholder="Cari di seluruh tracker…" autocomplete="off" value="${escapeHtml(gsQuery)}" aria-label="Pencarian global" />
         <kbd>Esc</kbd>
       </div>

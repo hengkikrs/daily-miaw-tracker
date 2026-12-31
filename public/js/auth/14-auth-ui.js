@@ -32,9 +32,10 @@ function refreshUsernamePreview(name) {
   if (el) el.textContent = authPendingUsername ? `@${authPendingUsername}` : '—';
 }
 
-// Halaman depan (landing) sebelum login — profesional & minimalis.
-// Satu headline, satu CTA utama, pratinjau produk datar, dan 6 fitur
-// dengan ikon garis monokrom (tanpa emoji, tanpa elemen dekoratif berlebih).
+// Halaman depan (landing) sebelum login — gaya "jurnal pastel".
+// Ilustrasi dari core/06c-art.js; gaya di css/landing.css.
+// Isi hanya boleh memuat hal yang benar-benar ada di aplikasi: jangan menaruh
+// jumlah pengguna, rating, testimoni, atau platform yang belum ada datanya.
 // Toggle bahasa EN/ID untuk halaman sebelum login (topbar baru tampil setelah masuk).
 // Tombol memakai data-action/data-lang-set supaya ditangani delegasi global
 // (20-bind-events.js) dan ikut disinkronkan renderI18nStatic().
@@ -44,22 +45,66 @@ function authLangToggleHtml() {
   return `<span class="lang-toggle auth-lang-toggle" role="group" aria-label="Pilih bahasa / Choose language">${btn('en', 'EN', 'English')}${btn('id', 'ID', 'Bahasa Indonesia')}</span>`;
 }
 
+// Kartu contoh di hero & jurnal: data ilustrasi, bukan data pengguna.
+function landHeroArtHtml() {
+  const rows = [
+    { nama: 'Olahraga pagi', hari: '21 hari', icon: 'i-dumbbell', tone: 'mint', on: true },
+    { nama: 'Baca 20 halaman', hari: '18 hari', icon: 'i-book', tone: 'peach', on: true },
+    { nama: 'Jurnal malam', hari: '12 hari', icon: 'i-moon', tone: 'lav', on: false },
+  ];
+  return `
+    <div class="land-desk" aria-hidden="true">
+      <div class="land-sticky land-sticky-a"><i></i><i></i><i></i></div>
+      <div class="land-sticky land-sticky-b"><i></i><i></i></div>
+      <div class="land-pad-back"><i></i><i></i><i></i></div>
+      <div class="land-pad">
+        <b>Target minggu ini</b>
+        <ul><li></li><li></li><li></li><li></li></ul>
+      </div>
+      <div class="land-sheet-back"></div>
+      <article class="land-sheet">
+        <header>
+          <div>
+            <span>Kebiasaan hari ini</span>
+            <div class="land-bar"><span style="width:82%"></span></div>
+          </div>
+          <div class="land-ring"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="25"/><circle class="on" cx="30" cy="30" r="25" pathLength="100" stroke-dasharray="82 100"/></svg><strong>82%</strong></div>
+        </header>
+        <ul class="land-rows">
+          ${rows.map((r) => `<li class="tone-${r.tone}"><span class="land-tick${r.on ? ' on' : ''}">${r.on ? '<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>' : ''}</span>${art(r.icon)}<span>${r.nama}</span><em>${r.hari}</em></li>`).join('')}
+        </ul>
+      </article>
+      ${art('cat-sleep', 'land-cat')}
+      ${art('plant', 'land-plant')}
+      ${art('sprig', 'land-sprig')}
+    </div>`;
+}
+
 function authLandingHtml() {
+  const line = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const fitur = [
-    { nama: 'Kebiasaan', teks: 'Streak dan skor bulanan dihitung otomatis.', icon: '<svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>' },
-    { nama: 'Task & Jadwal', teks: 'Agenda harian dengan jam, kategori, dan sesi fokus.', icon: '<svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>' },
-    { nama: 'Goals & Proyek', teks: 'Target besar dipecah menjadi langkah yang terukur.', icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>' },
-    { nama: 'Catatan & Dokumen', teks: 'Ide dan berkas tersimpan rapi dalam kategori.', icon: '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>' },
-    { nama: 'Keuangan', teks: 'Uang masuk dan keluar, budget, serta tabungan.', icon: '<svg viewBox="0 0 24 24"><path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>' },
-    { nama: 'Laporan & Miaw AI', teks: 'Tren bulanan dan asisten perangkum dalam satu klik.', icon: '<svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v4"/><path d="M12 10v9"/><path d="M17 6v13"/></svg>' },
+    { nama: 'Kebiasaan', teks: 'Centang per hari, skor bulanan dihitung otomatis.', tone: 'mint', art: 'd-flame', icon: line('<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>') },
+    { nama: 'Task & Jadwal', teks: 'Agenda harian dengan jam, kategori, dan sesi fokus.', tone: 'peach', art: 'd-clock', icon: line('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/>') },
+    { nama: 'Goals & Proyek', teks: 'Target besar dipecah menjadi langkah yang terukur.', tone: 'butter', art: 'd-mountain', icon: line('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>') },
+    { nama: 'Catatan & Dokumen', teks: 'Ide dan berkas tersimpan rapi dalam kategori.', tone: 'lav', art: 'd-paper', icon: line('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>') },
+    { nama: 'Keuangan', teks: 'Uang masuk dan keluar, budget, serta tabungan.', tone: 'rose', art: 'i-coin', icon: line('<path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>') },
+    { nama: 'Laporan & Miaw AI', teks: 'Tren bulanan dan asisten perangkum dalam satu klik.', tone: 'aqua', art: 'd-chat', icon: line('<path d="M3 3v18h18"/><path d="M8 17v-4M13 17V8M18 17v-6"/>') },
+  ];
+  const minggu = [['Sen', 1], ['Sel', 1], ['Rab', 2], ['Kam', 2], ['Jum', 2], ['Sab', 1], ['Min', 0]];
+  const keseharian = [
+    { waktu: 'Pagi', teks: 'Buka Daily Task. Agenda dan rutinitas hari ini sudah tersusun per jam.', tone: 'butter', art: 'i-sun' },
+    { waktu: 'Siang', teks: 'Mulai sesi fokus, lalu catat makan siang di Transaksi. Sisa budget langsung berubah.', tone: 'mint', art: 'i-food' },
+    { waktu: 'Malam', teks: 'Centang kebiasaan, tulis catatan pendek, lalu tidur. Besok tinggal lanjut.', tone: 'lav', art: 'i-moon' },
   ];
 
   return `
     <div class="land-wrap">
-      <nav class="land-nav">
-        <span class="land-nav-brand">
-          <img src="cat-logo.svg" alt="" aria-hidden="true" />
-          <b>Miaw Tracker</b>
+      <nav class="land-nav" aria-label="Halaman depan">
+        <span class="land-nav-brand">${art('cat-logo')}<b>Miaw Tracker</b></span>
+        <span class="land-nav-menu">
+          <a href="#fitur">Fitur</a>
+          <a href="#jurnal">Jurnal</a>
+          <a href="#keseharian">Keseharian</a>
         </span>
         <span class="land-nav-links">
           ${authLangToggleHtml()}
@@ -69,48 +114,86 @@ function authLandingHtml() {
       </nav>
 
       <header class="land-hero">
-        <p class="land-kicker">Personal productivity</p>
-        <h1>Semua hal pentingmu, dalam satu tempat.</h1>
-        <p>Lacak kebiasaan, tugas, target, catatan, dan keuangan — dengan antarmuka yang tenang, fokus, dan bebas dari kebisingan.</p>
-        <div class="land-cta-row">
-          <button class="land-cta" type="button" data-auth-action="start-signup">
-            Mulai gratis <span class="land-cta-arrow" aria-hidden="true">→</span>
-          </button>
-          <button class="land-cta-link" type="button" data-auth-action="start-login">Masuk ke akun</button>
+        <div class="land-hero-copy">
+          <p class="land-kicker">${art('star')}<span>Produktivitas personal</span></p>
+          <h1><span>Semua hal pentingmu, dalam satu</span> <span class="land-squiggle">tempat.</span></h1>
+          <p class="land-lead">Lacak kebiasaan, tugas, target, catatan, dan keuangan — dengan antarmuka yang tenang, fokus, dan bebas dari kebisingan.</p>
+          <div class="land-cta-row">
+            <button class="land-cta" type="button" data-auth-action="start-signup"><span>Mulai gratis</span> <span class="land-cta-arrow" aria-hidden="true">→</span></button>
+            <button class="land-cta-link" type="button" data-auth-action="start-login">Masuk ke akun</button>
+          </div>
+          <p class="land-ribbon">${art('flower')}<span>Gratis, cukup daftar pakai email</span></p>
         </div>
+        ${landHeroArtHtml()}
       </header>
 
-      <section class="land-preview" aria-hidden="true">
-        <article class="land-device">
-          <header>
-            <span>Kebiasaan hari ini</span>
-            <strong>82%</strong>
-          </header>
-          <div class="land-bar"><span style="width:82%"></span></div>
-          <ul class="land-rows">
-            <li><i class="on">✓</i><span>Olahraga pagi</span><em>21 hari</em></li>
-            <li><i class="on">✓</i><span>Baca 20 halaman</span><em>18 hari</em></li>
-            <li><i>○</i><span>Jurnal malam</span><em>12 hari</em></li>
-          </ul>
-        </article>
+      <section class="land-band">
+        <svg class="land-wave" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="landWave"><stop offset="0" class="s1"/><stop offset=".34" class="s2"/><stop offset=".68" class="s3"/><stop offset="1" class="s4"/></linearGradient></defs><path fill="url(#landWave)" d="M0 14C90 2 150 26 260 16S450 4 560 14S760 28 880 16S1080 2 1190 14S1370 24 1440 10V80C1350 94 1280 74 1170 84S960 96 850 84S640 72 530 84S330 96 220 84S70 72 0 86Z"/></svg>
+        <p><span>Terbuka di laptop, tablet, dan HP</span> <i aria-hidden="true"></i> <span>Tersinkron lewat akunmu</span></p>
       </section>
 
-      <section class="land-feat" id="fitur">
-        ${fitur.map((f, idx) => `
-          <article class="land-item">
-            <div class="land-item-top">
-              <span class="land-item-ico">${f.icon}</span>
-              <span class="land-item-num" aria-hidden="true">0${idx + 1}</span>
-            </div>
-            <strong>${f.nama}</strong>
-            <p>${f.teks}</p>
+      <section class="land-sec" id="fitur">
+        <div class="land-head">
+          <h2>Segala yang kamu butuhkan untuk produktif setiap hari</h2>
+        </div>
+        <div class="land-feat">
+          ${fitur.map((f, idx) => `
+            <article class="land-item tone-${f.tone}">
+              <div class="land-item-top">
+                <span class="land-item-ico">${f.icon}</span>
+                <span class="land-item-num" aria-hidden="true">0${idx + 1}</span>
+                ${art(f.art, 'land-item-art')}
+              </div>
+              <h3>${f.nama}</h3>
+              <p>${f.teks}</p>
+            </article>
+          `).join('')}
+          ${art('cat-peek', 'land-peek')}
+          ${art('cat-wave', 'land-wave-cat')}
+          ${art('flower', 'land-flower')}
+          ${art('sprig', 'land-sprig-b')}
+        </div>
+      </section>
+
+      <section class="land-sec" id="jurnal">
+        <div class="land-head">
+          <h2>${art('star')}<span>Jurnal Mingguan & Pelacakan Visual</span>${art('star')}</h2>
+          <p>Pantau progres mingguan lewat kalender yang enak dilihat.</p>
+        </div>
+        <div class="land-journal">
+          ${art('calendar', 'land-calendar')}
+          <article class="land-week" aria-hidden="true">
+            <h3>Ringkasan mingguan</h3>
+            <ul>${minggu.map(([d, st]) => `<li><span>${d}</span>${st === 2 ? '<span class="land-tick on"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>' : art('paw', st ? 'on' : '')}</li>`).join('')}</ul>
+            <p>${art('d-flame')}<span>Rutinitas terpanjang: <b>28 hari berturut-turut</b></span></p>
           </article>
-        `).join('')}
+          <div class="land-notes">
+            <p class="land-note">${art('cat-sleep')}<span><b>Sesi fokus</b><small>Bisa dijeda, waktunya tercatat per tugas</small></span></p>
+            ${art('cat-laptop', 'land-laptop')}
+            <p class="land-note">${art('d-cloud')}<span><b>Sinkron antar perangkat</b><small>Lanjut di HP, buka lagi di laptop</small></span></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="land-sec" id="keseharian">
+        <div class="land-head"><h2>Satu hari bersama Miaw</h2></div>
+        <div class="land-day">
+          ${keseharian.map((k) => `<article class="tone-${k.tone}">${art(k.art)}<h3>${k.waktu}</h3><p>${k.teks}</p></article>`).join('')}
+        </div>
+      </section>
+
+      <section class="land-close">
+        <h2>Mulai perjalanan produktifmu hari ini</h2>
+        <button class="land-cta" type="button" data-auth-action="start-signup"><span>Mulai gratis sekarang</span> <span class="land-cta-arrow" aria-hidden="true">→</span></button>
+        <p><span>Sudah punya akun?</span> <button class="land-inline-link" type="button" data-auth-action="start-login">Masuk di sini</button></p>
       </section>
 
       <footer class="land-end">
-        <p>Sudah punya akun? <button class="land-inline-link" type="button" data-auth-action="start-login">Masuk di sini</button></p>
-        <p class="land-foot">Miaw Tracker — pelacak pribadi untuk kebiasaan, tugas, catatan, dan keuangan.</p>
+        <div>
+          <p>Miaw Tracker — pelacak pribadi untuk kebiasaan, tugas, catatan, dan keuangan.</p>
+          <p class="land-end-links"><a href="#fitur">Fitur</a><a href="#jurnal">Jurnal</a><a href="#keseharian">Keseharian</a></p>
+        </div>
+        ${art('cat-sleep')}
       </footer>
     </div>
   `;
@@ -129,6 +212,11 @@ function renderAuthScreen() {
 
   dom.authScreen.classList.remove('landing');
 
+  // Hitung mundur "kirim ulang" merender ulang layar tiap detik; simpan kode yang
+  // sedang diketik (beserta fokus & posisi kursor) supaya tidak terhapus.
+  const otpEl = dom.authScreen.querySelector('#authOtp');
+  const otpTyped = otpEl ? { value: otpEl.value, focus: document.activeElement === otpEl, pos: otpEl.selectionStart } : null;
+
   const isSignup = authMode === 'signup';
   const isVerify = isSignup && authOtpEmail;
   const isReset = authMode === 'reset';
@@ -144,11 +232,11 @@ function renderAuthScreen() {
 
   dom.authScreen.innerHTML = `
     <div class="auth-hero">
+      ${art(isVerify ? 'cat-laptop' : (isReset ? 'cat-sleep' : 'cat-peek'), 'auth-cat')}
       <div class="auth-brand">
-        <img src="cat-logo.svg" alt="" aria-hidden="true" />
-        <div>
-          <span>Miaw Tracker</span>
-        </div>
+        ${art('cat-logo')}
+        <span>Miaw Tracker</span>
+        ${authLangToggleHtml()}
       </div>
 
       <div class="auth-copy">
@@ -231,6 +319,15 @@ function renderAuthScreen() {
       `}
     </div>
   `;
+
+  const otpNew = otpTyped && dom.authScreen.querySelector('#authOtp');
+  if (otpNew) {
+    otpNew.value = otpTyped.value;
+    if (otpTyped.focus) {
+      otpNew.focus();
+      otpNew.setSelectionRange(otpTyped.pos, otpTyped.pos);
+    }
+  }
 }
 
 function renderAuthPanel() {
@@ -275,7 +372,7 @@ function acctEyeSvg(show) {
   return `
     <button class="auth-eye" type="button" data-action="${show ? 'acct-eye-off' : 'acct-eye-on'}" aria-label="${show ? 'Sembunyikan password' : 'Tampilkan password'}" aria-pressed="${show ? 'true' : 'false'}">
       <svg class="eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${show ? ' style="display:none"' : ''}><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
-      <svg class="eye-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${show ? '' : ' style="display:none"'}><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0 11-8 11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.13a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      <svg class="eye-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${show ? '' : ' style="display:none"'}><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.13a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
     </button>`;
 }
 
@@ -403,17 +500,15 @@ function renderAccountTab() {
           </div>
         </div>
         <div class="theme-picker" role="group" aria-label="Tema website">
-          ${[['light', '#16A34A'], ['dark', '#22C55E'], ['ocean', '#0EA5E9'], ['sunset', '#EA580C'], ['mono', '#64748B']].map(([th, col]) => `
-            <button type="button" class="theme-opt ${savedTheme === th ? 'on' : ''}" data-action="set-theme" data-theme-set="${th}" aria-pressed="${savedTheme === th}">
-              <i class="theme-swatch" style="background:${col}"></i>
+          ${THEME_OPTIONS.map((th) => {
+            const on = savedTheme() === th;
+            return `
+            <button type="button" class="theme-opt ${on ? 'on' : ''}" data-action="set-theme" data-theme-set="${th}" aria-pressed="${on}">
+              ${th === 'auto' ? '<i class="theme-swatch" data-theme="light"></i><i class="theme-swatch theme-swatch-2" data-theme="dark"></i>' : `<i class="theme-swatch" data-theme="${th}"></i>`}
               <b>${themeLabel(th)}</b>
-              ${savedTheme === th ? '<span class="theme-check">✓</span>' : ''}
-            </button>`).join('')}
-          <button type="button" class="theme-opt ${savedTheme === 'auto' ? 'on' : ''}" data-action="set-theme" data-theme-set="auto" aria-pressed="${savedTheme === 'auto'}">
-            <i class="theme-swatch theme-swatch-auto"></i>
-            <b>${themeLabel('auto')}</b>
-            ${savedTheme === 'auto' ? '<span class="theme-check">✓</span>' : ''}
-          </button>
+              ${on ? '<span class="theme-check" aria-hidden="true">✓</span>' : ''}
+            </button>`;
+          }).join('')}
         </div>
       </section>
 

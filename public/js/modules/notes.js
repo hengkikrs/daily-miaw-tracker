@@ -204,7 +204,7 @@ function noteCardsHtml(list) {
   if (!total) return '';
   return list.map((n) => `<div class="note-card${n.pinned ? ' pin' : ''}">
         <button type="button" class="note-card-main" data-note-open="${n.id}">
-          <div class="note-card-head"><b>${n.pinned ? '📌 ' : ''}${n.favorite ? '⭐ ' : ''}${escapeHtml(n.title || 'Tanpa judul')}</b></div>
+          <div class="note-card-head"><b>${n.pinned ? `${uiIcon('pin')} ` : ''}${n.favorite ? `${uiIcon('star')} ` : ''}${escapeHtml(n.title || 'Tanpa judul')}</b></div>
           ${n.body ? `<p class="note-card-prev">${escapeHtml(notePreview(n.body))}</p>` : '<p class="note-card-prev dim">(kosong)</p>'}
           <div class="note-card-foot"><span class="note-cat ${escapeHtml(n.category)}">${escapeHtml(n.category)}</span><span class="note-card-tags">${noteRenderTags(n)}</span></div>
           <div class="note-card-time">Diperbarui ${noteTimeLabel(n.updated)}</div>
@@ -214,7 +214,7 @@ function noteCardsHtml(list) {
 }
 
 function noteEmptyHtml(anyExisting) {
-  return `<div class="note-empty"><span>🗒️</span><b>${anyExisting ? 'Tidak ada hasil' : 'Belum ada catatan'}</b><p>${anyExisting ? 'Coba kata kunci lain atau ganti tab kategori.' : 'Tekan “+ Catatan Baru” untuk mulai menulis, atau tangkap ide lewat kotak cepat di atas.'}</p></div>`;
+  return `<div class="note-empty"><span>${art('cat-peek')}</span><b>${anyExisting ? 'Tidak ada hasil' : 'Belum ada catatan'}</b><p>${anyExisting ? 'Coba kata kunci lain atau ganti tab kategori.' : 'Tekan “+ Catatan Baru” untuk mulai menulis, atau tangkap ide lewat kotak cepat di atas.'}</p></div>`;
 }
 
 function renderNoteListPage() {
@@ -246,12 +246,12 @@ function noteActionSheet(n) {
   return `<div class="note-sheet-wrap" data-note-sheet-close>
       <div class="note-sheet">
         <div class="note-sheet-grip"></div>
-        <div class="note-sheet-head"><b>${escapeHtml(n.title || 'Tanpa judul')}</b><button type="button" class="icon-button" data-note-menu-close aria-label="Tutup">✕</button></div>
-        <button type="button" class="note-sheet-btn" data-note-pin="${n.id}">${n.pinned ? '📌 Lepas pin' : '📌 Pin catatan'}</button>
-        <button type="button" class="note-sheet-btn" data-note-fav="${n.id}">${n.favorite ? '☆ Hapus favorit' : '⭐ Tandai favorit'}</button>
-        <button type="button" class="note-sheet-btn" data-note-arch="${n.id}">${n.archived ? '♻️ Pulihkan dari arsip' : '🗄️ Arsipkan'}</button>
-        <button type="button" class="note-sheet-btn" data-note-edit="${n.id}">✏️ Edit catatan</button>
-        <button type="button" class="note-sheet-btn danger" data-note-del="${n.id}">🗑️ Hapus</button>
+        <div class="note-sheet-head"><b>${escapeHtml(n.title || 'Tanpa judul')}</b><button type="button" class="icon-button" data-note-menu-close aria-label="Tutup">${uiIcon('close')}</button></div>
+        <button type="button" class="note-sheet-btn" data-note-pin="${n.id}">${n.pinned ? `${uiIcon('pin')} Lepas pin` : `${uiIcon('pin')} Pin catatan`}</button>
+        <button type="button" class="note-sheet-btn" data-note-fav="${n.id}">${n.favorite ? `${uiIcon('star')} Hapus favorit` : `${uiIcon('star')} Tandai favorit`}</button>
+        <button type="button" class="note-sheet-btn" data-note-arch="${n.id}">${n.archived ? `${uiIcon('restore')} Pulihkan dari arsip` : `${uiIcon('archive')} Arsipkan`}</button>
+        <button type="button" class="note-sheet-btn" data-note-edit="${n.id}">${uiIcon('edit')} Edit catatan</button>
+        <button type="button" class="note-sheet-btn danger" data-note-del="${n.id}">${uiIcon('trash')} Hapus</button>
       </div>
     </div>`;
 }
@@ -263,13 +263,13 @@ function renderNoteDetailPage() {
   return `<div class="notes-page">
       <div class="task-detail-top">
         <button type="button" class="task-back" data-note-back aria-label="Kembali">←</button>
-        <span class="proj-detail-title"><b>${n.pinned ? '📌 ' : ''}${escapeHtml(n.title || 'Tanpa judul')}</b><span><span class="note-cat ${escapeHtml(n.category)}">${escapeHtml(n.category)}</span>${n.favorite ? '⭐' : ''}</span></span>
+        <span class="proj-detail-title"><b>${n.pinned ? `${uiIcon('pin')} ` : ''}${escapeHtml(n.title || 'Tanpa judul')}</b><span><span class="note-cat ${escapeHtml(n.category)}">${escapeHtml(n.category)}</span>${n.favorite ? uiIcon('star') : ''}</span></span>
         <button type="button" class="icon-button proj-menu-btn" data-note-dmenu aria-label="Menu aksi">⋮</button>
       </div>
       <p class="note-detail-time">Dibuat ${noteFullDate(n.created)} · Diperbarui ${noteTimeLabel(n.updated)}</p>
       <div class="goal-detail-card note-body">${n.body || '<p class="note-card-prev dim">(catatan kosong)</p>'}</div>
       ${(n.tags || []).length ? `<div class="note-detail-tags">Tag: ${noteRenderTags(n)}</div>` : ''}
-      <button type="button" class="primary-button goal-save" data-note-edit2="${n.id}">✏️ Edit Catatan</button>
+      <button type="button" class="primary-button goal-save" data-note-edit2="${n.id}">${uiIcon('edit')} Edit Catatan</button>
       ${sheet}
     </div>`;
 }
@@ -295,8 +295,8 @@ function renderNoteEditorPage() {
         <button type="button" class="task-back" data-note-back aria-label="Kembali">←</button>
         <span class="proj-detail-title"><b id="noteETop">${escapeHtml(n.title || 'Catatan')}</b><span>Autosave</span></span>
         <span class="note-save-state" id="noteSaveState">Tersimpan ✓</span>
-        <button type="button" class="icon-button proj-menu-btn${n.pinned ? ' on' : ''}" data-note-epin="${n.id}" aria-label="Pin">📌</button>
-        <button type="button" class="icon-button proj-menu-btn${n.favorite ? ' on' : ''}" data-note-efav="${n.id}" aria-label="Favorit">⭐</button>
+        <button type="button" class="icon-button proj-menu-btn${n.pinned ? ' on' : ''}" data-note-epin="${n.id}" aria-label="Pin">${uiIcon('pin')}</button>
+        <button type="button" class="icon-button proj-menu-btn${n.favorite ? ' on' : ''}" data-note-efav="${n.id}" aria-label="Favorit">${uiIcon('star')}</button>
       </div>
       <input class="note-e-title" id="noteETitle" data-note-title placeholder="Judul catatan…" value="${escapeHtml(n.title)}" maxlength="120" autocomplete="off" />
       <div class="note-toolbar" role="toolbar">${tb('bold', '<b>B</b>', 'Tebal')}${tb('italic', '<i>I</i>', 'Miring')}${tb('h3', '<span class="nb">H</span>', 'Judul')}<span class="note-tb-sep"></span>${tb('insertUnorderedList', '•≡', 'Daftar butir')}${tb('insertOrderedList', '1≡', 'Daftar nomor')}${tb('checklist', '☑', 'Checklist')}<span class="note-tb-sep"></span>${tb('formatBlock', '❝', 'Kutipan', 'blockquote')}${tb('link', '🔗', 'Tautan')}<span class="note-tb-sep"></span>${tb('undo', '↩', 'Batal')}${tb('redo', '↪', 'Ulangi')}</div>

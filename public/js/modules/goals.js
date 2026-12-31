@@ -165,7 +165,7 @@ function goalCardHtml(g) {
         <span class="goal-card-meta"><span class="goal-term-chip t-${term}" style="--tc:${GOAL_TERMS[term].color}">${GOAL_TERMS[term].label}</span> Deadline ${escapeHtml(taskDateRead(g.deadline || ''))} · ${escapeHtml(g.category)}</span>
         <span class="goal-bar"><span style="width:${p.pct}%"></span></span>
         <span class="goal-card-sub">${p.done}/${p.total} milestone${p.pct ? ` · ${p.pct}%` : ''}</span>
-        ${goalSavingsInfo(g) ? `<span class="goal-card-sv">💰 ${escapeHtml(goalSavingsInfo(g).name)} · ${goalSavingsInfo(g).pct}%</span>` : ''}
+        ${goalSavingsInfo(g) ? `<span class="goal-card-sv">${uiIcon('coin')} ${escapeHtml(goalSavingsInfo(g).name)} · ${goalSavingsInfo(g).pct}%</span>` : ''}
       </span>
       <span class="goal-chev">›</span>
     </button>`;
@@ -195,12 +195,12 @@ function renderGoalsView() {
   };
   const grouped = ['pendek', 'menengah', 'panjang'].map(sec).join('') || '<p class="task-empty">Tidak ada goal pada filter ini.</p>';
   return `<div class="goals-page">
-      <p class="goal-foundation-note">🎯 Goals adalah pondasi: hasil besar yang ingin diwujudkan. Project dan Task mengikuti goal di atasnya.</p>
+      <p class="goal-foundation-note">${uiIcon('target')} Goals adalah pondasi: hasil besar yang ingin diwujudkan. Project dan Task mengikuti goal di atasnya.</p>
       ${summary}
       <div class="goal-chips">${chips}</div>
       ${grouped}
       <button class="goal-add-btn" type="button" data-goal-add>+ Tambah Goal</button>
-      <button class="goal-cal-link" type="button" data-goal-cal-page>📅 Kalender Goal</button>
+      <button class="goal-cal-link" type="button" data-goal-cal-page>${uiIcon('calendar')} Kalender Goal</button>
     </div>`;
 }
 
@@ -215,7 +215,7 @@ function renderGoalDetailPage() {
           <span class="goal-ms-text">${escapeHtml(mi.text)}</span>
           <span class="goal-ms-date">${escapeHtml(taskDateRead(mi.target || ''))}</span>
         </label>
-        <button type="button" class="dt-tool" data-goal-ms-del="${g.id}:${mi.id}" aria-label="Hapus sub goal" title="Hapus sub goal">✕</button>
+        <button type="button" class="dt-tool" data-goal-ms-del="${g.id}:${mi.id}" aria-label="Hapus sub goal" title="Hapus sub goal">${uiIcon('close')}</button>
       </div>`).join('');
   const msForm = goalsMsAdding
     ? `<form class="goal-ms-form" id="goalMsForm">
@@ -247,8 +247,8 @@ function renderGoalDetailPage() {
         ${msForm}
         ${goalsConfirmDel ? `<div class="goal-del-confirm"><span>Hapus goal ini beserta ${(g.milestones || []).length} sub goal?</span><button type="button" class="danger-button" data-goal-del-confirm="${g.id}">Ya, hapus</button><button type="button" class="secondary-button" data-goal-del-cancel>Batal</button></div>` : ''}
         <div class="goal-detail-actions">
-          <button class="secondary-button" type="button" data-goal-edit="${g.id}">✏️ Edit Goal</button>
-          <button class="secondary-button danger" type="button" data-goal-del="${g.id}">🗑️ Hapus Goal</button>
+          <button class="secondary-button" type="button" data-goal-edit="${g.id}">${uiIcon('edit')} Edit Goal</button>
+          <button class="secondary-button danger" type="button" data-goal-del="${g.id}">${uiIcon('trash')} Hapus Goal</button>
         </div>
       </div>
     </div>`;
@@ -274,7 +274,7 @@ function renderGoalAddPage() {
           </select>
         </label>
         <div class="goal-field"><span>Kategori</span><div class="goal-cat-row">${chips}</div></div>
-        <p class="goal-form-hint">💡 Project dibuat menyusul: di halaman Project, pilih goal ini sebagai induknya (Goals → Project → Task → Subtask).</p>
+        <p class="goal-form-hint">${uiIcon('bulb')} Project dibuat menyusul: di halaman Project, pilih goal ini sebagai induknya (Goals → Project → Task → Subtask).</p>
         <button class="primary-button goal-save" type="submit">${editing ? 'Simpan Perubahan' : 'Simpan'}</button>
         ${editing ? '' : '<button class="secondary-button goal-save2" type="button" data-goal-add-again>Simpan &amp; Tambah Lagi</button>'}
       </form>

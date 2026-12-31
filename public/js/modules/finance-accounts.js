@@ -73,10 +73,10 @@ function accStatsHtml() {
   const total = accTotalBalance();
   const active = accActiveList().length;
   const cards = [
-    { v: `${total < 0 ? '−' : ''}${txRp(total)}`, l: 'Total Saldo Semua Akun', c: total >= 0 ? 'green' : 'coral', i: '💰' },
-    { v: String(accList().length), l: 'Akun Terdaftar', c: '', i: '🗂️' },
-    { v: String(active), l: 'Akun Aktif', c: 'green', i: '✅' },
-    { v: String(accList().length - active), l: 'Akun Nonaktif', c: 'coral', i: '🚫' },
+    { v: `${total < 0 ? '−' : ''}${txRp(total)}`, l: 'Total Saldo Semua Akun', c: total >= 0 ? 'green' : 'coral', i: uiIcon('coin') },
+    { v: String(accList().length), l: 'Akun Terdaftar', c: '', i: uiIcon('wallet') },
+    { v: String(active), l: 'Akun Aktif', c: 'green', i: uiIcon('check') },
+    { v: String(accList().length - active), l: 'Akun Nonaktif', c: 'coral', i: uiIcon('pause') },
   ];
   return `<div class="tx-stats">${cards.map((c) => `<div class="tx-stat ${c.c}"><span class="tx-stat-ic">${c.i}</span><div><b>${c.v}</b><span>${c.l}</span></div></div>`).join('')}</div>`;
 }
@@ -88,7 +88,7 @@ function accFormHtml() {
   const opening = editing ? String(editing.opening || 0) : '';
   const inactive = editing ? !!editing.inactive : false;
   return `<form id="accForm" class="panel acc-form" novalidate>
-    <h2>${editing ? '✏️ Edit Akun' : '➕ Tambah Akun'}</h2>
+    <h2>${editing ? `${uiIcon('edit')} Edit Akun` : `${uiIcon('plus')} Tambah Akun`}</h2>
     <div class="tx-form-grid">
       <label class="field"><span>Nama Akun</span><input name="accName" maxlength="40" autocomplete="off" placeholder="cth: Tunai, Bank BRI, DANA" value="${escapeHtml(name)}"></label>
       <label class="field"><span>Jenis Akun</span><select name="accType">${ACC_TYPES.map((x) => `<option value="${x.key}" ${x.key === type ? 'selected' : ''}>${x.icon} ${x.label}</option>`).join('')}</select></label>
@@ -106,7 +106,7 @@ function accTransferHtml() {
   const active = accActiveList();
   if (active.length < 2) return '';
   return `<form id="accTransferForm" class="panel acc-form" novalidate>
-    <h2>🔁 Transfer Antar-Akun <small>tidak dihitung sebagai masuk/keluar</small></h2>
+    <h2>${uiIcon('swap')} Transfer Antar-Akun <small>tidak dihitung sebagai masuk/keluar</small></h2>
     <div class="tx-form-grid">
       <label class="field"><span>Dari Akun</span><select name="trFrom">${accOptionsHtml('', {})}</select></label>
       <label class="field"><span>Ke Akun</span><select name="trTo">${accOptionsHtml(active[1] ? active[1].id : '', {})}</select></label>
@@ -123,7 +123,7 @@ function accTransferHtml() {
 function accListHtml() {
   const list = [...accList()].sort((a, b) => Number(!!a.inactive) - Number(!!b.inactive) || (b.createdAt || 0) - (a.createdAt || 0));
   if (!list.length) {
-    return `<div class="panel acc-list-card"><div class="tx-empty"><span>🏦</span><b>Belum ada akun</b>
+    return `<div class="panel acc-list-card"><div class="tx-empty"><span>${art('cat-peek')}</span><b>Belum ada akun</b>
       <p>Buat akun untuk memisahkan uang Tunai, Bank, dan e-wallet — lalu pilih akun saat mencatat transaksi.</p>
       <button type="button" class="btn primary" data-acc-new>+ Tambah Akun</button></div></div>`;
   }
@@ -136,18 +136,18 @@ function accListHtml() {
       <span class="acc-row-ic">${meta.icon}</span>
       <div class="acc-row-mid"><b>${escapeHtml(a.name)}</b>
         <span>${meta.label} · Saldo awal ${txRp(a.opening || 0)}${nTx ? ` · ${nTx} transaksi` : ' · belum ada transaksi'}</span></div>
-      <div class="acc-row-bal ${bal < 0 ? 'neg' : ''}">${txRp(bal)}</div>
+      <div class="acc-row-bal ${bal < 0 ? 'neg' : ''}">${bal < 0 ? '−' : ''}${txRp(bal)}</div>
       <div class="acc-row-act">
-        <button type="button" class="tx-icobtn" data-acc-detail="${a.id}" title="Riwayat">📄</button>
-        <button type="button" class="tx-icobtn" data-acc-edit="${a.id}" title="Edit">✏️</button>
+        <button type="button" class="tx-icobtn" data-acc-detail="${a.id}" title="Riwayat">${uiIcon('file')}</button>
+        <button type="button" class="tx-icobtn" data-acc-edit="${a.id}" title="Edit">${uiIcon('edit')}</button>
         ${canDelete
-    ? `<button type="button" class="tx-icobtn danger" data-acc-del="${a.id}" title="Hapus">🗑</button>`
-    : `<button type="button" class="tx-icobtn ${a.inactive ? '' : 'warn'}" data-acc-toggle="${a.id}" title="${a.inactive ? 'Aktifkan' : 'Nonaktifkan'}">${a.inactive ? '▶️' : '⏸'}</button>`}
+    ? `<button type="button" class="tx-icobtn danger" data-acc-del="${a.id}" title="Hapus">${uiIcon('trash')}</button>`
+    : `<button type="button" class="tx-icobtn ${a.inactive ? '' : 'warn'}" data-acc-toggle="${a.id}" title="${a.inactive ? 'Aktifkan' : 'Nonaktifkan'}">${a.inactive ? uiIcon('play') : uiIcon('pause')}</button>`}
       </div></div>`;
   }).join('');
-  return `<div class="panel acc-list-card"><div class="tx-list-head"><h2>🏦 Daftar Akun</h2>
+  return `<div class="panel acc-list-card"><div class="tx-list-head"><h2>${uiIcon('bank')} Daftar Akun</h2>
     <div class="acc-list-actions">
-      <button type="button" class="btn tiny" data-acc-transfer>🔁 Transfer</button>
+      <button type="button" class="btn tiny" data-acc-transfer>${uiIcon('swap')} Transfer</button>
       <button type="button" class="btn tiny primary" data-acc-new>+ Tambah Akun</button>
     </div></div>${rows}</div>`;
 }
@@ -161,11 +161,11 @@ function accDetailHtml(a) {
       <div class="acc-det-top">
         <span class="acc-row-ic lg">${meta.icon}</span>
         <div><h2>${escapeHtml(a.name)}</h2><small>${meta.label} · Saldo awal ${txRp(a.opening || 0)}${a.inactive ? ' · Nonaktif' : ''}</small></div>
-        <div class="acc-det-bal ${accBalance(a.id) < 0 ? 'neg' : ''}">${txRp(accBalance(a.id))}</div>
+        <div class="acc-det-bal ${accBalance(a.id) < 0 ? 'neg' : ''}">${accBalance(a.id) < 0 ? '−' : ''}${txRp(accBalance(a.id))}</div>
       </div>
     </div>
     <div class="panel acc-list-card">
-      <div class="tx-list-head"><h2>🧾 Riwayat Transaksi <small>${txs.length} transaksi</small></h2></div>
+      <div class="tx-list-head"><h2>${uiIcon('receipt')} Riwayat Transaksi <small>${txs.length} transaksi</small></h2></div>
       ${txs.length === 0 ? '<p class="muted" style="padding:12px 16px">Belum ada transaksi pada akun ini. Pilih akun ini saat mencatat transaksi di menu Transaksi.</p>'
     : txs.map((t) => {
       const isTr = t.type === 'transfer';
@@ -272,7 +272,9 @@ function handleAccAction(btn) {
     return true;
   }
   if (btn.matches('[data-acc-cancelform]')) { accFormOpen = false; accEditingId = null; renderShell(); return true; }
-  if (btn.matches('[data-acc-transfer]')) { accTransferOpen = true; accFormOpen = false; renderShell(); return true; }
+  if (btn.matches('[data-acc-transfer]')) {
+    if (accActiveList().length < 2) { showToast('Transfer butuh minimal dua akun aktif.'); return true; }
+    accTransferOpen = true; accFormOpen = false; renderShell(); return true; }
   if (btn.matches('[data-acc-canceltransfer]')) { accTransferOpen = false; renderShell(); return true; }
   if (btn.matches('[data-acc-detail]')) { accDetailId = btn.dataset.accDetail; renderShell(); return true; }
   if (btn.matches('[data-acc-back]')) { accDetailId = null; renderShell(); return true; }

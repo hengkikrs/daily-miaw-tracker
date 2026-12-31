@@ -10,12 +10,9 @@ function miawSiteContext() {
     const projs = loadProjects().slice(0, 12).map((p) => `${p.name || p.title} (${p.status || ''})`).join('; ');
     const tasks = loadTasks().slice(0, 15).map((t) => `${t.title}${t.done ? ' ✓' : ''} @${t.project || '-'}`).join('; ');
     const habitLines = [];
-    Object.values(state.years || {}).forEach((yr) => {
-      Object.values(yr.categories || {}).forEach((cat) => {
-        (cat.habits || []).slice(0, 40).forEach((h) => {
-          habitLines.push(`${cat.name || 'kategori'}/${h.name}${h.active === false ? ' (nonaktif)' : ''}`);
-        });
-      });
+    const today = currentTrackingDate();
+    getAllHabits(ensureMonth(today.year, today.monthIndex), true).forEach((h) => {
+      habitLines.push(`${(CATEGORY_CONFIG[h.category] || {}).shortLabel || 'kategori'}/${h.name}${h.active === false ? ' (nonaktif)' : ''}`);
     });
     const habits = [...new Set(habitLines)].slice(0, 25).join('; ');
     return [
@@ -32,11 +29,11 @@ function miawSiteContext() {
 
 function miawBubble(msg) {
   const who = msg.role === 'user' ? 'you' : 'ai';
-  const files = (msg.files && msg.files.length) ? `<span class="miaw-msg-files">📎 ${msg.files.map(escapeHtml).join(', ')}</span>` : '';
+  const files = (msg.files && msg.files.length) ? `<span class="miaw-msg-files">${uiIcon('link')} ${msg.files.map(escapeHtml).join(', ')}</span>` : '';
   const inner = (!msg.content && msg.role === 'assistant')
     ? '<span class="miaw-typing"><i></i><i></i><i></i></span>'
     : (msg.role === 'user' ? escapeHtml(msg.content).replace(/\n/g, '<br/>') : miawSimpleMarkdown(msg.content));
-  const avatar = msg.role === 'assistant' ? '<span class="miaw-avatar">🐱</span>' : '';
+  const avatar = msg.role === 'assistant' ? `<span class="miaw-avatar">${art('cat-peek')}</span>` : '';
   return `<div class="miaw-msg miaw-${who}">${avatar}<div class="miaw-bubble">${files}<div class="miaw-text">${inner}</div></div></div>`;
 }
 
@@ -82,24 +79,24 @@ function renderMiawAIView() {
   const body = miawMessages.length
     ? miawMessages.map(miawBubble).join('')
     : `<div class="miaw-empty">
-         <div class="miaw-empty-avatar">🐱</div>
+         <div class="miaw-empty-avatar">${art('cat-laptop')}</div>
          <b class="miaw-empty-title">MiawAI</b>
          <p>Asisten khusus <strong>website ini</strong>, <strong>Habit</strong>, dan <strong>Goals</strong>.<br/>Tanya cara pakai fitur, minta saran kebiasaan, atau breakdown target — bisa lampirkan file untuk dianalisis.</p>
          <div class="miaw-suggests">
-           <button type="button" class="miaw-suggest" data-miaw-q="Bagaimana cara membuat Goals dan Project di website ini?"><span>🎯</span> Cara pakai Goals &amp; Project</button>
-           <button type="button" class="miaw-suggest" data-miaw-q="Bantu aku bikin rencana kebiasaan pagi yang konsisten"><span>🌅</span> Saran Habit pagi</button>
-           <button type="button" class="miaw-suggest" data-miaw-q="Pecah goalsku jadi target jangka pendek yang realistis"><span>🪜</span> Breakdown Goals</button>
+           <button type="button" class="miaw-suggest" data-miaw-q="Bagaimana cara membuat Goals dan Project di website ini?"><span>${uiIcon('target')}</span> Cara pakai Goals &amp; Project</button>
+           <button type="button" class="miaw-suggest" data-miaw-q="Bantu aku bikin rencana kebiasaan pagi yang konsisten"><span>${uiIcon('sunrise')}</span> Saran Habit pagi</button>
+           <button type="button" class="miaw-suggest" data-miaw-q="Pecah goalsku jadi target jangka pendek yang realistis"><span>${uiIcon('steps')}</span> Breakdown Goals</button>
          </div>
        </div>`;
   const files = miawFiles.length
-    ? `<div class="miaw-files">${miawFiles.map((f, i) => `<span class="miaw-file">📄 ${escapeHtml(f.name)}<button type="button" data-miaw-rmfile="${i}" aria-label="Hapus lampiran">✕</button></span>`).join('')}</div>`
+    ? `<div class="miaw-files">${miawFiles.map((f, i) => `<span class="miaw-file">${uiIcon('file')} ${escapeHtml(f.name)}<button type="button" data-miaw-rmfile="${i}" aria-label="Hapus lampiran">${uiIcon('close')}</button></span>`).join('')}</div>`
     : '';
   return `
     <div class="miaw-layout">
       <section class="panel miaw-panel">
         <div class="miaw-topbar">
           <div class="miaw-brand">
-            <span class="miaw-brand-avatar">🐱</span>
+            <span class="miaw-brand-avatar">${art('cat-peek')}</span>
             <span class="miaw-brand-text"><b>MiawAI</b><small>Website · Habit · Goals</small></span>
           </div>
           <div class="miaw-tools">
@@ -113,7 +110,7 @@ function renderMiawAIView() {
         ${files}
         <div class="miaw-composer">
           <input type="file" id="miawFile" hidden multiple accept=".txt,.md,.csv,.tsv,.json,.log,.html,.js,.xml,.yml,.yaml,text/plain,text/markdown,text/csv,application/json" />
-          <button class="miaw-attach" type="button" data-action="miaw-attach" title="Lampirkan file untuk dianalisis" aria-label="Lampirkan file">📎</button>
+          <button class="miaw-attach" type="button" data-action="miaw-attach" title="Lampirkan file untuk dianalisis" aria-label="Lampirkan file">${uiIcon('link')}</button>
           <input id="miawInput" type="text" placeholder="Tanya seputar website, Habit, atau Goals…" value="${escapeHtml(miawDraft)}" autocomplete="off" />
           <button class="miaw-send" type="button" data-action="miaw-send" ${miawBusy ? 'disabled' : ''} aria-label="Kirim pesan">${miawBusy ? '<span class="miaw-spin"></span>' : '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>'}</button>
         </div>

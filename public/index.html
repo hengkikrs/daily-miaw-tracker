@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
+  <meta name="theme-color" content="#FAF6ED" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Miaw Tracker - Analitik Kebiasaan</title>
   <meta name="description" content="Miaw Tracker — aplikasi tracker personal: kebiasaan, tugas, target, proyek, catatan, dokumen, dan keuangan harian dalam satu dashboard ringkas." />
@@ -43,10 +44,14 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20260919-ui133" />
-  <link rel="stylesheet" href="theme.css?v=20260919-ui133" />
-  <link rel="stylesheet" href="css/habit-copy.css?v=20260919-ui133" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500..700,100&family=Inter:wght@400..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261231-ui140" />
+  <link rel="stylesheet" href="theme.css?v=20261231-ui140" />
+  <link rel="stylesheet" href="css/art.css?v=20261231-ui140" />
+  <link rel="stylesheet" href="css/views.css?v=20261231-ui140" />
+  <link rel="stylesheet" href="css/landing.css?v=20261231-ui140" />
+  <link rel="stylesheet" href="css/habits.css?v=20261231-ui140" />
+  <link rel="stylesheet" href="css/habit-copy.css?v=20261231-ui140" />
   <link rel="icon" href="cat-logo.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="/logo-192.png" />
   <link rel="apple-touch-icon" href="/logo-192.png" />
@@ -59,7 +64,7 @@
 
   <aside id="sidebar" class="sidebar app-shell" aria-label="Navigasi utama">
     <div class="brand">
-      <img class="brand-mark" src="cat-logo.svg" alt="" aria-hidden="true" />
+      <span class="brand-mark" id="brandMark" aria-hidden="true"></span>
       <div class="brand-copy">
         <div class="brand-name">Miaw Tracker</div>
         <p>Jejak harian, mingguan, dan bulanan</p>
@@ -147,21 +152,21 @@
         <span class="nav-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14v4M12 9v9M17 5v13"/></svg>
         </span>
-        <span data-i18n="nav.export">kspor &amp; Laporan</span>
+        <span data-i18n="nav.export">Ekspor &amp; Laporan</span>
       </button>
 
       <button class="nav-item" type="button" data-view="miawai">
         <span class="nav-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
         </span>
-        <span data-i18n="nav.ai">iawAI</span>
+        <span data-i18n="nav.ai">MiawAI</span>
       </button>
 
       <button class="nav-item" type="button" data-view="account">
         <span class="nav-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
         </span>
-        <span data-i18n="nav.account">kun</span>
+        <span data-i18n="nav.account">Akun</span>
       </button>
     </nav>
   </aside>
@@ -204,45 +209,46 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="runtime-config.js?v=20260919-ui133"></script>
-  <script src="js/core/01-config.js?v=20260919-ui133"></script>
-  <script src="js/core/04-utils.js?v=20260919-ui133"></script>
-  <script src="js/core/06b-i18n-dict.js?v=20260919-ui133"></script>
-  <script src="js/core/06-lang.js?v=20260919-ui133"></script>
-  <script src="js/core/07-theme.js?v=20260919-ui133"></script>
-  <script src="js/core/02-runtime-dom.js?v=20260919-ui133"></script>
-  <script src="js/core/05-storage.js?v=20260919-ui133"></script>
-  <script src="js/auth/11-session.js?v=20260919-ui133"></script>
-  <script src="js/core/03-state.js?v=20260919-ui133"></script>
-  <script src="js/auth/13-remote-sync.js?v=20260919-ui133"></script>
-  <script src="js/auth/12-oauth.js?v=20260919-ui133"></script>
-  <script src="js/core/06-toast.js?v=20260919-ui133"></script>
-  <script src="js/core/08-nav.js?v=20260919-ui133"></script>
-  <script src="js/auth/14-auth-ui.js?v=20260919-ui133"></script>
-  <script src="js/core/09-router.js?v=20260919-ui133"></script>
-  <script src="js/modules/habit-analytics.js?v=20260919-ui133"></script>
-  <script src="js/modules/daily-tasks.js?v=20260919-ui133"></script>
-  <script src="js/modules/goals.js?v=20260919-ui133"></script>
-  <script src="js/modules/projects.js?v=20260919-ui133"></script>
-  <script src="js/modules/tasks.js?v=20260919-ui133"></script>
-  <script src="js/modules/schedule.js?v=20260919-ui133"></script>
-  <script src="js/modules/notes.js?v=20260919-ui133"></script>
-  <script src="js/modules/finance-reports-legacy.js?v=20260919-ui133"></script>
-  <script src="js/modules/finance-accounts.js?v=20260919-ui133"></script>
-  <script src="js/modules/finance-savings.js?v=20260919-ui133"></script>
-  <script src="js/modules/finance-budget.js?v=20260919-ui133"></script>
-  <script src="js/modules/finance-transactions.js?v=20260919-ui133"></script>
-  <script src="js/modules/finance-documents.js?v=20260919-ui133"></script>
-  <script src="js/modules/progress.js?v=20260919-ui133"></script>
-  <script src="js/modules/dashboard.js?v=20260919-ui133"></script>
-  <script src="js/modules/miawai.js?v=20260919-ui133"></script>
-  <script src="js/modules/habit-legacy.js?v=20260919-ui133"></script>
-  <script src="js/modules/habit-copy-next.js?v=20260919-ui133"></script>
-  <script src="js/events/20-bind-events.js?v=20260919-ui133"></script>
-  <script src="js/modules/laporan-export.js?v=20260919-ui133"></script>
-  <script src="js/modules/global-search.js?v=20260919-ui133"></script>
-  <script src="js/modules/onboarding.js?v=20260919-ui133"></script>
-  <script src="js/core/22-ux-states.js?v=20260919-ui133"></script>
-  <script src="js/bootstrap/30-init.js?v=20260919-ui133"></script>
+  <script src="runtime-config.js?v=20261231-ui140"></script>
+  <script src="js/core/01-config.js?v=20261231-ui140"></script>
+  <script src="js/core/04-utils.js?v=20261231-ui140"></script>
+  <script src="js/core/06b-i18n-dict.js?v=20261231-ui140"></script>
+  <script src="js/core/06-lang.js?v=20261231-ui140"></script>
+  <script src="js/core/06c-art.js?v=20261231-ui140"></script>
+  <script src="js/core/07-theme.js?v=20261231-ui140"></script>
+  <script src="js/core/02-runtime-dom.js?v=20261231-ui140"></script>
+  <script src="js/core/05-storage.js?v=20261231-ui140"></script>
+  <script src="js/auth/11-session.js?v=20261231-ui140"></script>
+  <script src="js/core/03-state.js?v=20261231-ui140"></script>
+  <script src="js/auth/13-remote-sync.js?v=20261231-ui140"></script>
+  <script src="js/auth/12-oauth.js?v=20261231-ui140"></script>
+  <script src="js/core/06-toast.js?v=20261231-ui140"></script>
+  <script src="js/core/08-nav.js?v=20261231-ui140"></script>
+  <script src="js/auth/14-auth-ui.js?v=20261231-ui140"></script>
+  <script src="js/core/09-router.js?v=20261231-ui140"></script>
+  <script src="js/modules/habit-analytics.js?v=20261231-ui140"></script>
+  <script src="js/modules/daily-tasks.js?v=20261231-ui140"></script>
+  <script src="js/modules/goals.js?v=20261231-ui140"></script>
+  <script src="js/modules/projects.js?v=20261231-ui140"></script>
+  <script src="js/modules/tasks.js?v=20261231-ui140"></script>
+  <script src="js/modules/schedule.js?v=20261231-ui140"></script>
+  <script src="js/modules/notes.js?v=20261231-ui140"></script>
+  <script src="js/modules/finance-reports-legacy.js?v=20261231-ui140"></script>
+  <script src="js/modules/finance-accounts.js?v=20261231-ui140"></script>
+  <script src="js/modules/finance-savings.js?v=20261231-ui140"></script>
+  <script src="js/modules/finance-budget.js?v=20261231-ui140"></script>
+  <script src="js/modules/finance-transactions.js?v=20261231-ui140"></script>
+  <script src="js/modules/finance-documents.js?v=20261231-ui140"></script>
+  <script src="js/modules/progress.js?v=20261231-ui140"></script>
+  <script src="js/modules/dashboard.js?v=20261231-ui140"></script>
+  <script src="js/modules/miawai.js?v=20261231-ui140"></script>
+  <script src="js/modules/habit-legacy.js?v=20261231-ui140"></script>
+  <script src="js/modules/habit-copy-next.js?v=20261231-ui140"></script>
+  <script src="js/events/20-bind-events.js?v=20261231-ui140"></script>
+  <script src="js/modules/laporan-export.js?v=20261231-ui140"></script>
+  <script src="js/modules/global-search.js?v=20261231-ui140"></script>
+  <script src="js/modules/onboarding.js?v=20261231-ui140"></script>
+  <script src="js/core/22-ux-states.js?v=20261231-ui140"></script>
+  <script src="js/bootstrap/30-init.js?v=20261231-ui140"></script>
 </body>
 </html>
