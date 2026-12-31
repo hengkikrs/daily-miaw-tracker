@@ -175,8 +175,9 @@ function getAllHabits(monthData, includeInactive = false) {
 // --- ditambahkan dari app.js (STAGE 2): createHabit, createMonth ---
 
 
-function createHabit(name, categoryKey, year, monthIndex, points = null) {
-  return {
+// when = { time: 'JJ:MM', day }: jam wajib diisi pengguna; day hanya untuk mingguan (0 = Minggu) & bulanan (tanggal).
+function createHabit(name, categoryKey, year, monthIndex, points = null, when = {}) {
+  const habit = {
     id: uid(categoryKey.slice(0, 2)),
     name,
     category: categoryKey,
@@ -185,13 +186,16 @@ function createHabit(name, categoryKey, year, monthIndex, points = null) {
     slots: Array(slotCountFor(categoryKey, year, monthIndex)).fill(false),
     createdAt: Date.now(),
   };
+  if (when.time) habit.time = when.time;
+  if (when.day !== undefined && when.day !== null && when.day !== '') habit.day = Number(when.day);
+  return habit;
 }
 
 function createMonth(year, monthIndex) {
   const categories = {};
   CATEGORY_ORDER.forEach((categoryKey) => {
     categories[categoryKey] = demoSeedEnabled()
-      ? DEFAULT_HABITS[categoryKey].map((name) => createHabit(name, categoryKey, year, monthIndex))
+      ? DEFAULT_HABITS[categoryKey].map((name) => createHabit(name, categoryKey, year, monthIndex, null, { time: DEFAULT_HABIT_TIMES[name] }))
       : [];
   });
   return { categories };

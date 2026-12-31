@@ -123,6 +123,8 @@
 
 .sd-apply { display: grid; gap: 12px; padding: 18px 20px; }
 .sd-apply-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.sd-habit-time { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-sm); font-weight: 600; }
+.sd-habit-time input { min-height: 44px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--panel-raised); color: var(--text); font: inherit; }
 
 /* ---------- Grafik & diagram ---------- */
 .sd-chart { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
@@ -257,7 +259,7 @@
   .sd-tabs .goal-chip, .sd-cats .goal-chip { flex: none; }
   .sd-item { padding-right: 4px; }
   .sd-item:has(.sd-mini, .sd-move, .sd-tag, .sd-item-date, input[type="range"]) .sd-item-text { flex: 1 1 calc(100% - 70px); }
-  .sd-start, .sd-apply-row > button { width: 100%; justify-content: center; }
+  .sd-start, .sd-apply-row > button, .sd-habit-time { width: 100%; justify-content: center; }
   .sd-field-row { flex-wrap: wrap; }
   .sd-field-row > input[type="text"] { flex: 1 1 100%; }
   .sd-add-card { flex-wrap: wrap; }

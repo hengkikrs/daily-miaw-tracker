@@ -443,6 +443,7 @@ function sdApplyHtml(s, m) {
     m.goal ? (goal
       ? `<button type="button" class="secondary-button" data-sd="goto-goal">${uiIcon('target')} ${sdT(['Buka goal', 'Open the goal'])}</button>`
       : `<button type="button" class="primary-button" data-sd="goal">${uiIcon('target')} ${sdT(['Jadikan goal', 'Turn into a goal'])}</button>`) : '',
+    m.habit && !s.habit ? `<label class="sd-habit-time"><span>${sdT(['Jam kebiasaan', 'Habit time'])}</span><input type="time" id="sdHabitTime" /></label>` : '',
     m.habit ? `<button type="button" class="${s.habit ? 'secondary-button' : 'primary-button'}" data-sd="habit">${uiIcon(s.habit ? 'check' : 'heart')} ${s.habit ? sdT(['Sudah jadi kebiasaan', 'Already a habit']) : sdT(['Jadikan kebiasaan harian', 'Turn into a daily habit'])}</button>` : '',
     `<button type="button" class="secondary-button" data-sd="ask">${uiIcon('sparkle')} ${sdT(['Minta saran MiawAI', 'Ask MiawAI'])}</button>`,
     `<button type="button" class="secondary-button" data-sd="done" aria-pressed="${Boolean(s.done)}">${uiIcon(s.done ? 'restore' : 'check')} ${s.done ? sdT(['Buka lagi', 'Reopen']) : sdT(['Tandai selesai', 'Mark as done'])}</button>`,
@@ -524,12 +525,18 @@ function sdMakeHabit() {
     document.getElementById(`sd_${m.habit}`)?.focus();
     return;
   }
+  const time = document.getElementById('sdHabitTime')?.value;
+  if (!habitTime({ time })) {
+    showToast(sdT(['Isi jam kebiasaannya dulu.', 'Set a time for the habit first.']));
+    document.getElementById('sdHabitTime')?.focus();
+    return;
+  }
   const now = currentTrackingDate();
   const daily = ensureMonth(now.year, now.monthIndex).categories.daily;
   if (daily.some((h) => h.name.toLowerCase() === name.toLowerCase())) {
     showToast(sdT(['Kebiasaan itu sudah ada di tab Kebiasaan.', 'That habit is already in the Habits tab.']));
   } else {
-    daily.push(createHabit(name, 'daily', now.year, now.monthIndex));
+    daily.push(createHabit(name, 'daily', now.year, now.monthIndex, null, { time }));
     saveState();
     showToast(sdT(['Kebiasaan harian ditambahkan. Centang di tab Kebiasaan.', 'Daily habit added. Tick it in the Habits tab.']));
   }

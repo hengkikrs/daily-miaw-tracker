@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Miaw Tracker",
+  "short_name": "Miaw Tracker",
+  "description": "Kebiasaan, tugas, goals, proyek, dan catatan dalam satu tempat.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF6ED",
+  "theme_color": "#FAF6ED",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

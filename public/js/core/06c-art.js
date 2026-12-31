@@ -178,6 +178,7 @@ const UI_ICONS = {
   pin: '<path d="M9 4h6l-1 6 3 3H7l3-3-1-6ZM12 13v7"/>',
   archive: '<path d="M4 5h16v4H4V5ZM5 9v10h14V9M10 13h4"/>',
   restore: '<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 21h4"/>',
   clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
   hourglass: '<path d="M7 4h10M7 20h10M8 4c0 5 8 5 8 8s-8 3-8 8M16 4c0 5-8 5-8 8s8 3 8 8"/>',
   calendar: '<path d="M4 6h16v14H4V6ZM4 10h16M8 3v4M16 3v4"/>',

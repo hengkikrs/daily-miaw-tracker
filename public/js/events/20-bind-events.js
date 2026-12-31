@@ -186,6 +186,9 @@ function bindEvents() {
   const helpBtn = event.target.closest('[data-help]');
   if (helpBtn) { handleTabHelp(helpBtn); return; }
 
+  const remindBtn = event.target.closest('[data-remind]');
+  if (remindBtn) { handleReminder(remindBtn); return; }
+
   const sdBtn = event.target.closest('[data-sd]');
   if (sdBtn && handleSelfDevAction(sdBtn)) return;
 
@@ -269,6 +272,7 @@ function bindEvents() {
 
     if (action === 'rename-habit') renameHabit(category, habitId);
     if (action === 'edit-points') editHabitPoints(category, habitId);
+    if (action === 'edit-time') openHabitTime(category, habitId);
     if (action === 'toggle-active') toggleActive(category, habitId);
     if (action === 'delete-habit') deleteHabit(category, habitId);
     if (action === 'reset-month') resetMonthChecks();
@@ -342,6 +346,7 @@ function bindEvents() {
   });
 
   dom.content.addEventListener('change', (event) => {
+    if (event.target.matches('#habitForm [name="category"]')) { habitFormCategory(event.target.form); return; }
     const habitYearSel = event.target.closest('#habitPeriodYear');
     if (habitYearSel) {
       habitSetPeriod(Number(habitYearSel.value), habitPeriod().monthIndex);
@@ -547,6 +552,8 @@ function bindEvents() {
       return;
     }
     if (event.target.id === 'habitForm') addHabit(event.target);
+    if (event.target.id === 'habitTimeForm') saveHabitTime(event.target);
+    if (event.target.id === 'habitTimesForm') saveHabitTimes(event.target);
     if (event.target.id === 'accountProfileForm') updateAccountProfile(event.target);
     if (event.target.id === 'accountPasswordForm') changeAccountPassword(event.target);
   });

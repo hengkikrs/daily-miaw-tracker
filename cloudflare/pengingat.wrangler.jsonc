@@ -1,0 +1,10 @@
+{
+  // Pasang ulang: npx wrangler deploy --config cloudflare/pengingat.wrangler.jsonc
+  // Rahasia VAPID_PRIVATE (JWK P-256) dipasang sekali lewat `wrangler secret put` dan tidak disimpan di repo.
+  // Menggantinya membuat semua HP harus menyalakan pengingat lagi.
+  "name": "miaw-pengingat",
+  "main": "pengingat-worker.js",
+  "compatibility_date": "2026-12-01",
+  "triggers": { "crons": ["* * * * *"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "miaw-pengingat", "database_id": "DIISI_SAAT_DIPASANG" }]
+}

@@ -74,6 +74,7 @@ Handler aksi yang dipanggil dari dispatch (20 handler, 23 section):
 | `handleSelfDevAction` (termasuk timer lewat `handlePomoAction`), `handleSelfDevSubmit`, `handleSelfDevInput`, `handleSelfDevChange` (`data-sd*`) | `js/modules/self-dev.js` |
 | `handleTabHelp` (`data-help`) | `js/modules/tab-help.js` |
 | `handleBackupAction`, `handleBackupFile` (`data-backup`, `#backupFile`) | `js/modules/backup.js` |
+| `handleReminder` (`data-remind`), `openHabitTime` (`data-action="edit-time"`), `saveHabitTime`, `saveHabitTimes`, `habitFormCategory` | `js/modules/reminders.js` |
 | handler auth (login/OTP/logout, `data-auth-action`) | `js/auth/14-auth-ui.js` |
 
 Selain `data-action`, dispatch mengenali awalan khusus: `data-daily-*`, `data-task-*`, `data-jadwal-*`, `data-goal-*`, `data-proj-*`, `data-note-*`, `data-sv-*`, `data-bud-*`, `data-tx-*` (termasuk alias ringkas `data-l`), `data-doc-*`, `data-rep-*`, `data-lap-*`, `data-dash-go`, `data-progress-tab`, `data-focus-live`, `data-auth-action`.

@@ -397,6 +397,8 @@ function renderHabitsTab(year, monthIndex) {
 
   return `
     <div class="month-layout current-habits-view">
+      ${remindPanelHtml()}
+      ${habitTimesFormHtml(monthData, year, monthIndex)}
       ${habitPeriodStripHtml()}
 
       <section class="panel control-panel">
@@ -413,6 +415,7 @@ function renderHabitsTab(year, monthIndex) {
             <span>Nama kebiasaan</span>
             <input name="name" type="text" maxlength="80" placeholder="Tambah kebiasaan baru" autocomplete="off" required />
           </label>
+          ${habitWhenFields()}
           <label class="habit-points-field">
             <span>Poin (opsional)</span>
             <input name="points" type="number" min="1" max="100" step="1" placeholder="Otomatis" title="Makin besar poinnya, makin besar pengaruhnya ke persentase" />
@@ -428,6 +431,7 @@ function renderHabitsTab(year, monthIndex) {
       ${renderHabitSection('weekly', monthData, year, monthIndex, null, focusDayIndex)}
       ${renderHabitSection('specificWeekly', monthData, year, monthIndex, null, focusDayIndex)}
       ${renderHabitSection('monthly', monthData, year, monthIndex, null, focusDayIndex)}`}
+      ${habitTimeDialog()}
     </div>
   `;
 }

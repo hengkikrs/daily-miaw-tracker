@@ -863,6 +863,9 @@ async function logoutAuth() {
   }
   const unsent = canSyncRemote() && syncHasLocalChanges();
 
+  // Pengingat tidak boleh terus muncul di perangkat yang akunnya sudah keluar.
+  await withTimeout(remindStop().catch((error) => console.warn(error)), 8000);
+
   try {
     const token = authSession?.access_token;
     // scope=local: hanya perangkat ini yang keluar, perangkat lain tetap masuk
@@ -993,6 +996,8 @@ async function confirmAccountDeletion() {
     showToast('Akun belum terhapus karena server tidak merespons. Coba lagi sebentar lagi.');
     return;
   }
+
+  await withTimeout(remindStop(true).catch((error) => console.warn(error)), 8000);
 
   // Jangan sampai simpan otomatis menulis ulang data yang baru dihapus.
   if (remoteSyncRunning) await withTimeout(remoteSyncRunning, 8000);

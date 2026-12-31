@@ -37,7 +37,7 @@ Helper validasi password (murni, tanpa state): `evaluatePassword` (L1136), `allP
 ## Perilaku penting (ui150)
 - **Lupa password:** tautan email membuka `#access_token=…&type=recovery` → `consumeOAuthHash()` mengambil data user → layar "Buat password baru" (`authMode='new-password'`, sesi ditahan di `authRecovery`) → `submitNewPassword()`. Tautan kedaluwarsa kembali ke form reset. `redirect_to` harus terdaftar di Supabase (Auth → URL Configuration); alamatnya sama dengan login Google.
 - **Refresh sesi:** satu permintaan dalam satu waktu; sesi dari tab lain dipakai ulang; hanya penolakan 4xx yang mengakhiri sesi, internet putus tidak.
-- **Keluar:** `scope=local`, perangkat lain tetap masuk.
+- **Keluar:** `scope=local`, perangkat lain tetap masuk. Pengingat di perangkat ini ikut dihentikan (`remindStop`).
 - **Hapus akun:** berhenti dengan pesan bila `api/schedule-deletion` gagal; data tidak dihapus sebelum penghapusan terjadwal.
 
 ## Server-side (`api/`) — jangan ubah tanpa approval
@@ -45,6 +45,7 @@ Helper validasi password (murni, tanpa state): `evaluatePassword` (L1136), `allP
 |---|---|
 | `api/lookup-user.js` | `GET /api/lookup-user?u=<username>` → `{email}`; rate-limited; service key tidak pernah ke browser |
 | `api/miawai-chat.js` | Proxy chat AI (whitelist model; system prompt scope tracker) → Worker `cloudflare/miawai-worker.js` |
+| `api/push.js` | Pengingat kebiasaan: `sync`/`test`/`off` perlu token login, `check` memakai token bertanda tangan → Worker `cloudflare/pengingat-worker.js` |
 | `api/schedule-deletion.js` | `POST {userId}` menandai `deletion_requested_at`; purge akun kedaluwarsa (24 jam) via admin delete |
 
 ## Aturan refactor

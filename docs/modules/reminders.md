@@ -1,0 +1,39 @@
+# Pengingat kebiasaan
+
+## Purpose
+Tiap kebiasaan punya jam. Saat jamnya tiba, notifikasi muncul di HP walau aplikasi tertutup. Tombol **Selesai** di notifikasi mencentang kebiasaan tanpa membuka aplikasi.
+
+## Main files
+| File | Isi |
+|---|---|
+| `public/js/modules/reminders.js` | jam kebiasaan (form, dialog, daftar yang belum punya jam), panel pengingat, kirim jadwal, terapkan centang |
+| `public/sw.js` | service worker: tampilkan notifikasi, tombol Selesai, antrean saat internet putus. Tidak menyimpan halaman (tanpa cache) |
+| `public/manifest.webmanifest`, `public/icons/` | supaya bisa dipasang di layar HP (wajib untuk iPhone) |
+| `api/push.js` | jembatan: memeriksa login Supabase, meneruskan ke Worker dengan token OIDC Vercel |
+| `cloudflare/pengingat-worker.js` | jadwal tiap menit (cron), kirim Web Push, menampung centang |
+| `cloudflare/pengingat-schema.sql`, `pengingat.wrangler.jsonc` | tabel D1 dan konfigurasi Worker |
+
+## Alur
+1. `remindTurnOn()` meminta izin, mendaftarkan browser, lalu `sync` mengirim alamat notifikasi + jadwal (`remindPlan()`).
+2. Worker menghitung `next_at` tiap pengguna. Cron tiap menit: `queueDue` (yang jamnya tiba masuk `outbox`) → `sendQueue` (enkripsi RFC 8291, tanda tangan VAPID).
+3. Tombol Selesai: `sw.js` mengirim `check` dengan token bertanda tangan (tanpa login). Worker menyimpannya di tabel `checks`; **data utama di Supabase tidak pernah ditulis dari sini**.
+4. Aplikasi mengambil `checks` saat dibuka atau kembali terlihat (`remindPull`), mencentang lewat `saveState()` biasa, dan baru meminta server menghapusnya (`ack`) setelah data utama tersimpan.
+
+## Bentuk data
+- `habit.time` = `"JJ:MM"`, `habit.day` = 0–6 (0 = Minggu) untuk mingguan, 1–31 untuk bulanan. Harian tidak memakai `day`. Keduanya tambahan, kebiasaan lama tanpa jam tetap sah tetapi tidak diingatkan.
+- `state.remindOn` = ada perangkat yang memakai pengingat, jadi perangkat lain ikut mengirim perubahan jadwal.
+- `monthData.emptied` = bulan sengaja dikosongkan (beda dengan bulan baru yang belum diisi).
+- `miaw-tracker.reminders.v1` (per akun) = perangkat ini menyalakan pengingat.
+
+## Aturan jadwal
+- Mingguan dihitung per 7 tanggal seperti di tabel. Minggu terakhir yang terpotong diingatkan pada tanggal penutup bulan.
+- Tanggal 29–31 di bulan pendek jatuh pada hari terakhir.
+- Bulan baru yang belum diisi memakai daftar bulan terakhir. Centang pertamanya menyalin seluruh daftar ke bulan itu (`habitFillFromPrev`).
+- Yang sudah dicentang tidak diingatkan. Pengingat yang terlambat lebih dari 3 jam dilewati.
+
+## Known risks
+- **iPhone:** butuh iOS 16.4+ dan aplikasi dipasang di Layar Utama. Safari tidak menampilkan tombol di notifikasi web, jadi notifikasinya diketuk lalu muncul layar satu ketukan (`remindShowOpened`).
+- Paket gratis Cloudflare: 50 panggilan keluar per jalan, jadi paling banyak 40 notifikasi per menit (`SEND_LIMIT`). Sisanya dikirim menit berikutnya.
+- `VAPID_PRIVATE` diganti = semua perangkat harus menyalakan pengingat lagi.
+- Nama kebiasaan dan jamnya tersimpan di D1. Dihapus saat akun dihapus (`off` + `all`).
+- Worker hanya menghubungi layanan push resmi (`PUSH_HOSTS`).

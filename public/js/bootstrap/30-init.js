@@ -17,6 +17,7 @@ async function init() {
   renderShell();
   if (APP_LANG === 'en') translateDom();
   await hydrateRemoteState();
+  remindInit(); // pengingat kebiasaan (lihat js/modules/reminders.js)
   // Tutorial pop-up: muncul sekali per akun (lihat js/modules/onboarding.js)
   maybeStartOnboarding();
 }

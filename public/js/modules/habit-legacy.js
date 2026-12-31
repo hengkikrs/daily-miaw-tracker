@@ -41,6 +41,7 @@ function renderMonth(year, monthIndex) {
             <span>Nama kebiasaan</span>
             <input name="name" type="text" maxlength="80" placeholder="Tambah kebiasaan baru" autocomplete="off" required />
           </label>
+          ${habitWhenFields()}
           <label class="habit-points-field">
             <span>Poin</span>
             <input name="points" type="number" min="1" max="100" step="1" placeholder="Auto" />
@@ -170,6 +171,7 @@ function renderHabitRow(habit, categoryKey, year, monthIndex, slotIndexes, focus
           ${habitArt(habit.name, 'habit-art')}
           <strong>${escapeHtml(habit.name)}</strong>
           <span class="habit-meta">${config.shortLabel} - ${statusLabel}</span>
+          ${habitTimeChip(habit, categoryKey)}
         </div>
       </th>
       <td class="points-col">
@@ -285,11 +287,18 @@ function addHabit(form) {
   const name = String(data.get('name') || '').trim();
   const points = normalizeHabitPoints(data.get('points')) || suggestHabitPoints(name, categoryKey);
 
+  const when = { time: data.get('time'), day: data.get('day') };
+
   if (!CATEGORY_CONFIG[categoryKey] || !name) return;
+  if (!habitTime(when)) {
+    showToast(sdT(['Isi jam kebiasaannya dulu.', 'Set a time for the habit first.']));
+    form.elements.time?.focus();
+    return;
+  }
 
   const hp = habitPeriod();
   const monthData = ensureMonth(hp.year, hp.monthIndex);
-  monthData.categories[categoryKey].push(createHabit(name, categoryKey, hp.year, hp.monthIndex, points));
+  monthData.categories[categoryKey].push(createHabit(name, categoryKey, hp.year, hp.monthIndex, points, when));
   form.reset();
   saveState();
   renderShell();
@@ -365,6 +374,8 @@ function deleteHabit(categoryKey, habitId) {
   if (!askConfirm(`Hapus "${habit.name}" dari ${MONTHS[hp.monthIndex]} ${hp.year}?`)) return;
 
   monthData.categories[categoryKey] = monthData.categories[categoryKey].filter((item) => item.id !== habitId);
+  // sengaja dikosongkan, bukan bulan baru yang belum diisi (lihat remindPlan di reminders.js)
+  if (!getAllHabits(monthData, true).length) monthData.emptied = true;
   saveState();
   renderShell();
   showToast('Kebiasaan dihapus.');

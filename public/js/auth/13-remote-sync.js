@@ -169,6 +169,7 @@ function syncWithRemote() {
     .then(() => {
       remoteSyncFailed = false;
       remoteSyncedAt = Date.now();
+      remindAfterSync();
     })
     .catch((error) => {
       console.warn(error);
@@ -338,6 +339,7 @@ function sendPendingBeforeHide() {
 function handlePageHidden() {
   if (!canSyncRemote()) return;
   sendPendingBeforeHide();
+  remindBeforeHide();
   if (syncHasLocalChanges()) syncWithRemote();
 }
 
@@ -345,6 +347,7 @@ function handlePageHidden() {
 function handlePageActive() {
   if (!canSyncRemote() || document.visibilityState === 'hidden') return;
   if (remoteSyncFailed || Date.now() - remoteSyncedAt > REMOTE_REFRESH_MS || syncHasLocalChanges()) syncWithRemote();
+  remindPull();
 }
 
 // Dipakai saat keluar/hapus akun: hentikan semua pekerjaan sinkronisasi.

@@ -28,6 +28,7 @@ scopedKey(key) = authSession?.user?.id ? `${key}:${authSession.user.id}` : key
 | `miaw-tracker.daily-tasks.v1.routines` | daftar rutinitas kustom (dibuat hanya setelah user mengubah daftar) | Daily Tasks |
 | `miaw-tracker.selfdev.v1` | lembar metode Pengembangan Diri: `{ id, method, title, data, done, createdAt, updated }` | Self Dev |
 | `miaw-tracker.pomodoro.v1` | timer Pomodoro yang sedang berjalan; hanya di perangkat ini, tidak ikut sinkron | Self Dev |
+| `miaw-tracker.reminders.v1` | perangkat ini menyalakan pengingat; hanya di perangkat ini, tidak ikut sinkron | Reminders |
 | `miaw-tracker.sync-base.v1` (+`.rev`) | catatan versi server terakhir, untuk menggabungkan data antar perangkat | core/sync-merge |
 | `miaw-tracker.theme` | tema terang/gelap (**tidak** di-scope) | core/theme |
 | `miaw-tracker.auth-session.v1` | sesi Supabase (**tidak** di-scope) | auth/session |
@@ -35,7 +36,7 @@ scopedKey(key) = authSession?.user?.id ? `${key}:${authSession.user.id}` : key
 | `miaw-tracker.oauth-verifier.v1` | PKCE verifier saat alur Google | auth/oauth |
 | `miaw-tracker.username-map.v1` | peta username → email (login username instan) | auth |
 
-`DATA_STORE_KEYS` = 12 kunci (termasuk 2 kunci `sync-base`): `state.v1`, `jadwal.v1`, `tasks.v1`, `goals.v1`, `miaw-tracker.projects.v1` (varian lama), `proj-tracker.projects.v1`, `notes.v1`, `daily-tasks.v1`, `daily-tasks.v1.routines`, `daily-tasks.v1.log` — semuanya ikut `migrateLegacyStores()` dan `removeUserDataFor()` (terverifikasi audit 2026-09-19).
+`DATA_STORE_KEYS` = 15 kunci (termasuk 2 kunci `sync-base`, `selfdev.v1`, `pomodoro.v1`, `reminders.v1`): `state.v1`, `jadwal.v1`, `tasks.v1`, `goals.v1`, `miaw-tracker.projects.v1` (varian lama), `proj-tracker.projects.v1`, `notes.v1`, `daily-tasks.v1`, `daily-tasks.v1.routines`, `daily-tasks.v1.log` — semuanya ikut `migrateLegacyStores()` dan `removeUserDataFor()` (terverifikasi audit 2026-09-19).
 
 ## Baca/tulis state
 - `loadState()` (L437): parse `scopedKey(STORAGE_KEY)`; valid bila `schemaVersion === SCHEMA_VERSION (1)` **dan** ada `years`; jika tidak → `createFreshState()`.
@@ -45,6 +46,7 @@ scopedKey(key) = authSession?.user?.id ? `${key}:${authSession.user.id}` : key
 - `applyStoresPayload(stores)` (L483): menulis balik store-store tersebut via `scopedKey`.
 - Store terpisah per modul: `loadDailyTasks/saveDailyTasks`, `loadJadwalEvents/saveJadwalEvents`, `loadTasks/saveTasks`, `loadGoals/saveGoals`, `loadProjects/saveProjects`, `loadNotes/saveNotes`.
 - `state.helpClosed` (daftar tab yang penjelasannya sudah ditutup) dan `state.hideStart` (kartu "Mulai dari sini" disembunyikan) hidup di `state` inti.
+- Kebiasaan punya `time` dan `day`, dan `state.remindOn` menandai pengingat dipakai (lihat `docs/modules/reminders.md`).
 - Dokumen (`ensureDocStore`) tidak memakai kunci sendiri: sub-store-nya hidup di dalam `state` lalu ikut `saveState()`.
 - Data keuangan lama (`state.transactions`, `state.accounts`, `state.budgets`, `state.savings`, `state.savingsTx`, `state.repHist`, `goal.savingsId`) tidak dibaca lagi sejak ui150, tetapi tetap ikut tersimpan & tersinkron. Menghapusnya perlu persetujuan pemilik.
 

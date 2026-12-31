@@ -96,6 +96,7 @@ async function habitCopyExecute() {
     categoryKey: habit.category,
     name: habit.name,
     points: habit.points,
+    when: { time: habit.time, day: habit.day },
     active: habit.active,
     isDuplicate: existingNames.has(`${habit.category}::${habit.name.toLowerCase()}`),
   }));
@@ -127,7 +128,7 @@ async function habitCopyExecute() {
       return;
     }
     targetMonthData.categories[item.categoryKey].push(
-      createHabit(item.name, item.categoryKey, target.year, target.monthIndex, item.points),
+      createHabit(item.name, item.categoryKey, target.year, target.monthIndex, item.points, item.when),
     );
     // createHabit selalu active:true — pulihkan status paused bila sumbernya dijeda.
     const created = targetMonthData.categories[item.categoryKey][
@@ -163,18 +164,24 @@ function habitCopyPrevSource(year, monthIndex) {
   return null;
 }
 
-// Bulan masih kosong → isi dari bulan terakhir, tanpa centang.
-function habitCopyFromPrev(year, monthIndex) {
+// Bulan masih kosong → isi dari bulan terakhir, tanpa centang. Penyimpanannya diurus pemanggil.
+function habitFillFromPrev(year, monthIndex) {
   const prev = habitCopyPrevSource(year, monthIndex);
-  if (!prev) return;
+  if (!prev) return null;
   const target = ensureMonth(year, monthIndex);
   prev.habits.forEach((habit) => {
     const list = target.categories[habit.categoryKey];
     if (list.some((x) => x.name.toLowerCase() === habit.name.toLowerCase())) return;
-    const created = createHabit(habit.name, habit.categoryKey, year, monthIndex, habit.points);
+    const created = createHabit(habit.name, habit.categoryKey, year, monthIndex, habit.points, { time: habit.time, day: habit.day });
     created.active = habit.active;
     list.push(created);
   });
+  return prev;
+}
+
+function habitCopyFromPrev(year, monthIndex) {
+  const prev = habitFillFromPrev(year, monthIndex);
+  if (!prev) return;
   saveState();
   showToast(`${prev.habits.length} kebiasaan disalin dari ${MONTHS[prev.monthIndex]} ${prev.year}.`);
   renderShell();

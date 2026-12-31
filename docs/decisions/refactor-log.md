@@ -183,3 +183,15 @@ Bug yang perlu diingat:
 Permintaan pemilik. Kredit b.ai habis sehingga MiawAI selalu gagal. Vercel AI Gateway dicoba lebih dulu, tetapi jatah gratisnya baru bisa dipakai setelah kartu didaftarkan (`customer_verification_required`). Dipilih Cloudflare Workers AI: tanpa kartu, isi chat tidak disimpan dan tidak dipakai melatih model. Rincian: `docs/modules/miawai.md`.
 
 `BAI_API_KEY` di Vercel tidak dipakai lagi. System prompt diperbarui: bagian Finance dihapus, metode pengembangan diri ditambahkan.
+
+## ui162 — jam kebiasaan dan pengingat di HP (2026-12-31)
+
+Permintaan pemilik: tiap kebiasaan wajib punya jam, notifikasi muncul di HP, dan bisa dicentang tanpa membuka aplikasi. Rincian: `docs/modules/reminders.md`.
+
+Baru: `reminders.js`, `sw.js`, `manifest.webmanifest`, `icons/`, `api/push.js`, `cloudflare/pengingat-*`. Kunci baru `reminders.v1` serta kolom `habit.time`, `habit.day`, `state.remindOn`, `monthData.emptied` bersifat tambahan, tidak perlu migrasi.
+
+Keputusan:
+- Cron ada di Cloudflare karena pengingat perlu diperiksa tiap menit dan akun Cloudflare sudah dipakai MiawAI.
+- Centang dari notifikasi dititipkan di tabel terpisah, bukan ditulis langsung ke Supabase. Menulis snapshot dari server bisa menimpa suntingan yang sedang berjalan (akar masalah ui150).
+- Service worker tidak menyimpan halaman, supaya versi lama tidak pernah tertahan di HP.
+- Kebiasaan lama tanpa jam tidak dikunci. Daftarnya ditampilkan di atas halaman Kebiasaan sampai jamnya diisi.
