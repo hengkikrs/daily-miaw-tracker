@@ -31,7 +31,7 @@ const LAP_SECTIONS = [
 const LAP_MODE_LABEL = { bulan: 'Bulan ini', tiga: '3 bulan', tahun: 'Tahun ini' };
 let lapPeriodMode = 'bulan';
 let lapSections = new Set(LAP_SECTIONS.map((s) => s.key));
-let lapAiModel = 'qwen3.8-flash';
+let lapAiModel = 'gemma-4-26b';
 let lapAiText = '';
 let lapAiMeta = null;
 let lapAiBusy = false;

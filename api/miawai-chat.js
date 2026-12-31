@@ -1,15 +1,23 @@
-// MiawAI chat proxy — server-side only so the b.ai key never reaches the browser.
-// POST { model, messages:[{role,content}] } -> OpenAI-style chat completion (non-stream).
-// Only whitelisted models are allowed; the scope system prompt is enforced here too.
+// MiawAI chat proxy lewat Vercel AI Gateway (jatah gratis bulanan, tanpa kartu yang ditagih).
+// POST { model, messages:[{role,content}] } -> { reply, model }.
+// Autentikasi memakai token OIDC yang dikirim Vercel ke setiap function, jadi tidak ada kunci
+// yang perlu disimpan. AI_GATEWAY_API_KEY hanya dipakai bila diisi (misalnya di luar Vercel).
 
-const ALLOWED = new Set(['glm-5.3-flash', 'deepseek-v4-flash', 'qwen3.8-flash']);
-const BASE = 'https://api.b.ai/v1';
+// Hanya model yang termasuk paket gratis: https://vercel.com/ai-gateway/models?freeTier=true
+const MODELS = {
+  'gemma-4-26b': 'google/gemma-4-26b-a4b-it',
+  'glm-4.7-flash': 'zai/glm-4.7-flash',
+  'qwen3.7-flash': 'alibaba/qwen3.7-flash',
+};
+const DEFAULT_MODEL = 'gemma-4-26b';
+const BASE = 'https://ai-gateway.vercel.sh/v1';
 
 const SYSTEM_PROMPT = [
-  'Kamu adalah MiawAI, asisten internal website tracker personal (Daily Task, Habit, Goals, Project).',
-  'Topik yang boleh kamu bahas HANYA yang berkaitan dengan: (1) penggunaan website tracker ini — fitur Goals, Project, Task, Subtask, Habit, Progress, Daily Task, jadwal, catatan, dokumen, akun, dan menu Laporan; (2) Habit: pembentukan kebiasaan, konsistensi, rutinitas, tracking kebiasaan harian; (3) Goals: penetapan target, jangka pendek/menengah/panjang, perencanaan goal, hubungan Goals->Project->Task; (4) Laporan/report: menyusun, meringkas, dan menganalisis laporan dari DATA TRACKER USER SENDIRI — Activity (Daily Task & Jadwal), Goals & Habit, Organization (Catatan & Dokumen), dan Finance (Transaksi, Budget, Tabungan) — termasuk temuan, pola, dan rekomendasi aksi berdasarkan angka yang dikirimkan.',
-  'Jika permintaan user di luar topik-topik itu (misal coding umum, resep, kesehatan, nasihat investasi/keuangan di luar data tracker, curhat, dsb.), JAWAB SINGKAT dalam bahasa Indonesia bahwa kamu hanya bisa membantu seputar website ini, Habit, dan Goals, lalu minta user mengetik ulang pertanyaannya sesuai konteks tersebut. Jangan jawab topik di luar lingkup meski kamu bisa.',
-  'Jawab dalam bahasa Indonesia, ringkas, actionable. Gunakan konteks data user bila diberikan.',
+  'Kamu adalah MiawAI, asisten di dalam website Miaw Tracker (tracker kegiatan, kebiasaan, goals, dan pengembangan diri).',
+  'Topik yang boleh kamu bahas HANYA: (1) cara memakai website ini: Dashboard, Kegiatan Harian, Jadwal, Goals, Proyek, Tugas Proyek, Kebiasaan, Pengembangan Diri, Catatan, Dokumen, Ekspor & Laporan, Akun; (2) kebiasaan: membentuk rutinitas dan menjaga konsistensi; (3) goals: menetapkan target dan memecahnya menjadi langkah, proyek, dan tugas; (4) metode pengembangan diri dan produktivitas, misalnya Pareto, Pomodoro, Ishikawa, 5 Mengapa, Matriks Eisenhower, SMART, WOOP: bantu memilih metode dan mengisinya; (5) laporan: meringkas dan menganalisis DATA TRACKER USER SENDIRI, termasuk pola dan saran berdasarkan angka yang dikirimkan.',
+  'Jika permintaan di luar topik itu (misalnya coding umum, resep, diagnosis kesehatan, nasihat investasi), jawab singkat bahwa kamu hanya bisa membantu seputar website ini, kebiasaan, goals, dan pengembangan diri, lalu minta user mengetik ulang pertanyaannya sesuai topik itu.',
+  'Pakai data user hanya bila diberikan. Jangan mengarang data, angka, menu, atau tombol yang tidak kamu ketahui.',
+  'Jawab dalam bahasa Indonesia yang sederhana, ringkas, dan bisa langsung dikerjakan. Jangan memakai tabel.',
 ].join('\n');
 
 function json(res, code, obj) {
@@ -17,17 +25,20 @@ function json(res, code, obj) {
   res.end(JSON.stringify(obj));
 }
 
-function authHeaders(key) {
-  const H = { 'Content-Type': 'application/json' };
-  H.Authorization = 'Bearer ' + key;
-  return H;
+// Pesan untuk pengguna. Rincian asli hanya masuk log server.
+function upstreamError(res, status, detail) {
+  console.error('miawai upstream', status, String(detail).slice(0, 500));
+  if (status === 429) return json(res, 429, { error: 'too_many_requests' });
+  if (status === 402) return json(res, 503, { error: 'Jatah AI gratis bulan ini sudah habis. MiawAI aktif lagi setelah jatahnya diperbarui.' });
+  if (status === 401 || status === 403) return json(res, 503, { error: 'MiawAI belum aktif di server. Pemilik website perlu memeriksa pengaturan AI Gateway di Vercel.' });
+  return json(res, 502, { error: 'upstream_error' });
 }
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'method_not_allowed' });
 
-  const K = process.env.BAI_API_KEY;
-  if (!K) return json(res, 500, { error: 'unconfigured' });
+  const key = process.env.AI_GATEWAY_API_KEY || req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN;
+  if (!key) return upstreamError(res, 401, 'token AI Gateway tidak ada');
 
   let body = '';
   req.on('data', (c) => { body += c; if (body.length > 200000) req.destroy(); });
@@ -36,8 +47,8 @@ export default async function handler(req, res) {
   let payload;
   try { payload = JSON.parse(body || '{}'); } catch (e) { return json(res, 400, { error: 'bad_json' }); }
 
-  const model = String(payload.model || '');
-  if (!ALLOWED.has(model)) return json(res, 400, { error: 'model_not_allowed' });
+  // Tab lama masih bisa mengirim nama model lama, jadi nama yang tidak dikenal memakai model utama.
+  const model = Object.hasOwn(MODELS, payload.model) ? payload.model : DEFAULT_MODEL;
 
   const msgs = Array.isArray(payload.messages) ? payload.messages : [];
   const clean = msgs
@@ -57,41 +68,37 @@ export default async function handler(req, res) {
   globalThis.__miawRate.set(ip, hits);
 
   try {
-    const send = (maxTok) => fetch(BASE + '/chat/completions', {
+    const upstream = await fetch(BASE + '/chat/completions', {
       method: 'POST',
-      headers: authHeaders(K),
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
       body: JSON.stringify({
-        model,
+        model: MODELS[model],
         messages: [{ role: 'system', content: SYSTEM_PROMPT }].concat(clean),
         temperature: 0.6,
-        max_tokens: maxTok,
+        max_tokens: 1200,
+        reasoning: { enabled: false },
+        providerOptions: {
+          gateway: {
+            // Model gratis kadang penuh: dua model lain menjadi cadangan.
+            models: Object.keys(MODELS).filter((id) => id !== model).map((id) => MODELS[id]),
+            // Isi chat memuat data pribadi, jadi hanya penyedia yang tidak melatih model dengannya.
+            disallowPromptTraining: true,
+          },
+        },
       }),
       signal: AbortSignal.timeout(60000),
     });
-    let upstream = await send(900);
-    let text = await upstream.text();
-    // b.ai menagih upfront per max_tokens — fallback ke budget kecil saat kredit menipis
-    if (!upstream.ok && /credit insufficient/i.test(text)) {
-      upstream = await send(250);
-      text = await upstream.text();
-    }
+    const text = await upstream.text();
+    if (!upstream.ok) return upstreamError(res, upstream.status, text);
     let data = null;
-    try { data = text.trim() ? JSON.parse(text) : null; } catch (e) { /* ignore */ }
-    if (!upstream.ok) {
-      let msg = (data && data.error && data.error.message) || 'upstream_error';
-      if (/credit insufficient/i.test(msg)) msg = 'Kredit b.ai tidak mencukupi untuk request ini — kurangi panjang pesan atau isi ulang kredit provider.';
-      return json(res, 502, { error: msg });
-    }
-    const ch = data && data.choices && data.choices[0];
-    const msgOut = ch && ch.message;
-    let reply = msgOut && (msgOut.content || '').trim();
-    if (!reply && msgOut && msgOut.reasoning_content) {
-      // model reasoning-only (content kosong karena max_tokens terpotong) — pakai potongan akhir reasoning
-      reply = String(msgOut.reasoning_content).trim();
-    }
-    if (typeof reply !== 'string' || !reply) return json(res, 502, { error: 'empty_upstream_response' });
-    return json(res, 200, { reply, model });
+    try { data = JSON.parse(text); } catch (e) { /* ditangani di bawah */ }
+    const message = data && data.choices && data.choices[0] && data.choices[0].message;
+    const reply = String((message && message.content) || '').trim();
+    if (!reply) return upstreamError(res, 502, 'jawaban kosong: ' + text);
+    const used = Object.keys(MODELS).find((id) => MODELS[id] === data.model) || model;
+    return json(res, 200, { reply, model: used });
   } catch (err) {
+    console.error('miawai', err && err.name);
     return json(res, 504, { error: 'timeout' });
   }
 }

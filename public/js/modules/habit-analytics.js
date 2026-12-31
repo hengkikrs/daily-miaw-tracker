@@ -434,12 +434,13 @@ function renderHabitsTab(year, monthIndex) {
 
 /* ============ MODUL MiawAI (asisten seputar website, Habit & Goals) ============ */
 const MIAW_MODELS = [
-  { id: 'glm-5.3-flash', label: 'GLM 5.3 Flash' },
-  { id: 'deepseek-v4-flash', label: 'DeepSeek V4 Flash' },
-  { id: 'qwen3.8-flash', label: 'Qwen 3.8 Flash' },
+  // Harus sama dengan MODELS di api/miawai-chat.js (semuanya paket gratis).
+  { id: 'gemma-4-26b', label: 'Gemma 4' },
+  { id: 'glm-4.7-flash', label: 'GLM 4.7 Flash' },
+  { id: 'qwen3.7-flash', label: 'Qwen 3.7 Flash' },
 ];
 const MIAW_FILE_MAX = 60000; // chars per file sent to model
-let miawModel = 'glm-5.3-flash';
+let miawModel = 'gemma-4-26b';
 let miawMessages = [];   // {role, content, files?:[names]} — sesi ini saja; refresh = obrolan baru
 let miawBusy = false;
 let miawFiles = [];       // {name, text} terlampir ke pesan berikutnya
