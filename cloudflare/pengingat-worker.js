@@ -12,11 +12,18 @@ const SITE = 'https://daily-miaw-tracker.my.id';
 const CATEGORIES = ['daily', 'weekly', 'specificWeekly', 'monthly'];
 const MINUTE = 60000;
 const HOUR = 60 * MINUTE;
-const SEND_LIMIT = 40;      // paket gratis: 50 panggilan keluar per jalan
-const USERS_PER_RUN = 50;
+// Paket gratis: 10 ms CPU per jalan, jadi yang dikerjakan tiap menit dibatasi; sisanya menit berikutnya.
+const SEND_LIMIT = 10;
+const USERS_PER_RUN = 10;
 const LATE_LIMIT = 3 * HOUR; // pengingat yang terlambat lebih dari ini tidak berguna lagi
 const MAX_TRIES = 4;
 const MAX_DEVICES = 6;
+// Zona tanpa jam musim panas (jam dari UTC). Dihitung langsung karena membuat Intl.DateTimeFormat
+// saat Worker baru bangun bisa menghabiskan seluruh jatah CPU.
+const FIXED_ZONES = new Map([
+  ['Asia/Jakarta', 7], ['Asia/Pontianak', 7], ['Asia/Makassar', 8], ['Asia/Jayapura', 9],
+  ['Asia/Singapore', 8], ['Asia/Kuala_Lumpur', 8], ['Asia/Bangkok', 7], ['Asia/Tokyo', 9], ['Asia/Riyadh', 3], ['UTC', 0],
+]);
 // Alamat push berasal dari browser pengguna, jadi hanya layanan push resmi yang boleh dihubungi.
 const PUSH_HOSTS = /^(fcm\.googleapis\.com|(.+\.)?push\.services\.mozilla\.com|(.+\.)?push\.apple\.com|(.+\.)?notify\.windows\.com)$/;
 
@@ -119,23 +126,31 @@ function clockFor(tz) {
 }
 
 function cleanZone(tz) {
-  try { clockFor(String(tz)); return String(tz); } catch (e) { return 'Asia/Jakarta'; }
+  const name = String(tz);
+  if (FIXED_ZONES.has(name)) return name;
+  try { clockFor(name); return name; } catch (e) { return 'Asia/Jakarta'; }
 }
 
 /* ================= Kapan pengingat berikutnya ================= */
 const two = (n) => String(n).padStart(2, '0');
 
-function localAt(tz, ms) {
+// Selisih jam setempat dari UTC pada saat itu, dalam milidetik.
+function shiftAt(tz, ms) {
+  if (FIXED_ZONES.has(tz)) return FIXED_ZONES.get(tz) * HOUR;
   const p = {};
   clockFor(tz).formatToParts(ms).forEach((x) => { p[x.type] = Number(x.value); });
-  return { y: p.year, m: p.month, d: p.day, h: p.hour, min: p.minute };
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(ms / MINUTE) * MINUTE;
+}
+
+function localAt(tz, ms) {
+  const t = new Date(ms + shiftAt(tz, ms));
+  return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), h: t.getUTCHours(), min: t.getUTCMinutes() };
 }
 
 function localToUtc(tz, y, m, d, time) {
   const [h, min] = time.split(':').map(Number);
   const wall = Date.UTC(y, m - 1, d, h, min);
-  const shift = (ms) => { const p = localAt(tz, ms); return Date.UTC(p.y, p.m - 1, p.d, p.h, p.min) - Math.floor(ms / MINUTE) * MINUTE; };
-  return wall - shift(wall - shift(wall));
+  return wall - shiftAt(tz, wall - shiftAt(tz, wall));
 }
 
 // Bulan yang belum diisi memakai daftar bulan terakhir, supaya pengingat tidak berhenti tiap tanggal 1.

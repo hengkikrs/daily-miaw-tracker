@@ -33,7 +33,7 @@ Tiap kebiasaan punya jam. Saat jamnya tiba, notifikasi muncul di HP walau aplika
 
 ## Known risks
 - **iPhone:** butuh iOS 16.4+ dan aplikasi dipasang di Layar Utama. Safari tidak menampilkan tombol di notifikasi web, jadi notifikasinya diketuk lalu muncul layar satu ketukan (`remindShowOpened`).
-- Paket gratis Cloudflare: 50 panggilan keluar per jalan, jadi paling banyak 40 notifikasi per menit (`SEND_LIMIT`). Sisanya dikirim menit berikutnya.
+- Paket gratis Cloudflare: 10 ms CPU per jalan, jadi dibatasi 10 pengguna dan 10 notifikasi per menit (`USERS_PER_RUN`, `SEND_LIMIT`). Sisanya dikirim menit berikutnya, sampai batas terlambat 3 jam. Ukur ulang lewat log Worker sebelum menaikkannya.
 - `VAPID_PRIVATE` diganti = semua perangkat harus menyalakan pengingat lagi.
 - Nama kebiasaan dan jamnya tersimpan di D1. Dihapus saat akun dihapus (`off` + `all`).
 - Worker hanya menghubungi layanan push resmi (`PUSH_HOSTS`).
