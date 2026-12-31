@@ -14,6 +14,7 @@ function scopedKey(key) {
 // Ganti lingkup storage ke user yang baru login: reload data milik akun ini (dummy baru otomatis di-seed)
 function applyUserScope() {
   state = loadState();
+  loadSyncBase();
   if (state.selectedView === 'kalender') { state.selectedView = 'jadwal'; }
   activeYear = runtimeYear;
   activeView = savedView(state.selectedView);
@@ -79,6 +80,7 @@ function migrateLegacyStores() {
 migrateLegacyStores();
 
 let state = loadState();
+loadSyncBase();
 // Periode selalu mulai dari bulan berjalan. Dulu memakai pilihan terakhir yang
 // tersimpan, padahal pemilih bulannya sudah tidak ada sehingga dashboard macet di bulan lama.
 let activeYear = runtimeYear;
@@ -102,11 +104,14 @@ let mobileDailyExpanded = false;
 let mobileOpenSections = new Set(['daily']);
 let toastTimer = null;
 let syncTimer = null;
-let remoteHydrated = false;
+let remoteHydrated = false;      // data server sudah pernah dimuat pada sesi ini
 let isApplyingRemoteState = false;
-let remoteSaveInFlight = false;
-let remoteSaveQueued = false;
-let remoteSaveRevision = 0;
+let remoteSyncRunning = null;    // promise sinkronisasi yang sedang berjalan
+let remoteSyncAgain = false;     // ada perubahan saat sinkronisasi berjalan
+let remoteSyncFailed = false;    // percobaan terakhir gagal (notifikasi cukup sekali)
+let remoteSyncedAt = 0;
+let authRecovery = null;         // sesi dari tautan "lupa password", menunggu password baru
+let authResetExpired = false;
 let authMode = 'landing';
 let authOtpEmail = '';
 

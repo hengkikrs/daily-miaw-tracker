@@ -124,6 +124,7 @@ function renderJadwalView() {
       </div>
       <datalist id="jadwalCats">${Object.keys(JADWAL_COLORS).map((c) => `<option value="${c}"></option>`).join('')}</datalist>
       <button class="primary-button jadwal-add-save" type="submit">Simpan</button>
+      ${jadwalEditingId ? `<button class="secondary-button danger jadwal-del" type="button" data-jadwal-del="${escapeHtml(jadwalEditingId)}">${uiIcon('trash')} Hapus jadwal</button>` : ''}
     </form>` : '';
 
   let body = '';
@@ -208,6 +209,17 @@ function handleJadwalAction(btn) {
   }
   if (btn.matches('[data-jadwal-add]')) { jadwalAdding = true; jadwalEditingId = null; renderShell(); setTimeout(() => document.querySelector('#jadwalAddForm [name=title]')?.focus(), 30); return true; }
   if (btn.matches('[data-jadwal-cancel]')) { jadwalAdding = false; jadwalEditingId = null; renderShell(); return true; }
+  if (btn.matches('[data-jadwal-del]')) {
+    const list = loadJadwalEvents();
+    const ev = list.find((x) => x.id === btn.dataset.jadwalDel);
+    if (!ev || !window.confirm(`Hapus jadwal "${ev.title}"?`)) return true;
+    saveJadwalEvents(list.filter((x) => x !== ev));
+    jadwalAdding = false;
+    jadwalEditingId = null;
+    renderShell();
+    showToast('Jadwal dihapus.');
+    return true;
+  }
   if (btn.matches('[data-jadwal-check]')) {
     // checkbox di baris jadwal: tandai selesai (task rutin) / tandai event selesai (log jadwal)
     const id = btn.dataset.jadwalCheck;

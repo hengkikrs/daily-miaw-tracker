@@ -29,7 +29,7 @@ function renderShell() {
 
 function renderShellInner() {
   renderI18nStatic();
-  if (!isLoggedIn()) {
+  if (!isLoggedIn() || authRecovery) {
     dom.content.innerHTML = '';
     dom.pageTitle.textContent = t('page.login');
     dom.pageSubtitle.textContent = t('page.login-sub');

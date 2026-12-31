@@ -3,55 +3,59 @@
 > Hasil `node scripts/dev/gen-symbol-index.js`. **Jangan edit manual** — jalankan ulang setelah memindah/menambah kode.
 > Gunakan file ini untuk menemukan nomor baris, lalu baca hanya rentang tersebut dengan `read_file(offset, limit)`.
 
-## public/js/auth/11-session.js (83 baris, 8 deklarasi top-level)
+## public/js/auth/11-session.js (87 baris, 8 deklarasi top-level)
 
-`isLoggedIn`@7 · `loadAuthSession`@11 · `saveAuthSession`@21 · `clearAuthSession`@32 · `authEmail`@40 · `authDisplayName`@44 · `mergeAuthUser`@51 · `completeLogin`@67
+`isLoggedIn`@7 · `loadAuthSession`@11 · `saveAuthSession`@21 · `clearAuthSession`@35 · `authEmail`@42 · `authDisplayName`@46 · `mergeAuthUser`@53 · `completeLogin`@69
 
-## public/js/auth/12-oauth.js (129 baris, 7 deklarasi top-level, 9 deklarasi bersarang)
+## public/js/auth/12-oauth.js (141 baris, 7 deklarasi top-level, 8 deklarasi bersarang)
 
-`otpRemainingSeconds`@7 · `pkceChallenge`@13 · `digest`@14 · `startGoogleLogin`@18 · `consumeOAuthCallback`@41 · `params`@45 · `code`@46 · `verifier`@55 · `consumeOAuthHash`@81 · `hash`@82 · `params`@84 · `accessToken`@91 · `user`@94 · `session`@96 · `clearAuthHash`@114 · `startOtpCountdown`@118
+`otpRemainingSeconds`@7 · `pkceChallenge`@13 · `digest`@14 · `startGoogleLogin`@18 · `consumeOAuthCallback`@41 · `params`@45 · `code`@46 · `verifier`@55 · `consumeOAuthHash`@81 · `hash`@82 · `params`@84 · `accessToken`@96 · `session`@99 · `clearAuthHash`@126 · `startOtpCountdown`@130
 
-## public/js/auth/13-remote-sync.js (195 baris, 10 deklarasi top-level, 15 deklarasi bersarang)
+## public/js/auth/13-remote-sync.js (360 baris, 25 deklarasi top-level, 29 deklarasi bersarang)
 
-`getRemoteClientId`@7 · `clientId`@10 · `canSyncRemote`@19 · `authFetch`@23 · `response`@26 · `text`@36 · `data`@37 · `refreshAuthSession`@46 · `getAccessToken`@66 · `expiresAt`@68 · `supabaseFetch`@75 · `accessToken`@77 · `headers`@80 · `response`@87 · `text`@99 · `hydrateRemoteState`@105 · `clientId`@109 · `path`@110 · `queueRemoteSave`@143 · `flushRemoteSave`@151 · `revision`@156 · `snapshot`@157 · `saveRemoteState`@173 · `enriched`@177 · `payload`@180
+`getRemoteClientId`@7 · `clientId`@10 · `canSyncRemote`@19 · `authFetch`@23 · `response`@26 · `text`@36 · `data`@37 · `refreshRunning`@49 · `refreshAuthSession`@52 · `adoptSessionFromOtherTab`@59 · `saved`@60 · `runAuthRefresh`@66 · `userId`@68 · `endExpiredSession`@89 · `authTokenExpiring`@97 · `expiresAt`@98 · `getAccessToken`@102 · `supabaseFetch`@108 · `accessToken`@110 · `headers`@113 · `response`@120 · `text`@132 · `remoteTablePath`@142 · `fetchRemoteRow`@146 · `clientId`@147 · `rows`@148 · `hydrateRemoteState`@154 · `syncWithRemote`@159 · `userId`@167 · `runRemoteSync`@191 · `firstLoad`@192 · `knownDevice`@195 · `row`@198 · `changed`@199 · `applyRemoteState`@226 · `local`@227 · `merged`@228 · `incoming`@229 · `viewFrom`@230 · `complete`@232 · `syncCanRender`@269 · `el`@271 · `queueRemoteSave`@278 · `remotePayload`@290 · `saveRemoteState`@295 · `userId`@298 · `snapshot`@299 · `sent`@300 · `sendPendingBeforeHide`@320 · `body`@322 · `clientId`@324 · `handlePageHidden`@338 · `handlePageActive`@345 · `resetRemoteSync`@351
 
-## public/js/auth/14-auth-ui.js (938 baris, 25 deklarasi top-level, 54 deklarasi bersarang)
+## public/js/auth/14-auth-ui.js (1035 baris, 29 deklarasi top-level, 60 deklarasi bersarang)
 
-`refreshPwChecklistUi`@8 · `screen`@10 · `list`@12 · `okLabel`@23 · `submit`@25 · `refreshUsernamePreview`@29 · `el`@31 · `authLangToggleHtml`@42 · `btn`@43 · `landHeroArtHtml`@49 · `rows`@50 · `authLandingHtml`@83 · `line`@84 · `fitur`@85 · `minggu`@93 · `keseharian`@94 · `renderAuthScreen`@202 · `otpEl`@217 · `otpTyped`@218 · `isSignup`@220 · `isVerify`@221 · `isReset`@222 · `remaining`@223 · `title`@224 · `subtitle`@225 · `otpNew`@323 · `renderAuthPanel`@333 · `accountPage`@365 · `acctNewPwVisible`@366 · `accountDeleteOpen`@367 · `acctPwDraft`@368 · `acctEyeSvg`@370 · `renderAccountPasswordPage`@378 · `meta`@379 · `refreshAcctPwUi`@417 · `checks`@418 · `screen`@419 · `list`@421 · `okLabel`@432 · `submit`@434 · `renderAccountTab`@438 · `meta`@441 · `fullName`@442 · `phone`@443 · `resolveLoginEmail`@554 · `res`@561 · `data`@564 · `loginWithPassword`@568 · `data`@569 · `identifier`@570 · `password`@571 · `submitPasswordReset`@606 · `data`@607 · `email`@608 · `signupWithPassword`@640 · `data`@641 · `name`@642 · `email`@643 · `password`@644 · `username`@645 · `resendSignupOtp`@697 · `verifyAuthOtp`@727 · `data`@728 · `token`@729 · `logoutAuth`@781 · `leavingUid`@792 · `updateAccountProfile`@807 · `data`@808 · `username`@809 · `fullName`@810 · `phone`@811 · `meta`@813 · `changeAccountPassword`@839 · `data`@840 · `password`@841 · `confirmPassword`@842 · `confirmAccountDeletion`@877 · `typed`@878 · `leavingUid`@887
+`refreshPwChecklistUi`@8 · `screen`@10 · `list`@12 · `okLabel`@23 · `submit`@25 · `refreshUsernamePreview`@29 · `el`@31 · `authLangToggleHtml`@42 · `btn`@43 · `landHeroArtHtml`@49 · `rows`@50 · `authLandingHtml`@83 · `line`@84 · `fitur`@85 · `minggu`@93 · `keseharian`@94 · `authPwFieldHtml`@203 · `authPwRulesHtml`@215 · `renderAuthScreen`@225 · `otpEl`@240 · `otpTyped`@241 · `isSignup`@243 · `isVerify`@244 · `isReset`@245 · `isNewPw`@246 · `remaining`@247 · `title`@248 · `subtitle`@249 · `otpNew`@350 · `renderAuthPanel`@360 · `accountPage`@392 · `acctNewPwVisible`@393 · `accountDeleteOpen`@394 · `acctPwDraft`@395 · `acctEyeSvg`@397 · `renderAccountPasswordPage`@405 · `meta`@406 · `refreshAcctPwUi`@444 · `checks`@445 · `screen`@446 · `list`@448 · `okLabel`@459 · `submit`@461 · `renderAccountTab`@465 · `meta`@468 · `fullName`@469 · `phone`@470 · `resolveLoginEmail`@581 · `res`@588 · `data`@591 · `loginWithPassword`@595 · `data`@596 · `identifier`@597 · `password`@598 · `submitPasswordReset`@633 · `data`@634 · `email`@635 · `submitNewPassword`@670 · `data`@671 · `password`@672 · `recovery`@679 · `submit`@680 · `signupWithPassword`@711 · `data`@712 · `name`@713 · `email`@714 · `password`@715 · `username`@716 · `resendSignupOtp`@768 · `verifyAuthOtp`@798 · `data`@799 · `token`@800 · `withTimeout`@851 · `logoutAuth`@855 · `unsent`@864 · `leavingUid`@874 · `updateAccountProfile`@891 · `data`@892 · `username`@893 · `fullName`@894 · `phone`@895 · `meta`@897 · `changeAccountPassword`@923 · `data`@924 · `password`@925 · `confirmPassword`@926 · `confirmAccountDeletion`@961 · `typed`@962 · `leavingUid`@971
 
 ## public/js/bootstrap/30-init.js (39 baris, 10 deklarasi top-level, 1 deklarasi bersarang)
 
 `init`@7 · `brandMark`@10 · `LAP_SECTIONS`@25 · `LAP_MODE_LABEL`@30 · `lapPeriodMode`@31 · `lapSections`@32 · `lapAiModel`@33 · `lapAiText`@34 · `lapAiMeta`@35 · `lapAiBusy`@36 · `lapNotice`@37
 
-## public/js/core/01-config.js (142 baris, 23 deklarasi top-level)
+## public/js/core/01-config.js (145 baris, 26 deklarasi top-level)
 
-`STORAGE_KEY`@7 · `THEME_KEY`@8 · `CLIENT_ID_KEY`@9 · `AUTH_SESSION_KEY`@10 · `SCHEMA_VERSION`@11 · `REMOTE_SYNC_DEBOUNCE_MS`@12 · `OTP_RESEND_SECONDS`@13 · `MONTHS_ID`@15 · `MONTHS_EN`@19 · `MONTHS`@23 · `CATEGORY_ORDER`@24 · `CATEGORY_CONFIG`@25 · `DEFAULT_HABITS`@55 · `CATEGORY_DEFAULT_POINTS`@67 · `DEFAULT_HABIT_POINTS`@73 · `HABIT_NAME_TRANSLATIONS`@103 · `DATA_STORE_KEYS`@125 · `NAV_GROUP_OF`@126 · `REMOVED_VIEWS`@133 · `savedView`@134 · `PW_RULE_OK`@135 · `OAUTH_VERIFIER_KEY`@136 · `PW_RULE_LABELS`@137
+`STORAGE_KEY`@7 · `THEME_KEY`@8 · `CLIENT_ID_KEY`@9 · `AUTH_SESSION_KEY`@10 · `SCHEMA_VERSION`@11 · `REMOTE_SYNC_DEBOUNCE_MS`@12 · `REMOTE_RETRY_MS`@13 · `REMOTE_REFRESH_MS`@14 · `KEEPALIVE_MAX_CHARS`@15 · `OTP_RESEND_SECONDS`@16 · `MONTHS_ID`@18 · `MONTHS_EN`@22 · `MONTHS`@26 · `CATEGORY_ORDER`@27 · `CATEGORY_CONFIG`@28 · `DEFAULT_HABITS`@58 · `CATEGORY_DEFAULT_POINTS`@70 · `DEFAULT_HABIT_POINTS`@76 · `HABIT_NAME_TRANSLATIONS`@106 · `DATA_STORE_KEYS`@128 · `NAV_GROUP_OF`@129 · `REMOVED_VIEWS`@136 · `savedView`@137 · `PW_RULE_OK`@138 · `OAUTH_VERIFIER_KEY`@139 · `PW_RULE_LABELS`@140
 
 ## public/js/core/02-runtime-dom.js (33 baris, 6 deklarasi top-level)
 
 `$`@7 · `dom`@9 · `runtimeConfig`@24 · `supabaseConfig`@25 · `remoteEnabled`@31 · `runtimeYear`@32
 
-## public/js/core/03-state.js (121 baris, 30 deklarasi top-level, 1 deklarasi bersarang)
+## public/js/core/03-state.js (126 baris, 33 deklarasi top-level, 1 deklarasi bersarang)
 
-`authSession`@7 · `scopedKey`@10 · `applyUserScope`@15 · `removeUserDataFor`@61 · `migrateLegacyStores`@68 · `uid`@69 · `state`@81 · `activeYear`@84 · `activeView`@85 · `openNavGroups`@87 · `syncNavGroups`@89 · `activeMonth`@100 · `mobileDailyExpanded`@101 · `mobileOpenSections`@102 · `toastTimer`@103 · `syncTimer`@104 · `remoteHydrated`@105 · `isApplyingRemoteState`@106 · `remoteSaveInFlight`@107 · `remoteSaveQueued`@108 · `remoteSaveRevision`@109 · `authMode`@110 · `authOtpEmail`@111 · `authPendingName`@113 · `authPendingUsername`@114 · `authPendingPassword`@115 · `authOtpResendAt`@116 · `authCooldownTimer`@117 · `authIsBusy`@118 · `authPwVisible`@119 · `authPwChecks`@120
+`authSession`@7 · `scopedKey`@10 · `applyUserScope`@15 · `removeUserDataFor`@62 · `migrateLegacyStores`@69 · `uid`@70 · `state`@82 · `activeYear`@86 · `activeView`@87 · `openNavGroups`@89 · `syncNavGroups`@91 · `activeMonth`@102 · `mobileDailyExpanded`@103 · `mobileOpenSections`@104 · `toastTimer`@105 · `syncTimer`@106 · `remoteHydrated`@107 · `isApplyingRemoteState`@108 · `remoteSyncRunning`@109 · `remoteSyncAgain`@110 · `remoteSyncFailed`@111 · `remoteSyncedAt`@112 · `authRecovery`@113 · `authResetExpired`@114 · `authMode`@115 · `authOtpEmail`@116 · `authPendingName`@118 · `authPendingUsername`@119 · `authPendingPassword`@120 · `authOtpResendAt`@121 · `authCooldownTimer`@122 · `authIsBusy`@123 · `authPwVisible`@124 · `authPwChecks`@125
 
 ## public/js/core/04-utils.js (154 baris, 26 deklarasi top-level, 9 deklarasi bersarang)
 
 `demoSeedEnabled`@11 · `localIso`@16 · `chartPalette`@18 · `out`@19 · `uid`@24 · `escapeHtml`@27 · `clamp`@36 · `NARROW_LAYOUT_QUERY`@40 · `isNarrowLayout`@41 · `normalizeHabitPoints`@45 · `points`@47 · `suggestHabitPoints`@51 · `normalized`@54 · `base`@55 · `rules`@56 · `matched`@70 · `habitPoints`@73 · `roundPercent`@76 · `compactPercent`@79 · `pointScore`@82 · `daysInMonth`@85 · `focusedDayIndex`@88 · `today`@89 · `currentTrackingDate`@95 · `today`@96 · `weeksInMonth`@102 · `slotCountFor`@105 · `slotLabel`@110 · `slotTitle`@119 · `noteRandomB64url`@128 · `bytes`@129 · `canonicalUsername`@133 · `evaluatePassword`@141 · `allPwChecksPass`@148 · `val2`@151
 
-## public/js/core/05-storage.js (180 baris, 15 deklarasi top-level, 8 deklarasi bersarang)
+## public/js/core/05-storage.js (197 baris, 15 deklarasi top-level, 9 deklarasi bersarang)
 
-`createFreshState`@7 · `loadState`@17 · `saveState`@30 · `readStoreJson`@40 · `buildStoresPayload`@49 · `daily`@50 · `dailyRows`@51 · `applyStoresPayload`@65 · `write`@67 · `cloneStateSnapshot`@83 · `isValidRemoteState`@88 · `hasYearData`@98 · `ensureYear`@102 · `key`@103 · `ensureMonth`@113 · `yearKey`@114 · `yearData`@116 · `monthKey`@117 · `normalizeMonth`@127 · `getAllHabits`@148 · `createHabit`@159 · `createMonth`@171 · `categories`@172
+`createFreshState`@7 · `loadState`@17 · `saveState`@32 · `readStoreJson`@55 · `buildStoresPayload`@64 · `daily`@65 · `dailyRows`@66 · `applyStoresPayload`@81 · `complete`@83 · `write`@84 · `cloneStateSnapshot`@100 · `isValidRemoteState`@105 · `hasYearData`@115 · `ensureYear`@119 · `key`@120 · `ensureMonth`@130 · `yearKey`@131 · `yearData`@133 · `monthKey`@134 · `normalizeMonth`@144 · `getAllHabits`@165 · `createHabit`@176 · `createMonth`@188 · `categories`@189
 
-## public/js/core/06-lang.js (390 baris, 24 deklarasi top-level, 26 deklarasi bersarang)
+## public/js/core/05c-sync-merge.js (208 baris, 22 deklarasi top-level, 15 deklarasi bersarang)
 
-`LANG_KEY`@9 · `APP_STRINGS`@13 · `APP_LANG`@78 · `i18nApplying`@79 · `t`@81 · `row`@82 · `dictEn`@88 · `I18N_RULES`@93 · `I18N_WORDS`@146 · `escapeRx`@188 · `matchCase`@189 · `I18N_WORD_KEYS`@196 · `EN_SINGULAR`@199 · `translateWords`@210 · `s`@211 · `out`@212 · `hits`@213 · `words`@226 · `translateString`@232 · `dict`@234 · `trimmed`@235 · `lead`@237 · `tail`@238 · `flat`@239 · `hit`@242 · `symMatch`@247 · `symLead`@248 · `body`@249 · `coreOut`@251 · `worded`@255 · `translateCore`@261 · `arrow`@265 · `exact`@272 · `I18N_SKIP_TAGS`@290 · `I18N_ATTRS`@291 · `i18nSkipNode`@293 · `translateDom`@303 · `scope`@304 · `walker`@306 · `nodes`@307 · `node`@308 · `dict`@313 · `i18nObserver`@336 · `watchI18n`@340 · `pending`@342 · `flush`@343 · `applyLang`@367 · `toggleLang`@377 · `initLang`@381 · `saved`@382
+`SYNC_BASE_KEY`@10 · `SYNC_REV_KEY`@11 · `SYNC_VIEW_KEYS`@13 · `syncBase`@15 · `syncRev`@16 · `syncIsObject`@18 · `syncIsFlags`@22 · `syncIsList`@28 · `syncHash`@35 · `step`@36 · `a`@37 · `b`@38 · `syncShrink`@51 · `syncEqual`@63 · `keys`@67 · `syncSameAsBase`@72 · `syncIndex`@77 · `seen`@78 · `map`@79 · `syncNewerSide`@90 · `stamp`@91 · `l`@92 · `r`@93 · `syncMergeLists`@98 · `b`@99 · `l`@100 · `r`@101 · `out`@102 · `previous`@108 · `syncMerge`@123 · `syncShared`@157 · `out`@158 · `syncSnapshot`@168 · `syncHasLocalChanges`@173 · `loadSyncBase`@179 · `dropSyncBase`@192 · `persistSyncBase`@199
+
+## public/js/core/06-lang.js (392 baris, 24 deklarasi top-level, 26 deklarasi bersarang)
+
+`LANG_KEY`@9 · `APP_STRINGS`@13 · `APP_LANG`@78 · `i18nApplying`@79 · `t`@81 · `row`@82 · `dictEn`@88 · `I18N_RULES`@93 · `I18N_WORDS`@148 · `escapeRx`@190 · `matchCase`@191 · `I18N_WORD_KEYS`@198 · `EN_SINGULAR`@201 · `translateWords`@212 · `s`@213 · `out`@214 · `hits`@215 · `words`@228 · `translateString`@234 · `dict`@236 · `trimmed`@237 · `lead`@239 · `tail`@240 · `flat`@241 · `hit`@244 · `symMatch`@249 · `symLead`@250 · `body`@251 · `coreOut`@253 · `worded`@257 · `translateCore`@263 · `arrow`@267 · `exact`@274 · `I18N_SKIP_TAGS`@292 · `I18N_ATTRS`@293 · `i18nSkipNode`@295 · `translateDom`@305 · `scope`@306 · `walker`@308 · `nodes`@309 · `node`@310 · `dict`@315 · `i18nObserver`@338 · `watchI18n`@342 · `pending`@344 · `flush`@345 · `applyLang`@369 · `toggleLang`@379 · `initLang`@383 · `saved`@384
 
 ## public/js/core/06-toast.js (13 baris, 1 deklarasi top-level)
 
 `showToast`@7
 
-## public/js/core/06b-i18n-dict.js (1019 baris, 1 deklarasi top-level)
+## public/js/core/06b-i18n-dict.js (1040 baris, 1 deklarasi top-level)
 
 `I18N_EN`@8
 
@@ -75,9 +79,9 @@
 
 `banner`@8 · `bar`@22 · `apply`@34 · `lastNarrow`@44 · `watchNarrow`@45
 
-## public/js/events/20-bind-events.js (536 baris, 1 deklarasi top-level, 7 deklarasi bersarang)
+## public/js/events/20-bind-events.js (549 baris, 1 deklarasi top-level, 7 deklarasi bersarang)
 
-`bindEvents`@7 · `goalBtn`@156 · `progBtn`@159 · `habitPeriodBtn`@162 · `projBtn`@165 · `noteBtn`@168 · `docBtn`@171 · `lapBtn`@174
+`bindEvents`@7 · `goalBtn`@168 · `progBtn`@171 · `habitPeriodBtn`@174 · `projBtn`@177 · `noteBtn`@180 · `docBtn`@183 · `lapBtn`@186
 
 ## public/js/modules/daily-tasks.js (750 baris, 47 deklarasi top-level, 71 deklarasi bersarang)
 
@@ -135,9 +139,9 @@
 
 `PROJ_STORE_KEY`@8 · `PROJ_STORE_LEGACY_KEY`@10 · `PROJ_STATUS`@11 · `PROJ_ICONS`@18 · `PROJ_COLORS`@20 · `PROJ_COLOR_LEGACY`@22 · `projColor`@40 · `c`@41 · `PROJ_FILTERS`@44 · `PROJ_TABS`@50 · `projPage`@56 · `projFilter`@57 · `projSearch`@58 · `projDetailId`@59 · `projTab`@60 · `projTaskFilter`@61 · `projMenuOpen`@62 · `projFormId`@63 · `projFormSel`@64 · `projFormSelId`@65 · `projTaskEditId`@66 · `projFormDraft`@67 · `projTaskAdding`@68 · `projNoteAdding`@69 · `projFileAdding`@70 · `projFileErr`@71 · `projSeed`@73 · `today`@74 · `y`@75 · `m`@76 · `day`@77 · `loadProjects`@141 · `raw`@151 · `seed`@174 · `goalTitleOf`@179 · `saveProjects`@181 · `projTasks`@186 · `projProgress`@190 · `ts`@191 · `ms`@196 · `done`@197 · `projDaysLeft`@201 · `d`@203 · `projLog`@208 · `projTimeAgo`@214 · `diff`@215 · `projDeadlineLabel`@222 · `left`@223 · `projStatusChip`@232 · `s`@233 · `projNameOptions`@237 · `ps`@238 · `names`@239 · `opts`@240 · `firstProjName`@244 · `projCardHtml`@246 · `pr`@247 · `gt`@248 · `renderProjectListPage`@261 · `all`@262 · `active`@263 · `done`@264 · `soon`@265 · `list`@266 · `q`@267 · `chips`@269 · `cards`@270 · `renderProjectDetailPage`@287 · `p`@288 · `pr`@290 · `tabs`@291 · `body`@292 · `menu`@343 · `renderProjectFormPage`@366 · `editing`@367 · `d`@374 · `goals`@376 · `goalOptions`@377 · `icons`@378 · `colors`@379 · `statuses`@380 · `renderProjectView`@400 · `renderProjectTaskView`@406 · `projects`@407 · `tasks`@408 · `nameOf`@409 · `groups`@410 · `noProj`@414 · `row`@415 · `cards`@427 · `orphan`@445 · `totalTasks`@458 · `totalDone`@459 · `empty`@460 · `ptToolsHtml`@476 · `ptBadge`@480 · `map`@481 · `ptEditFormHtml`@485 · `projFormValues`@499 · `submitProjectForm`@503 · `v`@504 · `items`@509 · `p`@521 · `handleProjectAction`@530 · `captureProjForm`@623 · `form`@624 · `handleProjectChange`@628 · `submitProjectSubForm`@658 · `items`@680 · `p`@681
 
-## public/js/modules/schedule.js (244 baris, 16 deklarasi top-level, 18 deklarasi bersarang)
+## public/js/modules/schedule.js (256 baris, 16 deklarasi top-level, 18 deklarasi bersarang)
 
-`JADWAL_STORE_KEY`@8 · `JADWAL_COLORS`@10 · `jadwalMode`@14 · `jadwalSelIso`@15 · `jadwalMonthOffset`@16 · `jadwalAdding`@17 · `jadwalEditingId`@18 · `jadwalCatColor`@20 · `loadJadwalEvents`@24 · `seed`@30 · `saveJadwalEvents`@45 · `jadwalItems`@50 · `items`@51 · `jadwalMonthGrid`@65 · `now`@66 · `view`@67 · `y`@68 · `m`@69 · `days`@70 · `firstDow`@71 · `cells`@72 · `jadwalDayTitle`@78 · `d`@79 · `jadwalRowHtml`@83 · `dot`@84 · `isTask`@89 · `check`@90 · `open`@93 · `renderJadwalView`@107 · `monthLabel`@109 · `seg`@110 · `addForm`@115 · `body`@129 · `handleJadwalAction`@186
+`JADWAL_STORE_KEY`@8 · `JADWAL_COLORS`@10 · `jadwalMode`@14 · `jadwalSelIso`@15 · `jadwalMonthOffset`@16 · `jadwalAdding`@17 · `jadwalEditingId`@18 · `jadwalCatColor`@20 · `loadJadwalEvents`@24 · `seed`@30 · `saveJadwalEvents`@45 · `jadwalItems`@50 · `items`@51 · `jadwalMonthGrid`@65 · `now`@66 · `view`@67 · `y`@68 · `m`@69 · `days`@70 · `firstDow`@71 · `cells`@72 · `jadwalDayTitle`@78 · `d`@79 · `jadwalRowHtml`@83 · `dot`@84 · `isTask`@89 · `check`@90 · `open`@93 · `renderJadwalView`@107 · `monthLabel`@109 · `seg`@110 · `addForm`@115 · `body`@130 · `handleJadwalAction`@187
 
 ## public/js/modules/tasks.js (769 baris, 43 deklarasi top-level, 81 deklarasi bersarang)
 
@@ -145,4 +149,4 @@
 
 ---
 
-Total: 615 deklarasi top-level + 906 deklarasi bersarang = 1521 entri terindeks.
+Total: 662 deklarasi top-level + 941 deklarasi bersarang = 1603 entri terindeks.

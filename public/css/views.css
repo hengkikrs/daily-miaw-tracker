@@ -160,3 +160,6 @@ h2 > .ui-ico { width: 21px; height: 21px; margin-right: 3px; color: var(--p-peac
 @media (max-width: 560px) {
   .dash-hero { padding: 20px 16px; }
 }
+
+/* Form ubah jadwal: tombol hapus di bawah Simpan */
+.jadwal-del { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; margin-top: 8px; border-radius: var(--r-md); }

@@ -40,7 +40,7 @@ Struktur `public/js/**` yang direncanakan + pemetaan LOC: `docs/architecture.md`
 ## Storage & sinkronisasi
 - Semua akses lewat `scopedKey()` → kunci data jadi `<key>:<user-id>` saat login.
 - Kunci: `miaw-tracker.state.v1` (state inti + sub-store dokumen; sub-store keuangan lama `transactions/accounts/budgets/savings/savingsTx/repHist` tidak dipakai lagi tetapi **jangan dihapus** tanpa persetujuan), `jadwal.v1`, `tasks.v1`, `goals.v1`, `proj-tracker.projects.v1`, `notes.v1`, `daily-tasks.v1` (+`.log`), `theme`, `auth-session.v1`, `client-id`, `oauth-verifier.v1`, `username-map.v1`.
-- Remote: `queueRemoteSave` (debounce **150 ms**) → `flushRemoteSave` → `saveRemoteState` (POST `?on_conflict=client_id`); `hydrateRemoteState` (GET `limit=1`) saat login. Detail: `docs/storage.md`.
+- Remote: `queueRemoteSave` (debounce **150 ms**) → `syncWithRemote` → cek versi server → gabungkan per item (`syncMerge`, `js/core/05c-sync-merge.js`) → `saveRemoteState` (POST `?on_conflict=client_id`). **Jangan mengirim snapshot tanpa memeriksa versi server lebih dulu.** Detail: `docs/storage.md`.
 
 ## Auth
 Supabase Auth: PKCE + Google OAuth, OTP, password login, refresh token, logout, hapus akun 24 jam (`api/schedule-deletion.js`).

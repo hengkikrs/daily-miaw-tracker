@@ -10,6 +10,9 @@ const CLIENT_ID_KEY = 'miaw-tracker.client-id';
 const AUTH_SESSION_KEY = 'miaw-tracker.auth-session.v1';
 const SCHEMA_VERSION = 1;
 const REMOTE_SYNC_DEBOUNCE_MS = 150;
+const REMOTE_RETRY_MS = 30000;      // coba lagi setelah gagal tersambung
+const REMOTE_REFRESH_MS = 1000;     // jeda minimal memeriksa server saat kembali ke tab
+const KEEPALIVE_MAX_CHARS = 50000;  // batas browser untuk kiriman saat halaman ditutup: 64 KB
 const OTP_RESEND_SECONDS = 60;
 // Nama bulan: dua bahasa (lihat 06-lang.js — applyLang menukar isi MONTHS).
 const MONTHS_ID = [
@@ -122,7 +125,7 @@ const HABIT_NAME_TRANSLATIONS = {
   'Learning milestone': 'Target belajar bulanan',
   'Digital backup': 'Cadangan data digital',
 };
-const DATA_STORE_KEYS = ['miaw-tracker.state.v1', 'miaw-tracker.jadwal.v1', 'miaw-tracker.tasks.v1', 'miaw-tracker.goals.v1', 'miaw-tracker.projects.v1', 'proj-' + 'tracker.projects.v1', 'miaw-tracker.notes.v1', 'miaw-tracker.daily-tasks.v1', 'miaw-tracker.daily-tasks.v1.routines', 'miaw-tracker.daily-tasks.v1.log'];
+const DATA_STORE_KEYS = ['miaw-tracker.state.v1', 'miaw-tracker.jadwal.v1', 'miaw-tracker.tasks.v1', 'miaw-tracker.goals.v1', 'miaw-tracker.projects.v1', 'proj-' + 'tracker.projects.v1', 'miaw-tracker.notes.v1', 'miaw-tracker.daily-tasks.v1', 'miaw-tracker.daily-tasks.v1.routines', 'miaw-tracker.daily-tasks.v1.log', 'miaw-tracker.sync-base.v1', 'miaw-tracker.sync-base.v1.rev'];
 const NAV_GROUP_OF = {
   task: 'activity', jadwal: 'activity',
   habits: 'goals', goals: 'goals', progress: 'goals', project: 'goals', 'project-task': 'goals',

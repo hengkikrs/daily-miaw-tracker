@@ -24,6 +24,8 @@ function loadState() {
     // Fall back to a fresh state below.
   }
 
+  // data inti hilang/rusak: catatan versi tidak berlaku lagi (lihat 05c-sync-merge.js)
+  if (scopedKey(STORAGE_KEY) !== STORAGE_KEY) dropSyncBase();
   return createFreshState();
 }
 
@@ -32,7 +34,20 @@ function saveState() {
   state.selectedView = activeView;
   state.selectedMonth = activeMonth;
   state.openNavGroups = [...openNavGroups];
-  localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(state));
+  try {
+    localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(state));
+    // tandai data ini turunan versi server yang mana (tab lain bisa memegang versi berbeda)
+    if (syncRev) localStorage.setItem(scopedKey(SYNC_REV_KEY), String(syncRev));
+  } catch {
+    // penuh: lepas dulu catatan versi (hanya cadangan), lalu coba sekali lagi
+    dropSyncBase();
+    try {
+      localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(state));
+    } catch (error) {
+      console.warn(error);
+      showToast('Penyimpanan browser penuh. Hapus dokumen berukuran besar supaya data bisa tersimpan.');
+    }
+  }
   queueRemoteSave();
 }
 
@@ -62,10 +77,12 @@ function buildStoresPayload() {
   };
 }
 
+// Mengembalikan false bila ada store yang gagal ditulis (penyimpanan penuh).
 function applyStoresPayload(stores) {
-  if (!stores || typeof stores !== 'object') return false;
+  if (!stores || typeof stores !== 'object') return true;
+  let complete = true;
   const write = (key, val) => {
-    try { localStorage.setItem(scopedKey(key), JSON.stringify(val)); } catch { /* ignore */ }
+    try { localStorage.setItem(scopedKey(key), JSON.stringify(val)); } catch { complete = false; }
   };
   if (Array.isArray(stores.jadwal)) write(JADWAL_STORE_KEY, stores.jadwal);
   if (Array.isArray(stores.goals)) write(GOALS_STORE_KEY, stores.goals);
@@ -77,7 +94,7 @@ function applyStoresPayload(stores) {
     // daftar rutinitas kustom (hanya bila memang ada di snapshot → [] tetap tersimpan)
     if (Array.isArray(stores.dailyRoutines)) write(`${DAILY_TASK_STORE_KEY}.routines`, stores.dailyRoutines);
   }
-  return true;
+  return complete;
 }
 
 function cloneStateSnapshot() {

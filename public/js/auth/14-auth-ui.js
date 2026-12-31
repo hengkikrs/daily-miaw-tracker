@@ -22,7 +22,7 @@ function refreshPwChecklistUi(pw) {
   }
   const okLabel = screen.querySelector('#authPwOk');
   if (okLabel) okLabel.hidden = !allPwChecksPass(authPwChecks);
-  const submit = screen.querySelector('#authSignupForm .auth-primary');
+  const submit = screen.querySelector('#authSignupForm .auth-primary, #authNewPwForm .auth-primary');
   if (submit && !authIsBusy) submit.disabled = pw.length > 0 ? !allPwChecksPass(authPwChecks) : true;
 }
 
@@ -199,6 +199,29 @@ function authLandingHtml() {
   `;
 }
 
+// Kolom password + tombol tampilkan (dipakai form masuk, daftar, dan password baru).
+function authPwFieldHtml(isNew) {
+  return `
+    <div class="auth-pw-wrap">
+      <input id="authPassword" name="password" type="${authPwVisible ? 'text' : 'password'}" autocomplete="${isNew ? 'new-password' : 'current-password'}" placeholder="Minimal 8 karakter" minlength="8" required ${isNew ? '' : 'aria-describedby="authPwHelper"'} />
+      <button class="auth-eye" type="button" data-auth-action="toggle-pw" aria-label="${authPwVisible ? 'Sembunyikan password' : 'Tampilkan password'}" aria-pressed="${authPwVisible ? 'true' : 'false'}" tabindex="-1">
+        <svg class="eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${authPwVisible ? ' style="display:none"' : ''}><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg class="eye-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${authPwVisible ? '' : ' style="display:none"'}><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.13a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+      </button>
+    </div>`;
+}
+
+// Kriteria password baru; dicentang langsung saat mengetik lewat refreshPwChecklistUi().
+function authPwRulesHtml() {
+  return `
+    <ul class="auth-pw-rules ${allPwChecksPass(authPwChecks) ? 'all-pass' : ''}" id="authPwRules" aria-label="Kriteria password">
+      <li data-rule="len" class="${authPwChecks.len ? 'pass' : ''}">${authPwChecks.len ? '✓' : '○'} Minimal 8 karakter</li>
+      <li data-rule="upper" class="${authPwChecks.upper ? 'pass' : ''}">${authPwChecks.upper ? '✓' : '○'} Minimal 1 huruf besar (A-Z)</li>
+      <li data-rule="other" class="${authPwChecks.other ? 'pass' : ''}">${authPwChecks.other ? '✓' : '○'} Minimal 1 angka / karakter non-huruf</li>
+    </ul>
+    <p class="auth-pw-ok" id="authPwOk" ${allPwChecksPass(authPwChecks) ? '' : 'hidden'}>✓ ${PW_RULE_OK}</p>`;
+}
+
 function renderAuthScreen() {
   if (!dom.authScreen) return;
 
@@ -220,10 +243,15 @@ function renderAuthScreen() {
   const isSignup = authMode === 'signup';
   const isVerify = isSignup && authOtpEmail;
   const isReset = authMode === 'reset';
+  const isNewPw = authMode === 'new-password' && authRecovery;
   const remaining = otpRemainingSeconds();
-  const title = isReset ? 'Reset password' : (isVerify ? 'Verifikasi email' : (isSignup ? 'Daftar akun' : 'Masuk ke Miaw Tracker'));
-  const subtitle = isReset
-    ? 'Masukkan email akun kamu — kami kirim tautan untuk ganti password.'
+  const title = isNewPw ? 'Buat password baru' : isReset ? 'Reset password' : (isVerify ? 'Verifikasi email' : (isSignup ? 'Daftar akun' : 'Masuk ke Miaw Tracker'));
+  const subtitle = isNewPw
+    ? `Untuk akun ${authRecovery.user.email || 'kamu'}. Setelah disimpan kamu langsung masuk.`
+    : isReset
+    ? (authResetExpired
+      ? 'Tautan sebelumnya sudah kedaluwarsa atau pernah dipakai. Masukkan email untuk minta tautan baru.'
+      : 'Masukkan email akun kamu — kami kirim tautan untuk ganti password.')
     : (isVerify
       ? `Masukkan kode OTP yang dikirim ke ${authOtpEmail}.`
       : (isSignup
@@ -244,7 +272,19 @@ function renderAuthScreen() {
         <p>${subtitle}</p>
       </div>
 
-      ${isReset ? `
+      ${isNewPw ? `
+        <form id="authNewPwForm" class="auth-page-form">
+          <label for="authPassword">Password baru</label>
+          ${authPwFieldHtml(true)}
+          ${authPwRulesHtml()}
+          <label for="authPassword2">Ulangi password baru</label>
+          <input id="authPassword2" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required />
+          <button class="auth-primary" type="submit" ${authIsBusy || !allPwChecksPass(authPwChecks) ? 'disabled' : ''}>
+            ${authIsBusy ? 'Menyimpan...' : 'Simpan dan masuk'}
+          </button>
+        </form>
+        <button class="auth-text-button" type="button" data-auth-action="cancel-new-password">Batal</button>
+      ` : isReset ? `
         <form id="authResetForm" class="auth-page-form">
           <label for="resetEmail">Email</label>
           <input id="resetEmail" name="email" type="email" autocomplete="email" placeholder="nama@email.com" value="${escapeHtml(authOtpEmail)}" required />
@@ -280,22 +320,9 @@ function renderAuthScreen() {
           <input id="authEmail" name="email" type="${isSignup ? 'email' : 'text'}" autocomplete="email" placeholder="${isSignup ? 'nama@email.com' : 'nama@email.com atau username'}" value="${escapeHtml(authOtpEmail)}" required />
 
           <label for="authPassword">Password</label>
-          <div class="auth-pw-wrap">
-            <input id="authPassword" name="password" type="${authPwVisible ? 'text' : 'password'}" autocomplete="${isSignup ? 'new-password' : 'current-password'}" placeholder="Minimal 8 karakter" minlength="8" required ${isSignup ? '' : 'aria-describedby="authPwHelper"'} />
-            <button class="auth-eye" type="button" data-auth-action="toggle-pw" aria-label="${authPwVisible ? 'Sembunyikan password' : 'Tampilkan password'}" aria-pressed="${authPwVisible ? 'true' : 'false'}" tabindex="-1">
-              <svg class="eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${authPwVisible ? ' style="display:none"' : ''}><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
-              <svg class="eye-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${authPwVisible ? '' : ' style="display:none"'}><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.13a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-            </button>
-          </div>
+          ${authPwFieldHtml(isSignup)}
           ${isSignup ? '' : '<p class="auth-hint" id="authPwHelper">Minimal 8 karakter.</p>'}
-          ${isSignup ? `
-            <ul class="auth-pw-rules ${allPwChecksPass(authPwChecks) ? 'all-pass' : ''}" id="authPwRules" aria-label="Kriteria password">
-              <li data-rule="len" class="${authPwChecks.len ? 'pass' : ''}">${authPwChecks.len ? '✓' : '○'} Minimal 8 karakter</li>
-              <li data-rule="upper" class="${authPwChecks.upper ? 'pass' : ''}">${authPwChecks.upper ? '✓' : '○'} Minimal 1 huruf besar (A-Z)</li>
-              <li data-rule="other" class="${authPwChecks.other ? 'pass' : ''}">${authPwChecks.other ? '✓' : '○'} Minimal 1 angka / karakter non-huruf</li>
-            </ul>
-            <p class="auth-pw-ok" id="authPwOk" ${allPwChecksPass(authPwChecks) ? '' : 'hidden'}>✓ ${PW_RULE_OK}</p>
-          ` : ''}
+          ${isSignup ? authPwRulesHtml() : ''}
 
           <button class="auth-primary" type="submit" ${authIsBusy || (isSignup && !allPwChecksPass(authPwChecks)) ? 'disabled' : ''}>
             ${authIsBusy ? 'Memproses...' : (isSignup ? 'Daftar dan kirim OTP' : 'Masuk')}
@@ -590,8 +617,8 @@ async function loginWithPassword(form) {
     });
 
     completeLogin(session);
-    await hydrateRemoteState();
     renderShell();
+    await hydrateRemoteState();
     showToast('Miaw-velous! Kamu sudah masuk.');
     maybeStartOnboarding();
   } catch (error) {
@@ -620,13 +647,15 @@ async function submitPasswordReset(form) {
   renderAuthScreen();
 
   try {
-    await authFetch('/auth/v1/recover', {
+    const redirectTo = encodeURIComponent(`${location.origin}${location.pathname}`);
+    await authFetch(`/auth/v1/recover?redirect_to=${redirectTo}`, {
       method: 'POST',
       body: JSON.stringify({
         email,
         gotrue_meta_security: { captcha_enabled: false },
       }),
     });
+    authResetExpired = false;
     showToast('Tautan reset terkirim. Cek inbox email kamu.');
   } catch (error) {
     console.warn(error);
@@ -635,6 +664,48 @@ async function submitPasswordReset(form) {
     authIsBusy = false;
     renderAuthScreen();
   }
+}
+
+// Langkah terakhir "lupa password": pengguna datang dari tautan email (lihat consumeOAuthHash).
+async function submitNewPassword(form) {
+  const data = new FormData(form);
+  const password = String(data.get('password') || '');
+  if (!authRecovery || !allPwChecksPass(evaluatePassword(password))) return;
+  if (password !== String(data.get('confirmPassword') || '')) {
+    showToast('Konfirmasi password tidak sama.');
+    return;
+  }
+
+  const recovery = authRecovery;
+  const submit = form.querySelector('.auth-primary');
+  submit.disabled = true;
+  submit.textContent = 'Menyimpan...';
+
+  try {
+    await authFetch('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password }) }, recovery.access_token);
+  } catch (error) {
+    console.warn(error);
+    if (error.status === 401 || error.status === 403) {
+      authRecovery = null;
+      authResetExpired = true;
+      authMode = 'reset';
+      renderShell();
+      showToast('Tautan sudah kedaluwarsa atau pernah dipakai.');
+      return;
+    }
+    submit.disabled = false;
+    submit.textContent = 'Simpan dan masuk';
+    showToast(error.code === 'same_password'
+      ? 'Password baru harus berbeda dari password lama.'
+      : 'Password belum tersimpan. Coba lagi.');
+    return;
+  }
+
+  authPwVisible = false;
+  completeLogin(recovery);
+  renderShell();
+  await hydrateRemoteState();
+  showToast('Password baru tersimpan. Kamu sudah masuk.');
 }
 
 async function signupWithPassword(form) {
@@ -707,7 +778,7 @@ async function resendSignupOtp() {
         email: authOtpEmail,
         create_user: true,
         data: {
-          username: authPendingName,
+          username: authPendingUsername || canonicalUsername(authPendingName),
           full_name: authPendingName,
           display_name: authPendingName,
         },
@@ -764,9 +835,8 @@ async function verifyAuthOtp(form) {
     } catch { /* penyimpanan lokal bersifat opsional */ }
 
     completeLogin(session);
-    remoteHydrated = false;
-    await hydrateRemoteState();
     renderShell();
+    await hydrateRemoteState();
     showToast('Miaw-velous! Email terverifikasi.');
     maybeStartOnboarding();
   } catch (error) {
@@ -778,20 +848,32 @@ async function verifyAuthOtp(form) {
   }
 }
 
+function withTimeout(promise, ms) {
+  return Promise.race([promise, new Promise((resolve) => setTimeout(resolve, ms))]);
+}
+
 async function logoutAuth() {
   authIsBusy = true;
   renderAuthPanel();
 
+  // Kirim perubahan terakhir dulu: data di perangkat ini dihapus saat keluar.
+  if (canSyncRemote()) {
+    if (remoteSyncRunning) await withTimeout(remoteSyncRunning, 8000);
+    if (syncHasLocalChanges()) await withTimeout(syncWithRemote(), 8000);
+  }
+  const unsent = canSyncRemote() && syncHasLocalChanges();
+
   try {
     const token = authSession?.access_token;
-    if (token) await authFetch('/auth/v1/logout', { method: 'POST' }, token);
+    // scope=local: hanya perangkat ini yang keluar, perangkat lain tetap masuk
+    if (token) await withTimeout(authFetch('/auth/v1/logout?scope=local', { method: 'POST' }, token), 8000);
   } catch (error) {
     console.warn(error);
   }
 
   const leavingUid = authSession?.user?.id || '';
   clearAuthSession();
-  removeUserDataFor(leavingUid);
+  if (!unsent) removeUserDataFor(leavingUid);
   state = createFreshState();
   activeYear = runtimeYear;
   activeView = 'dashboard';
@@ -801,7 +883,9 @@ async function logoutAuth() {
   authMode = 'landing';
   renderShell();
   authIsBusy = false;
-  showToast('Kamu sudah keluar. Mode lokal aktif.');
+  showToast(unsent
+    ? 'Kamu sudah keluar. Perubahan yang belum terkirim disimpan di perangkat ini sampai kamu masuk lagi.'
+    : 'Kamu sudah keluar.');
 }
 
 async function updateAccountProfile(form) {
@@ -886,22 +970,34 @@ async function confirmAccountDeletion() {
 
   const leavingUid = authSession?.user?.id || '';
 
-  // Ask the server to schedule identity deletion in 24h (best-effort).
+  // Jadwalkan penghapusan identitas (24 jam) lebih dulu. Bila gagal, berhenti di sini
+  // supaya pengguna tidak diberi tahu akunnya terhapus padahal belum.
   try {
-    if (leavingUid && authSession?.access_token) {
-      await fetch('/api/schedule-deletion', {
+    if (leavingUid && remoteEnabled) {
+      const token = await getAccessToken();
+      const response = await fetch('/api/schedule-deletion', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + authSession.access_token,
+          Authorization: 'Bearer ' + token,
         },
         body: JSON.stringify({ userId: leavingUid }),
         cache: 'no-store',
       });
+      if (!response.ok) throw new Error(`schedule-deletion ${response.status}`);
     }
   } catch (error) {
     console.warn('schedule-deletion failed:', error);
+    authIsBusy = false;
+    renderShell();
+    showToast('Akun belum terhapus karena server tidak merespons. Coba lagi sebentar lagi.');
+    return;
   }
+
+  // Jangan sampai simpan otomatis menulis ulang data yang baru dihapus.
+  if (remoteSyncRunning) await withTimeout(remoteSyncRunning, 8000);
+  resetRemoteSync();
+  isApplyingRemoteState = true;
 
   try {
     if (canSyncRemote()) {
@@ -922,6 +1018,7 @@ async function confirmAccountDeletion() {
   }
 
   clearAuthSession();
+  isApplyingRemoteState = false;
   removeUserDataFor(leavingUid);
   state = createFreshState();
   activeYear = runtimeYear;

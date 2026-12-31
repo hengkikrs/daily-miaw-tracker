@@ -34,6 +34,12 @@ logout → logoutAuth() (L7238) → clearAuthSession() → applyUserScope() (sco
 
 Helper validasi password (murni, tanpa state): `evaluatePassword` (L1136), `allPwChecksPass` (L1144), `canonicalUsername` (L1127), `PW_RULE_OK`/`PW_RULE_LABELS`, `refreshPwChecklistUi` (L1155), `refreshUsernamePreview` (L1176).
 
+## Perilaku penting (ui150)
+- **Lupa password:** tautan email membuka `#access_token=…&type=recovery` → `consumeOAuthHash()` mengambil data user → layar "Buat password baru" (`authMode='new-password'`, sesi ditahan di `authRecovery`) → `submitNewPassword()`. Tautan kedaluwarsa kembali ke form reset. `redirect_to` harus terdaftar di Supabase (Auth → URL Configuration); alamatnya sama dengan login Google.
+- **Refresh sesi:** satu permintaan dalam satu waktu; sesi dari tab lain dipakai ulang; hanya penolakan 4xx yang mengakhiri sesi, internet putus tidak.
+- **Keluar:** `scope=local`, perangkat lain tetap masuk.
+- **Hapus akun:** berhenti dengan pesan bila `api/schedule-deletion` gagal; data tidak dihapus sebelum penghapusan terjadwal.
+
 ## Server-side (`api/`) — jangan ubah tanpa approval
 | Endpoint | Fungsi |
 |---|---|

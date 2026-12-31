@@ -39,8 +39,8 @@ async function startGoogleLogin() {
 }
 
 async function consumeOAuthCallback() {
-  // 1) Implicit-style: sesi di URL hash (fallback)
-  if (consumeOAuthHash()) return true;
+  // 1) Sesi di URL hash: tautan "lupa password" dari email, atau login gaya lama
+  if (await consumeOAuthHash()) return true;
   // 2) PKCE: ?code=...&state=... di query -> tukar dengan sesi
   const params = new URLSearchParams(location.search);
   const code = params.get('code');
@@ -78,35 +78,47 @@ async function consumeOAuthCallback() {
   }
 }
 
-function consumeOAuthHash() {
+async function consumeOAuthHash() {
   const hash = location.hash.startsWith('#') ? location.hash.slice(1) : location.hash;
   if (!hash) return false;
   const params = new URLSearchParams(hash);
   if (params.get('error')) {
     clearAuthHash();
     authIsBusy = false;
-    showToast(`Login Google dibatalkan: ${params.get('error_description') || params.get('error')}`);
+    if (params.get('error_code') === 'otp_expired') {
+      if (!isLoggedIn()) { authMode = 'reset'; authResetExpired = true; }
+      showToast('Tautan sudah kedaluwarsa atau pernah dipakai.');
+      return false;
+    }
+    showToast(`Login dibatalkan: ${params.get('error_description') || params.get('error')}`);
     return false;
   }
   const accessToken = params.get('access_token');
   if (!accessToken) return false;
   clearAuthHash();
-  let user = null;
-  try { user = JSON.parse(params.get('user') || 'null'); } catch { user = null; }
   const session = {
     access_token: accessToken,
     token_type: params.get('token_type') || 'bearer',
     expires_in: Number(params.get('expires_in') || 3600),
     refresh_token: params.get('refresh_token') || '',
-    user: user || undefined,
   };
   if (params.get('provider_token')) session.provider_token = params.get('provider_token');
   try {
+    // Hash hanya berisi token; tanpa data user sesi dianggap belum login.
+    session.user = await authFetch('/auth/v1/user', { method: 'GET' }, accessToken);
+    if (!session.user?.id) throw new Error('Data akun tidak diterima.');
+    if (params.get('type') === 'recovery') {
+      authRecovery = session;
+      authMode = 'new-password';
+      authPwChecks = evaluatePassword('');
+      return true;
+    }
     completeLogin(session);
     return true;
   } catch (error) {
     console.warn(error);
     authIsBusy = false;
+    showToast('Tautan tidak bisa dipakai. Coba lagi atau minta tautan baru.');
     return false;
   }
 }

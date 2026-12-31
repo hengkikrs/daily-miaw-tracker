@@ -114,6 +114,8 @@ const I18N_RULES = [
   [/^Hapus project "(.+)"\? Task yang terhubung tidak ikut terhapus\.$/i, 'Delete project "$1"? Linked tasks are not deleted.'],
   [/^Strip tingkat penyelesaian harian (.+)$/i, 'Daily completion for $1'],
   [/^(\d+) kebiasaan harian masuk rumus harian$/i, '$1 daily habits count toward the daily formula'],
+  [/^Hapus jadwal "(.+)"\?$/i, 'Delete event "$1"?'],
+  [/^Untuk akun (.+)\. Setelah disimpan kamu langsung masuk\.$/i, 'For $1. You’ll be signed in right after saving.'],
   [/^Lewat (\d+) hari$/i, '$1 days overdue'],
   [/^Skor gabungan (.+)$/i, 'Combined score $1'],
   [/^nilai (.+) dari (.+) poin$/i, 'value $1 of $2 points'],

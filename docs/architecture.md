@@ -27,7 +27,7 @@ state mutable     67 var di-assign lintas section; activeView di-assign di 11 se
         ↓
 storage lokal     loadState/saveState/readStoreJson + store per modul
         ↓
-remote sync       saveRemoteState/hydrateRemoteState (debounce 150 ms) — hanya jika remoteEnabled
+remote sync       syncWithRemote: cek versi → gabung → kirim (debounce 150 ms) — hanya jika remoteEnabled
         ↓
 render per modul  render*View / render*Detail / render*Page
         ↓
@@ -78,7 +78,8 @@ Classic script berurutan + **buka pembungkus IIFE**; potong berdasarkan section 
 | `js/core/09-router.js` | 222 | `renderShell`, `openSidebar`, `closeSidebar`, `rerenderWithScroll`, `renderPlaceholderView` |
 | `js/auth/11-session.js` | 77 | sesi + `isLoggedIn` + `completeLogin` |
 | `js/auth/12-oauth.js` | 118 | PKCE, Google OAuth, OTP, countdown |
-| `js/auth/13-remote-sync.js` | 189 | `authFetch`, `supabaseFetch`, `hydrateRemoteState`, `queue/flushRemoteSave`, `saveRemoteState` |
+| `js/core/05c-sync-merge.js` | 260 | `syncMerge` (gabung 3 arah per item), catatan versi `loadSyncBase`/`persistSyncBase`, `syncHasLocalChanges` |
+| `js/auth/13-remote-sync.js` | 390 | `authFetch`, `supabaseFetch`, refresh sesi, `syncWithRemote`, `applyRemoteState`, `saveRemoteState`, `sendPendingBeforeHide` |
 | `js/auth/14-auth-ui.js` | 719 | auth screen/panel + alur login/signup/logout + tab Akun |
 | `js/modules/habit-analytics.js` | 333 | analitik habit + leaderboard + `renderHabitsTab` |
 | `js/modules/habit-legacy.js` | 297 | model habit lama (mingguan/bulanan) — status pemakaian perlu dipastikan |

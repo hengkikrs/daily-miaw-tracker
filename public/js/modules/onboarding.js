@@ -101,7 +101,7 @@ function onboardingFreshlyRegistered() {
 // penanda dipasang begitu pop-up dibuka (bukan saat selesai), jadi tidak akan
 // muncul lagi walau pop-up ditutup di tengah jalan.
 function maybeStartOnboarding() {
-  if (obOpen || onboardingDone()) return;
+  if (obOpen || onboardingDone() || authRecovery) return;
   if (typeof isLoggedIn === 'function' && !isLoggedIn()) return;
   if (!onboardingFreshlyRegistered()) return;
   openOnboarding(0, true);

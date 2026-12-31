@@ -41,11 +41,12 @@ function bindEvents() {
     if (event.target.id === 'authSignupForm') signupWithPassword(event.target);
     if (event.target.id === 'authOtpForm') verifyAuthOtp(event.target);
     if (event.target.id === 'authResetForm') submitPasswordReset(event.target);
+    if (event.target.id === 'authNewPwForm') submitNewPassword(event.target);
   });
 
   dom.authScreen.addEventListener('input', (event) => {
     const id = event.target.id;
-    if (id === 'authPassword' && authMode === 'signup') refreshPwChecklistUi(event.target.value);
+    if (id === 'authPassword' && (authMode === 'signup' || authMode === 'new-password')) refreshPwChecklistUi(event.target.value);
     if (id === 'authName') refreshUsernamePreview(event.target.value);
   });
 
@@ -58,6 +59,8 @@ function bindEvents() {
       if (!input) return;
       authPwVisible = !authPwVisible;
       input.type = authPwVisible ? 'text' : 'password';
+      const repeat = dom.authScreen.querySelector('#authPassword2');
+      if (repeat) repeat.type = input.type;
       button.setAttribute('aria-pressed', String(authPwVisible));
       button.setAttribute('aria-label', authPwVisible ? 'Sembunyikan password' : 'Tampilkan password');
       button.querySelector('.eye-open').style.display = authPwVisible ? 'none' : '';
@@ -66,8 +69,17 @@ function bindEvents() {
       return;
     }
 
+    if (button.dataset.authAction === 'cancel-new-password') {
+      authRecovery = null;
+      authMode = 'login';
+      authPwVisible = false;
+      renderShell();
+      return;
+    }
+
     if (button.dataset.authAction === 'start-reset') {
       authMode = 'reset';
+      authResetExpired = false;
       authOtpEmail = '';
       authPwVisible = false;
       authIsBusy = false;
@@ -150,7 +162,7 @@ function bindEvents() {
 
     const jadwalCheckEl = event.target.closest('[data-jadwal-check]');
     if (jadwalCheckEl) { handleJadwalAction(jadwalCheckEl); return; }
-    const jadwalBtn = event.target.closest('[data-jadwal-mode],[data-jadwal-prev],[data-jadwal-next],[data-jadwal-day],[data-jadwal-add],[data-jadwal-cancel],[data-jadwal-ev],[data-jadwal-task],[data-jadwal-goal]');
+    const jadwalBtn = event.target.closest('[data-jadwal-mode],[data-jadwal-prev],[data-jadwal-next],[data-jadwal-day],[data-jadwal-add],[data-jadwal-cancel],[data-jadwal-del],[data-jadwal-ev],[data-jadwal-task],[data-jadwal-goal]');
     if (jadwalBtn && event.target.tagName !== 'INPUT' && handleJadwalAction(jadwalBtn)) return;
 
   const goalBtn = event.target.closest('[data-goal-add],[data-goal-back],[data-goal-filter],[data-goal-open],[data-goal-cat],[data-goal-term],[data-goal-add-again],[data-goal-ms-add],[data-goal-ms-cancel],[data-goal-ms-del],[data-goal-edit],[data-goal-del],[data-goal-del-cancel],[data-goal-del-confirm],[data-goal-cal-prev],[data-goal-cal-next],[data-goal-cal-day],[data-goal-cal-page],[data-goal-proj]');
@@ -526,10 +538,11 @@ function bindEvents() {
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') queueRemoteSave({ immediate: true, keepalive: true });
+    if (document.visibilityState === 'hidden') handlePageHidden();
+    else handlePageActive();
   });
 
-  window.addEventListener('pagehide', () => {
-    queueRemoteSave({ immediate: true, keepalive: true });
-  });
+  window.addEventListener('pagehide', sendPendingBeforeHide);
+  window.addEventListener('focus', handlePageActive);
+  window.addEventListener('online', handlePageActive);
 }

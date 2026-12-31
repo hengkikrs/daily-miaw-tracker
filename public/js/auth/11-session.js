@@ -24,15 +24,17 @@ function saveAuthSession(session) {
     expires_at: session.expires_at || Math.floor(Date.now() / 1000) + Number(session.expires_in || 3600),
   };
   localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(authSession));
-  document.body.classList.remove('auth-required');
-  if (dom.authScreen) dom.authScreen.innerHTML = '';
+  // perpanjangan sesi tidak boleh menutup form "password baru" yang sedang diisi
+  if (!authRecovery) {
+    document.body.classList.remove('auth-required');
+    if (dom.authScreen) dom.authScreen.innerHTML = '';
+  }
   renderAuthPanel();
 }
 
 function clearAuthSession() {
   authSession = null;
-  remoteHydrated = false;
-  remoteSaveQueued = false;
+  resetRemoteSync();
   localStorage.removeItem(AUTH_SESSION_KEY);
   renderAuthPanel();
 }
@@ -74,7 +76,9 @@ function completeLogin(session) {
   authOtpResendAt = 0;
   clearInterval(authCooldownTimer);
   authIsBusy = false;
-  remoteHydrated = false;
+  authRecovery = null;
+  authResetExpired = false;
+  resetRemoteSync();
   // Pindahkan lingkup storage ke data milik akun ini (terisolasi per user)
   applyUserScope();
   // Muat ulang data akun dari Supabase supaya perangkat lain selalu sinkron

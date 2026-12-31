@@ -157,3 +157,9 @@ Bug yang diperbaiki pada saat yang sama: "+" di Daily Task/Jadwal menimpa entri 
 Permintaan pemilik: website fokus ke tracker dan goals. Dihapus: `finance-{transactions,accounts,budget,savings,reports-legacy}.js`, grup menu, delegasi event, bagian Finance di dashboard/laporan/pencarian/tutorial/menu Akun/halaman depan, tautan goal ↔ tabungan, CSS dan kamus EN terkait. `finance-documents.js` → `documents.js`; `txIso` → `localIso` di `core/04-utils.js`.
 
 Tidak dihapus: data keuangan yang sudah tersimpan (lihat `docs/storage.md`), kategori "Keuangan" pada goal/jadwal/dokumen (label milik pengguna), dan `api/`.
+
+## ui150 — perbaikan sinkronisasi & login (2026-12-31)
+
+Disetujui pemilik. Akar masalah: seluruh snapshot dikirim tanpa memeriksa isi server, sehingga tab lama, muatan pertama, dan suntingan offline saling menimpa. Diganti dengan gabungan 3 arah per item (`js/core/05c-sync-merge.js`), lihat `docs/storage.md`. Ikut diperbaiki: tautan lupa password, pengguna dikeluarkan saat internet putus, "Keluar" mengakhiri sesi semua perangkat, kirim ulang OTP memakai nama sebagai username, hapus akun melapor berhasil padahal gagal, agenda Jadwal tidak bisa dihapus.
+
+Kunci baru: `miaw-tracker.sync-base.v1` dan `.rev` (tambahan; kunci lama tidak berubah, tidak perlu migrasi). `api/` tidak disentuh.

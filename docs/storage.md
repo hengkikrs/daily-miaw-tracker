@@ -26,13 +26,14 @@ scopedKey(key) = authSession?.user?.id ? `${key}:${authSession.user.id}` : key
 | `miaw-tracker.daily-tasks.v1` | kegiatan sekali (satu tanggal) | Daily Tasks |
 | `miaw-tracker.daily-tasks.v1.log` | log centang rutinitas (streak) | Daily Tasks |
 | `miaw-tracker.daily-tasks.v1.routines` | daftar rutinitas kustom (dibuat hanya setelah user mengubah daftar) | Daily Tasks |
+| `miaw-tracker.sync-base.v1` (+`.rev`) | catatan versi server terakhir, untuk menggabungkan data antar perangkat | core/sync-merge |
 | `miaw-tracker.theme` | tema terang/gelap (**tidak** di-scope) | core/theme |
 | `miaw-tracker.auth-session.v1` | sesi Supabase (**tidak** di-scope) | auth/session |
 | `miaw-tracker.client-id` | id klien anonim sebelum login | core/state |
 | `miaw-tracker.oauth-verifier.v1` | PKCE verifier saat alur Google | auth/oauth |
 | `miaw-tracker.username-map.v1` | peta username → email (login username instan) | auth |
 
-`DATA_STORE_KEYS` = 10 kunci: `state.v1`, `jadwal.v1`, `tasks.v1`, `goals.v1`, `miaw-tracker.projects.v1` (varian lama), `proj-tracker.projects.v1`, `notes.v1`, `daily-tasks.v1`, `daily-tasks.v1.routines`, `daily-tasks.v1.log` — semuanya ikut `migrateLegacyStores()` dan `removeUserDataFor()` (terverifikasi audit 2026-09-19).
+`DATA_STORE_KEYS` = 12 kunci (termasuk 2 kunci `sync-base`): `state.v1`, `jadwal.v1`, `tasks.v1`, `goals.v1`, `miaw-tracker.projects.v1` (varian lama), `proj-tracker.projects.v1`, `notes.v1`, `daily-tasks.v1`, `daily-tasks.v1.routines`, `daily-tasks.v1.log` — semuanya ikut `migrateLegacyStores()` dan `removeUserDataFor()` (terverifikasi audit 2026-09-19).
 
 ## Baca/tulis state
 - `loadState()` (L437): parse `scopedKey(STORAGE_KEY)`; valid bila `schemaVersion === SCHEMA_VERSION (1)` **dan** ada `years`; jika tidak → `createFreshState()`.
@@ -48,14 +49,24 @@ scopedKey(key) = authSession?.user?.id ? `${key}:${authSession.user.id}` : key
 `remoteEnabled = Boolean(supabaseConfig.url && supabaseConfig.key && supabaseConfig.table)` (dari `window.MIAW_TRACKER_CONFIG`, hasil `npm run build`).
 `canSyncRemote() = remoteEnabled && authSession.access_token && authSession.user.id`.
 
-| Fungsi | Baris | Perilaku |
-|---|---|---|
-| `queueRemoteSave(options)` | L842 | Guard `canSyncRemote() && remoteHydrated && !isApplyingRemoteState`; set `remoteSaveQueued`, `remoteSaveRevision += 1`; debounce `REMOTE_SYNC_DEBOUNCE_MS = 150 ms` (`options.immediate` → 0) |
-| `flushRemoteSave(options)` | L850 | Kirim snapshot; di `finally` bila `remoteSaveQueued` atau `revision` berubah → jadwalkan flush lagi (anti kehilangan tulisan) |
-| `saveRemoteState(snapshot, options)` | L872 | `enriched = cloneStateSnapshot(); enriched.__stores = buildStoresPayload()`; POST `/rest/v1/<table>?on_conflict=client_id` dengan `Prefer: resolution=merge-duplicates,return=minimal`, payload `{ client_id, user_id, state }` |
-| `hydrateRemoteState()` | L804 | GET `?client_id=eq.<clientId>&select=state,updated_at&limit=1`. Bila `isValidRemoteState` → `applyStoresPayload(state.__stores)`, hapus `__stores`, jadikan state aktif, simpan lokal, `ensureYear`, `renderShell()`; bila tidak valid → **unggah snapshot lokal** (`saveRemoteState(cloneStateSnapshot())`) |
+**Prinsip (ui150):** server tidak pernah ditimpa sebelum versinya diperiksa, dan perubahan digabung per item, bukan per snapshot.
 
-Guard anti-loop: `isApplyingRemoteState` mencegah penyimpanan balik saat menerapkan state dari server.
+1. `state.__stores.savedAt` adalah penanda versi baris di server.
+2. `syncBase` = bentuk ringkas data yang terakhir disepakati dengan server (teks panjang jadi sidik jari, centang jadi `0/1`), `syncRev` = versinya. Disimpan di `miaw-tracker.sync-base.v1` + `.rev`.
+3. Ada perubahan lokal bila data sekarang ≠ `syncBase` (`syncHasLocalChanges()`), jadi suntingan offline, saat muatan pertama, atau sebelum tab ditutup tetap terdeteksi tanpa penanda tambahan.
+
+| Fungsi | Perilaku |
+|---|---|
+| `queueRemoteSave()` | Dipanggil tiap `save*()`; debounce 150 ms; hanya lanjut bila memang ada perubahan (pindah halaman tidak dihitung) |
+| `syncWithRemote()` | Satu sinkronisasi dalam satu waktu. GET versi → bila berbeda GET penuh + `applyRemoteState` → POST bila ada perubahan lokal. Gagal: toast sekali, coba lagi tiap 30 dtk / saat online / saat kembali ke tab |
+| `syncMerge(base, lokal, server)` | Gabung 3 arah: item ber-`id`, field objek, centang per hari, dan daftar teks. Bentrok pada field yang sama: `updatedAt`/`updated` terbaru, selain itu perangkat ini. Penghapusan diikuti kecuali sisi lain mengubah item itu |
+| `applyRemoteState()` | Tulis hasil gabungan; tampilan (`selectedView` dkk.) tetap milik perangkat; tidak menggambar ulang saat pengguna mengetik |
+| `sendPendingBeforeHide()` | Saat tab ditutup: `PATCH … &state->__stores->>savedAt=eq.<versi>` + `keepalive`, jadi server menolak bila datanya sudah berubah |
+| `hydrateRemoteState()` | Muatan pertama setelah buka/masuk |
+
+Perangkat tanpa catatan versi (baru, atau dari versi lama aplikasi) mengikuti data server, sama seperti perilaku sebelumnya. Bila penyimpanan browser penuh, catatan versi dibuang dan yang dikirim hanya hasil gabungan utuh.
+
+Keluar akun: perubahan tertunda dikirim dulu. Bila gagal, data akun **tidak** dihapus dari perangkat dan digabung saat masuk lagi.
 
 ## Validasi yang relevan
 - Uji baseline membuktikan penulisan 7 kunci ber-scope (`…:audit-user`) dan tidak ada kunci tak ber-scope yang bocor saat login.
