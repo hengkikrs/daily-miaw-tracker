@@ -127,8 +127,11 @@ const NAV_GROUP_OF = {
   task: 'activity', jadwal: 'activity',
   habits: 'goals', goals: 'goals', progress: 'goals', project: 'goals', 'project-task': 'goals',
   catatan: 'organization', dokumen: 'organization',
-  transaksi: 'keuangan', akun: 'keuangan', budget: 'keuangan', tabungan: 'keuangan', 'laporan-keuangan': 'keuangan',
 };
+// Menu keuangan sudah dihapus. Akun lama bisa masih menyimpan salah satunya
+// sebagai halaman terakhir, jadi alihkan ke dashboard.
+const REMOVED_VIEWS = ['transaksi', 'akun', 'budget', 'tabungan', 'laporan-keuangan'];
+function savedView(view) { return !view || REMOVED_VIEWS.includes(view) ? 'dashboard' : view; }
 const PW_RULE_OK = 'Password memenuhi semua kriteria.';
 const OAUTH_VERIFIER_KEY = 'miaw-tracker.oauth-verifier.v1';
 const PW_RULE_LABELS = {

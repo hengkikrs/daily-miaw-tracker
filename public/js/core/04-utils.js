@@ -12,6 +12,9 @@ function demoSeedEnabled() {
   return typeof remoteEnabled === 'undefined' ? true : !remoteEnabled;
 }
 
+// Tanggal lokal (bukan UTC) dalam bentuk YYYY-MM-DD.
+function localIso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+
 function chartPalette(size = 5) {
   const out = [];
   for (let i = 0; i < size; i += 1) out.push(`var(--chart-${(i % 9) + 1})`);

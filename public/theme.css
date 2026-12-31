@@ -133,7 +133,6 @@
   --sec-activity: #D98A66;
   --sec-goals: #5B8D69;
   --sec-org: #8C7AC4;
-  --sec-finance: #C2912F;
 
   /* panel Miaw AI */
   --miaw-surface: #FAF6ED;
@@ -252,7 +251,6 @@
   --sec-activity: #A98C70;
   --sec-goals: #8A7564;
   --sec-org: #7D7268;
-  --sec-finance: #B39263;
   --miaw-you: #665548;
   --focus: 0 0 0 3px rgba(138, 117, 100, 0.32);
 }
@@ -362,7 +360,6 @@
   --sec-activity: #EBA582;
   --sec-goals: #8CC29C;
   --sec-org: #B7A8E6;
-  --sec-finance: #EBCB85;
 
   --miaw-surface: #261E1A;
   --miaw-bubble: #2B231F;
@@ -551,7 +548,6 @@ body {
 .nav-group[data-group="activity"] { --t: var(--p-peach); --t2: var(--p-peach-2); --ti: var(--p-peach-ink); }
 .nav-group[data-group="goals"] { --t: var(--p-mint); --t2: var(--p-mint-2); --ti: var(--p-mint-ink); }
 .nav-group[data-group="organization"] { --t: var(--p-lav); --t2: var(--p-lav-2); --ti: var(--p-lav-ink); }
-.nav-group[data-group="keuangan"] { --t: var(--p-butter); --t2: var(--p-butter-2); --ti: var(--p-butter-ink); }
 
 .nav-item,
 .nav-group-toggle {
@@ -628,8 +624,8 @@ body {
 }
 .primary-button:disabled { box-shadow: none; }
 
-/* .btn dipakai modul keuangan & dokumen; dasar dibuat global supaya halaman
-   baru (mis. Akun) tidak jatuh ke tombol bawaan browser. */
+/* .btn dipakai modul Dokumen; dasar dibuat global supaya halaman baru
+   tidak jatuh ke tombol bawaan browser. */
 .btn:not(.primary) {
   min-height: 42px;
   padding: 0 18px;

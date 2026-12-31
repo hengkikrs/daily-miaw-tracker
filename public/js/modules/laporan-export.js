@@ -5,7 +5,6 @@
 
 
 function lapPad(n) { return String(n).padStart(2, '0'); }
-function lapRp(n) { return `Rp ${Math.abs(Math.round(Number(n) || 0)).toLocaleString('id-ID')}`; }
 function lapPct(n) { return `${Math.round(Number(n) || 0)}%`; }
 function lapMonthKey(pair) { return `${pair.y}-${lapPad(pair.m + 1)}`; }
 function lapDateId(d) {
@@ -148,14 +147,14 @@ function lapGoalsBlocks(p) {
 }
 
 function lapOrgBlocks(p) {
-  const notes = loadNotes().filter((n) => !n.archived && lapInRange(txIso(new Date(Number(n.updated) || 0)), p));
+  const notes = loadNotes().filter((n) => !n.archived && lapInRange(localIso(new Date(Number(n.updated) || 0)), p));
   const allNotes = loadNotes().filter((n) => !n.archived);
   const noteCats = new Map();
   allNotes.forEach((n) => noteCats.set(n.category || 'Lainnya', (noteCats.get(n.category || 'Lainnya') || 0) + 1));
   const noteRows = notes.slice().sort((a, b) => (Number(b.updated) || 0) - (Number(a.updated) || 0)).slice(0, 8)
     .map((n) => [n.title, n.category || '-', lapDateId(new Date(Number(n.updated) || 0))]);
   ensureDocStore();
-  const docs = docList().filter((d) => lapInRange(txIso(new Date(Number(d.createdAt) || 0)), p));
+  const docs = docList().filter((d) => lapInRange(localIso(new Date(Number(d.createdAt) || 0)), p));
   const allDocs = docList();
   const docsByCat = new Map();
   allDocs.forEach((d) => docsByCat.set(d.category || 'Lainnya', (docsByCat.get(d.category || 'Lainnya') || 0) + 1));
@@ -176,70 +175,6 @@ function lapOrgBlocks(p) {
     { type: 'table', head: [{ t: 'Dokumen', w: 0.52 }, { t: 'Kategori', w: 0.24 }, { t: 'Tipe', w: 0.12 }, { t: 'Ditambahkan', w: 0.24 }], rows: docRows, empty: 'Belum ada dokumen pada periode ini.' },
   ];
   return { blocks, kpi: { notes: notes.length, docs: docs.length } };
-}
-
-function lapFinanceBlocks(p) {
-  const txs = txList().filter((t) => lapInRange(t.date, p) && t.type !== 'transfer');
-  const income = txs.filter((t) => t.type === 'in').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-  const expense = txs.filter((t) => t.type === 'out').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-  const net = income - expense;
-  const perMonth = p.keys.map((k, i) => {
-    const list = txList().filter((t) => (t.date || '').slice(0, 7) === k && t.type !== 'transfer');
-    const inSum = list.filter((t) => t.type === 'in').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-    const outSum = list.filter((t) => t.type === 'out').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-    return [lapShortMonth(p.months[i]), lapRp(inSum), lapRp(outSum), lapRp(inSum - outSum)];
-  }).filter((r, i) => p.mode === 'tahun' || txList().some((t) => (t.date || '').slice(0, 7) === p.keys[i]));
-  const byCat = new Map();
-  txs.filter((t) => t.type === 'out').forEach((t) => byCat.set(t.cat || 'Lainnya', (byCat.get(t.cat || 'Lainnya') || 0) + (Number(t.amount) || 0)));
-  const catRows = [...byCat.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8)
-    .map(([cat, val]) => [cat, lapRp(val), expense ? `${Math.round((val / expense) * 100)}%` : '0%']);
-  ensureBudStore();
-  const budMonth = p.keys[p.keys.length - 1];
-  const buds = budList().filter((b) => b.period === budMonth);
-  const budRows = buds.map((b) => {
-    const c = budCalc(b);
-    return [b.name, lapRp(b.amount), lapRp(c.spent), lapRp(c.left), budStatusText(c.status)];
-  });
-  const budTotal = buds.reduce((s, b) => s + (Number(b.amount) || 0), 0);
-  const budSpent = buds.reduce((s, b) => s + budCalc(b).spent, 0);
-  ensureSaveStore();
-  const savings = (state.savings || []).filter((s) => !s.archived);
-  const svRows = savings.slice(0, 8).map((s) => {
-    const c = saveCalc(s);
-    return [s.name, lapRp(s.target), lapRp(s.balance), `${Math.round(c.pctReal)}%`, s.deadline || 'tanpa deadline'];
-  });
-  const savedTotal = savings.reduce((s, x) => s + (Number(x.balance) || 0), 0);
-  const targetTotal = savings.reduce((s, x) => s + (Number(x.target) || 0), 0);
-  const deposits = (state.savingsTx || []).filter((t) => lapInRange(t.date, p) && t.kind === 'deposit')
-    .reduce((s, t) => s + (Number(t.amount) || 0), 0);
-  const biggest = txs.filter((t) => t.type === 'out').sort((a, b) => b.amount - a.amount).slice(0, 3);
-  const accRows = (typeof accList === 'function' ? accList() : []).map((a) => [
-    `${accTypeMeta(a.type).label} — ${a.name}${a.inactive ? ' (nonaktif)' : ''}`,
-    lapRp(a.opening || 0),
-    lapRp(accBalance(a.id)),
-  ]);
-  const blocks = [
-    {
-      type: 'kpi',
-      items: [
-        { label: 'Pemasukan', value: lapRp(income), note: `${txs.filter((t) => t.type === 'in').length} transaksi` },
-        { label: 'Pengeluaran', value: lapRp(expense), note: `${txs.filter((t) => t.type === 'out').length} transaksi` },
-        { label: 'Arus kas bersih', value: lapRp(net), note: net >= 0 ? 'surplus' : 'defisit' },
-        { label: 'Saldo tabungan', value: lapRp(savedTotal), note: `${targetTotal ? Math.round((savedTotal / targetTotal) * 100) : 0}% dari ${lapRp(targetTotal)}` },
-      ],
-    },
-    { type: 'table', head: [{ t: 'Periode', w: 0.28 }, { t: 'Masuk', w: 0.24, a: 'r' }, { t: 'Keluar', w: 0.24, a: 'r' }, { t: 'Net', w: 0.24, a: 'r' }], rows: perMonth, empty: 'Belum ada transaksi pada periode ini.' },
-    { type: 'table', head: [{ t: 'Kategori pengeluaran', w: 0.5 }, { t: 'Total', w: 0.28, a: 'r' }, { t: 'Porsi', w: 0.22, a: 'r' }], rows: catRows, empty: 'Belum ada pengeluaran tercatat.' },
-    { type: 'table', head: [{ t: `Budget ${lapShortMonth(p.months[p.months.length - 1])}`, w: 0.34 }, { t: 'Anggaran', w: 0.2, a: 'r' }, { t: 'Terpakai', w: 0.2, a: 'r' }, { t: 'Sisa', w: 0.16, a: 'r' }, { t: 'Status', w: 0.18 }], rows: budRows, empty: 'Belum ada budget pada periode ini.' },
-    { type: 'table', head: [{ t: 'Target tabungan', w: 0.36 }, { t: 'Target', w: 0.2, a: 'r' }, { t: 'Saldo', w: 0.2, a: 'r' }, { t: 'Progres', w: 0.12, a: 'r' }, { t: 'Deadline', w: 0.16 }], rows: svRows, empty: 'Belum ada target tabungan.' },
-    { type: 'table', head: [{ t: 'Akun (Jenis — Nama)', w: 0.44 }, { t: 'Saldo awal', w: 0.28, a: 'r' }, { t: 'Saldo saat ini', w: 0.28, a: 'r' }], rows: accRows, empty: 'Belum ada akun terdaftar.' },
-  ];
-  const notes = [];
-  if (budTotal > 0) notes.push(`Budget periode ini ${lapRp(budTotal)} dengan terpakai ${lapRp(budSpent)} (${Math.round((budSpent / budTotal) * 100)}%).`);
-  if (income > 0) notes.push(`Rasio tabungan ${Math.round((Math.max(0, net) / income) * 100)}% dari pemasukan, setoran tabungan periode ini ${lapRp(deposits)}.`);
-  if (biggest.length) notes.push(`Pengeluaran terbesar: ${biggest.map((b) => `${b.note || b.cat} ${lapRp(b.amount)}`).join('; ')}.`);
-  if (notes.length) blocks.push({ type: 'list', title: 'Catatan keuangan', items: notes });
-  return { blocks, kpi: { income, expense, net, savedTotal } };
 }
 
 function lapAiBlocks(text) {
@@ -273,14 +208,13 @@ function lapBuildModel() {
   if (lapSections.has('activity')) { const r = lapActivityBlocks(p); sections.push({ key: 'activity', title: 'Activity', blocks: r.blocks }); agg.activity = r.kpi; }
   if (lapSections.has('goals')) { const r = lapGoalsBlocks(p); sections.push({ key: 'goals', title: 'Goals & Habit', blocks: r.blocks }); agg.goals = r.kpi; }
   if (lapSections.has('org')) { const r = lapOrgBlocks(p); sections.push({ key: 'org', title: 'Organization', blocks: r.blocks }); agg.org = r.kpi; }
-  if (lapSections.has('finance')) { const r = lapFinanceBlocks(p); sections.push({ key: 'finance', title: 'Finance', blocks: r.blocks }); agg.finance = r.kpi; }
   if (lapAiText.trim()) sections.push({ key: 'ai', title: `Analisis AI (MiawAI${lapAiMeta && lapAiMeta.model ? ` · ${lapAiMeta.model}` : ''})`, blocks: lapAiBlocks(lapAiText) });
   const now = new Date();
   const kpis = [
     { label: 'Tugas selesai', value: agg.activity ? `${agg.activity.done}/${agg.activity.tasks}` : '-', note: agg.activity ? `${agg.activity.pct}% dari tugas periode ini` : 'Activity tidak disertakan' },
-    { label: 'Capaian habit', value: agg.goals ? `${agg.goals.habitAvg}%` : '-', note: agg.goals ? `${agg.goals.activeGoals} goals aktif` : 'Goals & Habit tidak disertakan' },
+    { label: 'Progres goals', value: agg.goals ? `${agg.goals.avgGoal}%` : '-', note: agg.goals ? `${agg.goals.activeGoals} goals aktif` : 'Goals & Habit tidak disertakan' },
+    { label: 'Capaian habit', value: agg.goals ? `${agg.goals.habitAvg}%` : '-', note: agg.goals ? 'rata-rata periode ini' : 'Goals & Habit tidak disertakan' },
     { label: 'Catatan & dokumen', value: `${agg.org ? agg.org.notes : 0}/${agg.org ? agg.org.docs : 0}`, note: agg.org ? 'catatan baru / dokumen baru' : 'Organization tidak disertakan' },
-    { label: 'Arus kas bersih', value: agg.finance ? lapRp(agg.finance.net) : '-', note: agg.finance ? `${lapRp(agg.finance.income)} masuk · ${lapRp(agg.finance.expense)} keluar` : 'Finance tidak disertakan' },
   ];
   return {
     title: 'Laporan Miaw Tracker',
@@ -396,7 +330,7 @@ function renderLaporanView() {
         <div class="lap-hero-top">
           <div>
             <h2>Laporan lengkap</h2>
-            <small>Activity · Goals &amp; Habit · Organization · Finance — siap diunduh PDF/DOC</small>
+            <small>Activity · Goals &amp; Habit · Organization — siap diunduh PDF/DOC</small>
           </div>
           <div class="lap-seg">${modeChips}</div>
         </div>
@@ -669,7 +603,7 @@ function lapPdfBytes(model) {
   pages = pages.map((content, i) => {
     const foot = [
       `${col(C.line, false)} 0.7 w ${nf(M)} ${nf(M + 14)} m ${nf(PW - M)} ${nf(M + 14)} l S`,
-      `BT ${col(C.mut, true)} /F1 7.6 Tf ${nf(M)} ${nf(M + 2)} Td (${esc('Laporan otomatis Miaw Tracker - data diambil dari modul Activity, Goals & Habit, Organization, dan Finance.')}) Tj ET`,
+      `BT ${col(C.mut, true)} /F1 7.6 Tf ${nf(M)} ${nf(M + 2)} Td (${esc('Laporan otomatis Miaw Tracker - data diambil dari modul Activity, Goals & Habit, dan Organization.')}) Tj ET`,
       `BT ${col(C.mut, true)} /F2 7.6 Tf ${nf(PW - M - 60)} ${nf(M + 2)} Td (${esc(`Halaman ${i + 1} dari ${pages.length}`)}) Tj ET`,
     ].join('\n');
     return `${content}\n${foot}`;
@@ -745,7 +679,7 @@ table { mso-table-lspace: 0; mso-table-rspace: 0; }
 <h2 style="font-size:13pt;color:#67564a;border-left:4px solid #ea8a2f;padding-left:8px;margin:18px 0 8px">Ringkasan periode</h2>
 ${kpiHtml(model.kpis || [])}
 ${body}
-<p style="font-size:8.5pt;color:#8a7c6d;border-top:1px solid #e7e0d4;padding-top:8px;margin-top:18px">Laporan dibuat otomatis oleh Miaw Tracker dari data modul Activity, Goals &amp; Habit, Organization, dan Finance.</p>
+<p style="font-size:8.5pt;color:#8a7c6d;border-top:1px solid #e7e0d4;padding-top:8px;margin-top:18px">Laporan dibuat otomatis oleh Miaw Tracker dari data modul Activity, Goals &amp; Habit, dan Organization.</p>
 </body></html>`;
 }
 /* == LAPORAN DOC ENGINE END == */

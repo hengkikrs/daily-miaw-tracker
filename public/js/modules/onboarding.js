@@ -10,7 +10,7 @@ const ONBOARDING_STEPS = [
     view: 'dashboard',
     ico: '👋',
     title: 'Selamat datang di Miaw Tracker',
-    text: 'Tracker ini menyatukan kebiasaan, tugas, target, catatan, dokumen, dan keuanganmu dalam satu tempat.',
+    text: 'Tracker ini menyatukan kebiasaan, tugas, target, catatan, dan dokumenmu dalam satu tempat.',
     list: ['Semua data tersimpan di perangkatmu dan disinkronkan ke akun sendiri.', 'Tutorial ini ±1 menit — kamu bisa melewatinya kapan saja.'],
   },
   {
@@ -58,24 +58,13 @@ const ONBOARDING_STEPS = [
     ],
   },
   {
-    view: 'transaksi',
-    ico: '💰',
-    title: '5. Catat Keuangan',
-    text: 'Mulai dari Transaksi: catat uang masuk dan keluar setiap hari.',
-    list: [
-      'Kalender cashflow memperlihatkan hari masuk (hijau) dan keluar.',
-      'Budget menahan pengeluaran per kategori tiap bulan.',
-      'Tabungan memantau target dan progres setoran.',
-    ],
-  },
-  {
     view: 'reports',
     ico: '📊',
-    title: '6. Pantau Laporan',
+    title: '5. Pantau Laporan',
     text: 'Laporan merangkum seluruh modul — bisa dilihat di layar atau diunduh sebagai PDF.',
     list: [
       'Pilih periode: bulan ini, 3 bulan, atau tahun ini.',
-      'Aktifkan bagian yang ingin disertakan (Activity, Goals, Organization, Finance).',
+      'Aktifkan bagian yang ingin disertakan (Activity, Goals & Habit, Organization).',
       'MiawAI (menu terpisah) siap membantu merangkum dan menyusun rencana.',
     ],
   },
@@ -84,7 +73,7 @@ const ONBOARDING_STEPS = [
     ico: '🚀',
     title: 'Mulai dari tiga hal ini',
     text: 'Kamu tidak perlu mengisi semuanya sekarang. Cukup mulai dari yang paling kecil.',
-    list: ['Tulis 1 kebiasaan harian.', 'Catat 1 task untuk hari ini.', 'Masukkan 1 transaksi (uang masuk/keluar).'],
+    list: ['Tulis 1 kebiasaan harian.', 'Catat 1 task untuk hari ini.', 'Tetapkan 1 goal dengan tenggatnya.'],
   },
 ];
 

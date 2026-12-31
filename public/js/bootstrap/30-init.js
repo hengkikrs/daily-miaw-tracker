@@ -26,7 +26,6 @@ const LAP_SECTIONS = [
   { key: 'activity', label: 'Activity', desc: 'Daily Task & Jadwal' },
   { key: 'goals', label: 'Goals & Habit', desc: 'Goals, Project, Habit' },
   { key: 'org', label: 'Organization', desc: 'Catatan & Dokumen' },
-  { key: 'finance', label: 'Finance', desc: 'Transaksi, Budget, Tabungan' },
 ];
 const LAP_MODE_LABEL = { bulan: 'Bulan ini', tiga: '3 bulan', tahun: 'Tahun ini' };
 let lapPeriodMode = 'bulan';

@@ -4,17 +4,9 @@
 'use strict';
 
 
-/* ============ DASHBOARD BARU (statistik lintas modul: Activity, Goals & Habit, Organization, Finance) ============ */
-function dashRp(n) { return `Rp ${Math.abs(Math.round(Number(n) || 0)).toLocaleString('id-ID')}`; }
+/* ============ DASHBOARD BARU (statistik lintas modul: Activity, Goals & Habit, Organization) ============ */
 // Progres per-goal: delegasi ke sumber kebenaran tunggal di goals.js (goalProgress).
 function goalPctOf(g) { return goalProgress(g).pct; }
-function dashCompact(n) {
-  n = Math.round(Math.abs(Number(n) || 0));
-  if (n >= 1e9) return `${(n / 1e9).toFixed(1).replace('.', ',')} M`;
-  if (n >= 1e6) return `${(n / 1e6).toFixed(1).replace('.', ',')} jt`;
-  if (n >= 1e3) return `${Math.round(n / 1e3)} rb`;
-  return String(n);
-}
 function dashSparkline(values, W, H, color) {
   if (!values.length) return '';
   const max = Math.max(1, ...values);
@@ -26,7 +18,7 @@ function dashSparkline(values, W, H, color) {
 
 function dashCompute() {
   const todayIso = taskTodayIso();
-  const monthKey = txMonthNow();
+  const monthKey = todayIso.slice(0, 7);
   const y = activeYear;
   // ACTIVITY — sumber "hari ini" disamakan dgn halaman Daily Task (kegiatan + rutinitas).
   ensureYear(y);
@@ -57,21 +49,9 @@ function dashCompute() {
   ensureDocStore();
   const notes = loadNotes().filter((n) => !n.archived);
   const docs = docList();
-  const notesThis = notes.filter((n) => txIso(new Date(Number(n.updated) || 0)).slice(0, 7) === monthKey).length;
-  const docsThis = docs.filter((d) => txIso(new Date(Number(d.createdAt) || 0)).slice(0, 7) === monthKey).length;
-  // FINANCE
-  ensureTxStore();
-  ensureSaveStore();
-  const flows = repFlow(repMonths(6));
-  const fCur = flows[flows.length - 1];
-  const balance = repSum(txList().filter((t) => t.type === 'in')) - repSum(txList().filter((t) => t.type === 'out'));
-  const savedTotal = saveList().reduce((a, s) => a + (Number(s.balance) || 0), 0);
-  const svTargets = saveList().filter((s) => !s.archived);
-  const savingsPct = svTargets.length ? Math.round(svTargets.reduce((a, s) => a + Math.min(100, saveCalc(s).pctReal), 0) / svTargets.length) : 0;
-  const buds = budList().filter((b) => b.period === monthKey);
-  const budSum = buds.reduce((a, b) => a + (Number(b.amount) || 0), 0);
-  const budSpent = buds.reduce((a, b) => a + budCalc(b).spent, 0);
-  return { todayIso, monthKey, tasks, tasksToday, doneToday, monthTasks, doneMonth, schedToday, rt, rtDone, activityPct, goals, avgGoal, projects, projActive, monthStats, habitAvg, habitMonths, notes, docs, notesThis, docsThis, flows, fCur, balance, savedTotal, savingsPct, buds, budSum, budSpent };
+  const notesThis = notes.filter((n) => localIso(new Date(Number(n.updated) || 0)).slice(0, 7) === monthKey).length;
+  const docsThis = docs.filter((d) => localIso(new Date(Number(d.createdAt) || 0)).slice(0, 7) === monthKey).length;
+  return { todayIso, monthKey, tasks, tasksToday, doneToday, monthTasks, doneMonth, schedToday, rt, rtDone, activityPct, goals, avgGoal, projects, projActive, monthStats, habitAvg, habitMonths, notes, docs, notesThis, docsThis };
 }
 
 function dashGoTo(view) {
@@ -125,27 +105,11 @@ function renderDashboard(year) {
       <div class="dash-stat"><span>Catatan bulan ini</span><b>${d.notesThis}</b></div>
       <div class="dash-stat"><span>Dokumen baru</span><b>${d.docsThis}</b></div>`,
   });
-  const financePct = d.fCur.inc > 0 ? clamp(Math.round((d.fCur.net / d.fCur.inc) * 100), 0, 100) : 0;
-  // skor gabungan: rata-rata activity, habit, dan separuh (goals + kas)
-  const score = clamp(Math.round((d.activityPct + d.habitAvg + Math.round((d.avgGoal + financePct) / 2)) / 3), 0, 100);
-  const financeCard = dashCard({
-    icon: art('i-coin'), title: 'Finance', pct: financePct, tone: 'finance', view: 'laporan-keuangan', cta: 'Buka Laporan Keuangan',
-    stats: `
-      <div class="dash-stat"><span>Arus kas bersih</span><b class="${d.fCur.net >= 0 ? 'green' : 'coral'}">${dashCompact(d.fCur.net)}</b></div>
-      <div class="dash-stat"><span>Saldo kas</span><b>${dashCompact(d.balance)}</b></div>
-      <div class="dash-stat"><span>Tabungan</span><b>${d.savingsPct}%</b></div>
-      <div class="dash-stat"><span>Budget terpakai</span><b>${d.budSum ? Math.round((d.budSpent / d.budSum) * 100) : 0}%</b></div>`,
-  });
+  // skor gabungan: rata-rata activity, goals, dan habit
+  const score = clamp(Math.round((d.activityPct + d.avgGoal + d.habitAvg) / 3), 0, 100);
 
   // ===== grafik =====
   const trend = renderTrendChart(yearStats.months);
-  const financeChart = repBarChartSvg(d.flows, 640, 190);
-  const cats = repSpendByCat(d.monthKey);
-  const catTotal = repSum(cats.map((c) => ({ amount: c.amt })));
-  const catLegend = cats.slice(0, 5).map((it, i) => {
-    const COL = chartPalette();
-    return `<div class="rep-lg"><i style="background:${COL[i % COL.length]}"></i><b>${escapeHtml(it.cat)}</b><small>${catTotal ? Math.round((it.amt / catTotal) * 100) : 0}%</small><span>${txRp(it.amt)}</span></div>`;
-  }).join('');
 
   // habit per kategori bulan fokus
   const catRows = calculateCategoryBreakdown(focusMonthData, year, activeMonth)
@@ -217,7 +181,6 @@ function renderDashboard(year) {
             <span class="dash-chip" data-sec="activity">${uiIcon('flame')} ${d.rtDone}/${d.rt.length} rutinitas</span>
             <span class="dash-chip" data-sec="goals">${uiIcon('target')} ${d.avgGoal}% goals</span>
             <span class="dash-chip" data-sec="goals">${uiIcon('heart')} ${d.habitAvg}% habit</span>
-            <span class="dash-chip ${d.fCur.net >= 0 ? '' : 'bad'}" data-sec="finance">${uiIcon('coin')} ${d.fCur.net >= 0 ? '+' : '−'}${dashCompact(Math.abs(d.fCur.net))} kas</span>
           </div>
         </div>
         <aside class="dash-hero-ring ${scoreClass(score)}" role="img" aria-label="Skor gabungan ${score} persen">
@@ -239,7 +202,7 @@ function renderDashboard(year) {
               <span class="dash-ring-sub">skor gabungan</span>
             </div>
           </div>
-          <p class="dash-ring-note">Activity ${d.activityPct}% · Goals ${d.avgGoal}% · Habit ${d.habitAvg}% · Kas ${financePct}%</p>
+          <p class="dash-ring-note">Activity ${d.activityPct}% · Goals ${d.avgGoal}% · Habit ${d.habitAvg}%</p>
         </aside>
       </section>
 
@@ -248,11 +211,10 @@ function renderDashboard(year) {
         ${habitRankRows}
       </section>
 
-      <div class="dash-grid-4">
+      <div class="dash-mods">
         ${activityCard}
         ${goalsCard}
         ${orgCard}
-        ${financeCard}
       </div>
 
       <div class="dash-two">
@@ -261,21 +223,9 @@ function renderDashboard(year) {
           ${trend}
         </section>
         <section class="panel dash-chart-card">
-          <div class="rep-card-head"><h2>Cashflow 6 Bulan</h2><span class="rep-legend"><i class="lg-in"></i>Masuk <i class="lg-out"></i>Keluar</span></div>
-          ${financeChart}
-          <div class="rep-flow-nums">${d.flows.map((f) => `<div><span>${repMonthLabel(f.m)}</span><b class="${f.net >= 0 ? 'green' : 'coral'}">${f.net >= 0 ? '+' : '−'}${dashCompact(Math.abs(f.net))}</b></div>`).join('')}</div>
-        </section>
-      </div>
-
-      <div class="dash-two">
-        <section class="panel dash-chart-card">
           <div class="rep-card-head"><h2>Habit per Kategori</h2><small>${MONTHS[activeMonth]} ${year}</small></div>
           <div class="dash-cats">${catRows || '<p class="task-empty">Belum ada habit aktif.</p>'}</div>
           <div class="dash-strip-wrap">${renderDailyPercentStrip(focusDailyRates, year, activeMonth)}</div>
-        </section>
-        <section class="panel dash-chart-card">
-          <div class="rep-card-head"><h2>Pengeluaran per Kategori</h2><small>${repMonthLabel(d.monthKey)}</small></div>
-          ${cats.length ? `<div class="rep-donut-wrap">${repDonutSvg(cats, catTotal)}<div class="rep-legend-list">${catLegend}</div></div>` : '<p class="task-empty">Belum ada pengeluaran bulan ini.</p>'}
         </section>
       </div>
 
@@ -315,7 +265,6 @@ function renderDashboard(year) {
         <div class="dash-links">
           <button type="button" class="dash-mod-cta" data-dash-go="habits">Buka Habit →</button>
           <button type="button" class="dash-mod-cta" data-dash-go="project">Buka Project →</button>
-          <button type="button" class="dash-mod-cta" data-dash-go="transaksi">Buka Transaksi →</button>
           <button type="button" class="dash-mod-cta" data-dash-go="reports">Buka Laporan →</button>
         </div>
       </section>

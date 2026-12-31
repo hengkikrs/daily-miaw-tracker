@@ -16,11 +16,6 @@ const PAGE_META = {
   goals: ['page.goals', null],
   catatan: ['page.notes', 'page.notes-sub'],
   dokumen: ['page.docs', 'page.docs-sub'],
-  transaksi: ['page.tx', 'page.tx-sub'],
-  akun: ['page.acc', 'page.acc-sub'],
-  budget: ['page.budget', 'page.budget-sub'],
-  tabungan: ['page.savings', 'page.savings-sub'],
-  'laporan-keuangan': ['page.report-fin', 'page.report-fin-sub'],
   miawai: ['page.ai', 'page.ai-sub'],
   reports: ['page.reports', 'page.reports-sub'],
 };
@@ -147,48 +142,6 @@ function renderShellInner() {
     return;
   }
 
-  if (activeView === 'transaksi') {
-    ensureTxStore();
-    dom.pageTitle.textContent = t('page.tx');
-    dom.pageSubtitle.textContent = 'Catat uang masuk & keluar, lihat pola lewat kalender cashflow.';
-    dom.content.innerHTML = renderTxView();
-    return;
-  }
-
-  if (activeView === 'akun') {
-    ensureAccStore();
-    dom.pageTitle.textContent = t('page.acc');
-    dom.pageSubtitle.textContent = 'Kelola pos penyimpanan uang: tunai, bank, dan e-wallet.';
-    dom.content.innerHTML = renderAccView();
-    return;
-  }
-
-  if (activeView === 'budget') {
-    ensureBudStore();
-    dom.pageTitle.textContent = t('page.budget');
-    dom.pageSubtitle.textContent = 'Anggaran per kategori, dihitung otomatis dari transaksi kas.';
-    dom.content.innerHTML = renderBudgetView();
-    return;
-  }
-
-  if (activeView === 'tabungan') {
-    ensureSaveStore();
-    dom.pageTitle.textContent = t('page.savings');
-    dom.pageSubtitle.textContent = 'Target tabungan dengan setoran, progress, dan deadline.';
-    dom.content.innerHTML = renderSavingsView();
-    return;
-  }
-
-  if (activeView === 'laporan-keuangan') {
-    ensureTxStore();
-    ensureBudStore();
-    ensureSaveStore();
-    dom.pageTitle.textContent = t('page.report-fin');
-    dom.pageSubtitle.textContent = 'Rekap kas, budget, dan tabungan dalam satu laporan.';
-    dom.content.innerHTML = renderReportView();
-    return;
-  }
-
   if (activeView === 'miawai') {
     dom.pageTitle.textContent = t('page.ai');
     dom.pageSubtitle.textContent = 'Asisten AI untuk website, Habit & Goals';
@@ -197,13 +150,9 @@ function renderShellInner() {
   }
 
   if (activeView === 'reports') {
-    ensureTxStore();
-    ensureBudStore();
-    ensureSaveStore();
     ensureDocStore();
-    ensureRepHistory();
     dom.pageTitle.textContent = t('page.reports');
-    dom.pageSubtitle.textContent = 'Laporan lintas modul: Activity, Goals & Habit, Organization, Finance — PDF/DOC + analisis AI';
+    dom.pageSubtitle.textContent = 'Laporan lintas modul: Activity, Goals & Habit, Organization — PDF/DOC + analisis AI';
     dom.content.innerHTML = renderLaporanView();
     return;
   }
@@ -226,11 +175,6 @@ const PLACEHOLDER_VIEWS = {
   progress: { title: 'Goals and Habit Progress', subtitle: 'Grafik perkembangan dirimu', emoji: '📈', hint: 'Pantau konsistensi dan pertumbuhan dari waktu ke waktu.' },
   project: { title: 'Project', subtitle: 'Proyek & target besar', emoji: '🧩', hint: 'Kelompokkan task dan catatan ke dalam proyek.' },
   catatan: { title: 'Catatan', subtitle: 'Ide, journal, dan memo cepat', emoji: '📝', hint: 'Tangkap pikiran sebelum hilang.' },
-  transaksi: { title: 'Transaksi', subtitle: 'Pemasukan & pengeluaran harian', emoji: '💸', hint: 'Catat uang masuk dan keluar dengan cepat.' },
-  akun: { title: 'Akun', subtitle: 'Tunai, bank & e-wallet', emoji: '🏦', hint: 'Pisahkan uang per pos penyimpanan dan transfer antar-akun.' },
-  budget: { title: 'Budget', subtitle: 'Rencana belanja bulanan', emoji: '🧾', hint: 'Bagi budget per pos belanja.' },
-  tabungan: { title: 'Tabungan', subtitle: 'Target tabungan & dana darurat', emoji: '🪙', hint: 'Kejar target tabungan setahap demi setahap.' },
-  'laporan-keuangan': { title: 'Laporan Keuangan', subtitle: 'Ringkasan kondisi finansial', emoji: '📊', hint: 'Rekap bulanan kas, budget, dan tabungan.' },
   reports: { title: 'Ekspor & Laporan', subtitle: 'Laporan lintas aktivitas & kebiasaan', emoji: '📑', hint: 'Analitik gabungan dari seluruh modul tracker.' },
   miawai: { title: 'MiawAI', subtitle: 'Asisten cerdas produktivitas', emoji: '🤖', hint: 'Minta saran, ringkasan, dan rencana dari data tracker-mu.' },
 };

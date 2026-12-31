@@ -87,13 +87,13 @@ function authLandingHtml() {
     { nama: 'Task & Jadwal', teks: 'Agenda harian dengan jam, kategori, dan sesi fokus.', tone: 'peach', art: 'd-clock', icon: line('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/>') },
     { nama: 'Goals & Proyek', teks: 'Target besar dipecah menjadi langkah yang terukur.', tone: 'butter', art: 'd-mountain', icon: line('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>') },
     { nama: 'Catatan & Dokumen', teks: 'Ide dan berkas tersimpan rapi dalam kategori.', tone: 'lav', art: 'd-paper', icon: line('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>') },
-    { nama: 'Keuangan', teks: 'Uang masuk dan keluar, budget, serta tabungan.', tone: 'rose', art: 'i-coin', icon: line('<path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>') },
-    { nama: 'Laporan & Miaw AI', teks: 'Tren bulanan dan asisten perangkum dalam satu klik.', tone: 'aqua', art: 'd-chat', icon: line('<path d="M3 3v18h18"/><path d="M8 17v-4M13 17V8M18 17v-6"/>') },
+    { nama: 'Progress', teks: 'Skor, rentetan, dan tren tiap bulan terlihat dalam satu grafik.', tone: 'rose', art: 'i-sprout', icon: line('<path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>') },
+    { nama: 'Laporan & Miaw AI', teks: 'Unduh rekap PDF atau DOC, lalu minta Miaw AI merangkumnya.', tone: 'aqua', art: 'd-chat', icon: line('<path d="M3 3v18h18"/><path d="M8 17v-4M13 17V8M18 17v-6"/>') },
   ];
   const minggu = [['Sen', 1], ['Sel', 1], ['Rab', 2], ['Kam', 2], ['Jum', 2], ['Sab', 1], ['Min', 0]];
   const keseharian = [
     { waktu: 'Pagi', teks: 'Buka Daily Task. Agenda dan rutinitas hari ini sudah tersusun per jam.', tone: 'butter', art: 'i-sun' },
-    { waktu: 'Siang', teks: 'Mulai sesi fokus, lalu catat makan siang di Transaksi. Sisa budget langsung berubah.', tone: 'mint', art: 'i-food' },
+    { waktu: 'Siang', teks: 'Mulai sesi fokus, lalu centang tugas yang selesai. Progres project langsung ikut naik.', tone: 'mint', art: 'i-food' },
     { waktu: 'Malam', teks: 'Centang kebiasaan, tulis catatan pendek, lalu tidur. Besok tinggal lanjut.', tone: 'lav', art: 'i-moon' },
   ];
 
@@ -117,7 +117,7 @@ function authLandingHtml() {
         <div class="land-hero-copy">
           <p class="land-kicker">${art('star')}<span>Produktivitas personal</span></p>
           <h1><span>Semua hal pentingmu, dalam satu</span> <span class="land-squiggle">tempat.</span></h1>
-          <p class="land-lead">Lacak kebiasaan, tugas, target, catatan, dan keuangan — dengan antarmuka yang tenang, fokus, dan bebas dari kebisingan.</p>
+          <p class="land-lead">Lacak kebiasaan, tugas, target, dan catatan — dengan antarmuka yang tenang, fokus, dan bebas dari kebisingan.</p>
           <div class="land-cta-row">
             <button class="land-cta" type="button" data-auth-action="start-signup"><span>Mulai gratis</span> <span class="land-cta-arrow" aria-hidden="true">→</span></button>
             <button class="land-cta-link" type="button" data-auth-action="start-login">Masuk ke akun</button>
@@ -190,7 +190,7 @@ function authLandingHtml() {
 
       <footer class="land-end">
         <div>
-          <p>Miaw Tracker — pelacak pribadi untuk kebiasaan, tugas, catatan, dan keuangan.</p>
+          <p>Miaw Tracker — pelacak pribadi untuk kebiasaan, tugas, target, dan catatan.</p>
           <p class="land-end-links"><a href="#fitur">Fitur</a><a href="#jurnal">Jurnal</a><a href="#keseharian">Keseharian</a></p>
         </div>
         ${art('cat-sleep')}
@@ -365,7 +365,6 @@ function renderAuthPanel() {
 let accountPage = 'main';
 let acctNewPwVisible = false;
 let accountDeleteOpen = false;
-let accountResetFinanceOpen = false; // modal konfirmasi reset data keuangan
 let acctPwDraft = { pw: '', confirm: '' };
 
 function acctEyeSvg(show) {
@@ -486,7 +485,7 @@ function renderAccountTab() {
         <div class="section-heading">
           <div>
             <h2>Tutorial</h2>
-            <p>Panduan singkat cara mengisi tracker: kebiasaan, task, goals, catatan, keuangan, sampai laporan.</p>
+            <p>Panduan singkat cara mengisi tracker: kebiasaan, task, goals, catatan, sampai laporan.</p>
           </div>
         </div>
         <button class="primary-button" type="button" data-action="replay-onboarding">Putar Ulang Tutorial</button>
@@ -510,16 +509,6 @@ function renderAccountTab() {
             </button>`;
           }).join('')}
         </div>
-      </section>
-
-      <section class="panel account-panel">
-        <div class="section-heading">
-          <div>
-            <h2>Reset Data Keuangan</h2>
-            <p>Mengosongkan transaksi, budget, tabungan, dan riwayat laporan supaya bisa diisi dari awal. Kebiasaan, task, goals, catatan, dan dokumen <strong>tidak</strong> dihapus.</p>
-          </div>
-        </div>
-        <button class="danger-button" type="button" data-action="reset-finance-open">Reset Data Keuangan</button>
       </section>
 
       <section class="panel account-panel">
@@ -556,23 +545,6 @@ function renderAccountTab() {
         <div class="doc-modal-foot">
           <button class="ghost-button" type="button" data-action="account-delete-cancel">Batal</button>
           <button class="danger-button" type="button" id="acctDelGo" data-action="account-delete-confirm" disabled>Hapus Permanen</button>
-        </div>
-      </div>
-    </div>` : ''}
-    ${accountResetFinanceOpen ? `
-    <div class="doc-modal-wrap" id="acctResetFinModal" role="dialog" aria-modal="true" aria-labelledby="acctResetFinTitle" data-action="reset-finance-cancel">
-      <div class="doc-modal acct-del-modal" data-action="acct-resetfin-noop">
-        <div class="doc-modal-head"><b id="acctResetFinTitle">Reset data keuangan?</b>
-          <button class="ghost-button" type="button" data-action="reset-finance-cancel">✕</button>
-        </div>
-        <p>Transaksi, budget, tabungan, dan riwayat laporan akan <strong>dikosongkan</strong> di perangkat ini dan di database website. Data kebiasaan (habit), task, goals, catatan, dan dokumen <strong>tidak dihapus</strong>.</p>
-        <label class="acct-del-confirm">
-          <span>Ketik: <code>reset keuangan</code></span>
-          <input id="acctResetFinConfirm" type="text" autocomplete="off" placeholder="reset keuangan" />
-        </label>
-        <div class="doc-modal-foot">
-          <button class="ghost-button" type="button" data-action="reset-finance-cancel">Batal</button>
-          <button class="danger-button" type="button" id="acctResetFinGo" data-action="reset-finance-confirm" disabled>Kosongkan Data Keuangan</button>
         </div>
       </div>
     </div>` : ''}
@@ -962,45 +934,4 @@ async function confirmAccountDeletion() {
   authIsBusy = false;
   renderShell();
   showToast('Akun dihapus. Identitas dimusnahkan otomatis dalam 24 jam.');
-}
-
-// Reset HANYA data keuangan (transaksi, budget, tabungan, riwayat laporan).
-// Data kebiasaan/habit, task, goals, catatan, dan dokumen tidak disentuh.
-async function resetFinanceData() {
-  const typed = (document.getElementById('acctResetFinConfirm')?.value || '').trim().toLowerCase();
-  if (typed !== 'reset keuangan') {
-    showToast('Ketik konfirmasi dengan tepat.');
-    return;
-  }
-
-  authIsBusy = true;
-  renderShell();
-
-  // 1) kosongkan data keuangan di state inti
-  state.transactions = [];
-  state.budgets = [];
-  state.savings = [];
-  state.savingsTx = [];
-  if (Array.isArray(state.repHist)) state.repHist = [];
-
-  // 2) tandai sudah pernah "terisi" agar data contoh tidak dimunculkan lagi
-  state.txSeeded = true;
-  state.budSeeded = true;
-  state.saveSeeded = true;
-  state.repHistSeeded = true;
-
-  // 3) simpan ke perangkat + antre sinkron Supabase
-  saveState();
-
-  try {
-    if (canSyncRemote()) await saveRemoteState();
-  } catch (error) {
-    console.warn('reset keuangan (remote):', error);
-    showToast('Data perangkat dikosongkan. Sinkron Supabase gagal sementara.');
-  }
-
-  accountResetFinanceOpen = false;
-  authIsBusy = false;
-  renderShell();
-  showToast('Data keuangan dikosongkan. Kebiasaan & data lain tetap aman.');
 }

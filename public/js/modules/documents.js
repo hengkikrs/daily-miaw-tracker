@@ -1,4 +1,4 @@
-// Tracker Daily — finance-documents
+// Tracker Daily — documents
 // Dipisah dari public/app.js (refactor modular; tidak ada identifier yang di-rename).
 // Classic script — urutan load: lihat <script> di public/index.html.
 'use strict';

@@ -119,7 +119,7 @@ async function hydrateRemoteState() {
       state = remoteState;
       if (state.selectedView === 'kalender') { state.selectedView = 'jadwal'; }
       activeYear = runtimeYear;
-      activeView = state.selectedView || 'dashboard';
+      activeView = savedView(state.selectedView);
       activeMonth = new Date().getMonth();
       openNavGroups = new Set(state.openNavGroups || (NAV_GROUP_OF[activeView] ? [NAV_GROUP_OF[activeView]] : []));
       localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(state));

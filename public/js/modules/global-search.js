@@ -33,7 +33,7 @@ function gsRows(items, render) {
 
 function gsResultsHtml() {
   if (!gsQuery.trim()) {
-    return `<div class="gs-empty">Ketik untuk mencari di seluruh tracker — goal, project, task, catatan, dokumen, transaksi, agenda, dan kebiasaan.</div>`;
+    return `<div class="gs-empty">Ketik untuk mencari di seluruh tracker — goal, project, task, catatan, dokumen, agenda, dan kebiasaan.</div>`;
   }
   const q = gsQuery.trim().toLowerCase();
   const hit = (s) => String(s || '').toLowerCase().includes(q);
@@ -43,7 +43,6 @@ function gsResultsHtml() {
   const dailyRes = loadDailyTasks().filter((t) => t && t.id && (hit(t.title) || hit(t.category)));
   const noteRes = loadNotes().filter((n) => hit(n.title) || hit(n.body) || hit(n.category));
   const docRes = (Array.isArray(state.documents) ? state.documents : []).filter((d) => hit(d.name) || hit(d.category) || hit(d.desc));
-  const txRes = (Array.isArray(state.transactions) ? state.transactions : []).filter((t) => hit(t.note) || hit(t.cat)).slice(-40);
   const jadRes = loadJadwalEvents().filter((e) => hit(e.title) || hit(e.category));
 
   const html = [
@@ -75,10 +74,6 @@ function gsResultsHtml() {
       label: 'Agenda', limit: 5,
       html: (e) => `<button type="button" class="gs-row" data-gs-open="jadwal"><span class="gs-row-ico">${uiIcon('calendar')}</span><span class="gs-row-main"><b>${escapeHtml(e.title)}</b><small>${escapeHtml(e.date || '')}${e.time ? ' · ' + escapeHtml(e.time) : ''}</small></span><span class="gs-row-go">→</span></button>`,
     }),
-    gsRows(txRes, {
-      label: 'Transaksi', limit: 6,
-      html: (t) => `<button type="button" class="gs-row" data-gs-open="transaksi"><span class="gs-row-ico">${t.type === 'masuk' ? '↑' : '↓'}</span><span class="gs-row-main"><b>${escapeHtml(t.note || t.cat || 'Transaksi')}</b><small>${escapeHtml(t.cat || '')} · ${dashCompact ? dashCompact(t.amount) : t.amount}</small></span><span class="gs-row-go">→</span></button>`,
-    }),
   ].join('');
 
   if (!html) return `<div class="gs-empty">Tidak ada hasil untuk “${escapeHtml(gsQuery)}”.</div>`;
@@ -94,7 +89,6 @@ function handleGsOpen(el) {
   else if (kind === 'task') { activeView = 'task'; }
   else if (kind === 'dokumen') { activeView = 'dokumen'; }
   else if (kind === 'jadwal') { activeView = 'jadwal'; }
-  else if (kind === 'transaksi') { activeView = 'transaksi'; }
   else { activeView = 'dashboard'; }
   if (typeof state !== 'undefined') { state.selectedView = activeView; saveState(); }
   closeGlobalSearch();
