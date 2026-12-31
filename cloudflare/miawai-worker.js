@@ -53,34 +53,53 @@ async function fromOurServer(req) {
   }
 }
 
+function sleep(ms) {
+  return new Promise((done) => { setTimeout(done, ms); });
+}
+
+function withLimit(job, ms) {
+  let timer;
+  const limit = new Promise((_, fail) => { timer = setTimeout(() => fail(new Error('limit_waktu')), ms); });
+  return Promise.race([job, limit]).finally(() => clearTimeout(timer));
+}
+
 export default {
   async fetch(req, env) {
     if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
     if (!(await fromOurServer(req))) return json(401, { error: 'unauthorized' });
     let body;
     try { body = await req.json(); } catch (e) { return json(400, { error: 'bad_json' }); }
+    const started = Date.now();
     const messages = Array.isArray(body.messages) ? body.messages : [];
     const models = (Array.isArray(body.models) ? body.models : []).filter((m) => MODELS.includes(m));
     if (!messages.length || !models.length) return json(400, { error: 'bad_request' });
 
-    for (const model of models) {
+    // Model gratis kadang menolak sesaat atau sangat lambat: pakai cadangan, lalu ulangi.
+    // Jumlah batas waktu di bawah 60 detik, batas tunggu api/miawai-chat.js.
+    const tries = [...models, ...models].slice(0, 4);
+    const codes = [];
+    for (let i = 0; i < tries.length; i += 1) {
+      const left = started + 52000 - Date.now();
+      if (left < 3000) break;
+      if (i >= models.length) await sleep(700);
       try {
-        const out = await env.AI.run(model, {
+        const out = await withLimit(env.AI.run(tries[i], {
           messages,
           max_tokens: 1200,
           temperature: 0.6,
           chat_template_kwargs: { enable_thinking: false },
-        });
+        }), Math.min(left, 22000));
         const choice = out && out.choices && out.choices[0];
         const reply = String((choice && choice.message && choice.message.content) || (out && out.response) || '').trim();
-        if (reply) return json(200, { reply, model });
+        if (reply) return json(200, { reply, model: tries[i] });
+        codes.push('empty');
       } catch (e) {
         const text = String((e && e.message) || e);
-        console.error(model, text.slice(0, 300));
         // Jatah harian berlaku untuk semua model, jadi model cadangan tidak akan menolong.
         if (/4006|daily free allocation/i.test(text)) return json(429, { error: 'daily_quota' });
+        codes.push((/\b\d{4}\b|limit_waktu/.exec(text) || ['lain'])[0]);
       }
     }
-    return json(502, { error: 'upstream_error' });
+    return json(502, { error: 'upstream_error', codes });
   },
 };

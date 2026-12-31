@@ -30,7 +30,9 @@ function upstreamError(res, status, detail) {
   // Jatah harian Cloudflare diperbarui pukul 00.00 UTC.
   if (/daily_quota/.test(detail)) return json(res, 503, { error: 'Jatah AI gratis hari ini sudah habis. Coba lagi besok setelah pukul 07.00 WIB.' });
   if (status === 401) return json(res, 503, { error: 'MiawAI belum aktif di server. Coba lagi nanti.' });
-  return json(res, 502, { error: 'upstream_error' });
+  // Hanya kode angka penyebabnya (misalnya 3040 = model sedang penuh), tanpa isi pesan.
+  const codes = (/"codes":\[([\w",]*)\]/.exec(String(detail)) || [])[1];
+  return json(res, 502, { error: 'upstream_error', codes: codes ? codes.replace(/"/g, '') : String(status) });
 }
 
 export default async function handler(req, res) {
