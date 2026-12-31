@@ -180,6 +180,7 @@ function sdPlain(s) {
   });
   [1, 2, 3, 4, 5].forEach((i) => { if (m.id === 'fivewhys' && sdText(s, `w${i}`)) out.push(`${sdT(['Kenapa', 'Why'])} ${i}: ${sdText(s, `w${i}`)}`); });
   if (m.id === 'pareto') sdRows(s, 'rows').forEach((r) => out.push(`- ${r.text}: ${r.n || 0}`));
+  if (m.id === 'mindmap') sdRows(s, 'branches').forEach((b) => out.push(`- ${b.text}: ${sdRows(s, `k_${b.id}`).map((r) => r.text).join(', ') || '-'}`));
   if (m.id === 'decision') sdDecisionRank(s).forEach((r) => out.push(`- ${r.text}: ${r.pct}%`));
   if (m.id === 'wheel') SD_WHEEL.forEach(([k, name]) => out.push(`- ${sdT(name)}: ${sdWheelValue(s, k) || '-'}/10`));
   if (m.id === 'timeblock') sdRows(s, 'rows').forEach((r) => out.push(`- ${r.t} (${r.d} ${sdT(['menit', 'min'])}): ${r.text}`));
@@ -187,8 +188,19 @@ function sdPlain(s) {
   return out.join('\n').slice(0, 3500);
 }
 
-function sdMethodHit(m, q) {
-  return [...m.name, ...m.short, ...m.when, ...sdCatOf(m).name].join(' ').toLowerCase().includes(q);
+// Metode yang cocok dengan kata yang dicari, termasuk kata sehari-hari dari SD_NEEDS.
+// Beberapa kata sekaligus: tampilkan yang paling banyak cocok, mis. "mudah marah".
+function sdFindMethods(query) {
+  const all = String(query || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const words = all.length > 1 ? all.filter((w) => w.length > 2) : all;
+  if (!words.length) return SD_METHODS;
+  const hits = SD_METHODS.map((m) => {
+    const needs = SD_NEEDS.filter((n) => n.use.includes(m.id)).map((n) => `${n.name.join(' ')} ${n.words}`);
+    const text = [...m.name, ...m.short, ...m.when, ...sdCatOf(m).name, ...needs].join(' ').toLowerCase();
+    return { m, n: words.filter((w) => text.includes(w)).length };
+  });
+  const best = Math.max(...hits.map((h) => h.n));
+  return best ? hits.filter((h) => h.n === best).map((h) => h.m) : [];
 }
 
 function sdSearchItems(q) {
@@ -196,7 +208,7 @@ function sdSearchItems(q) {
   return [
     ...loadSelfDev().filter((s) => `${sdTitle(s)} ${sdMethodName(s.method)} ${sdPlain(s)}`.toLowerCase().includes(query))
       .map((s) => ({ key: `sheet:${s.id}`, icon: uiIcon(sdMethod(s.method).icon), title: sdTitle(s), sub: sdMethodName(s.method) })),
-    ...SD_METHODS.filter((m) => sdMethodHit(m, query))
+    ...(query ? sdFindMethods(query) : [])
       .map((m) => ({ key: `method:${m.id}`, icon: uiIcon(m.icon), title: sdT(m.name), sub: sdT(m.short) })),
   ];
 }
@@ -209,10 +221,10 @@ function renderSelfDevView() {
   return sdListPage();
 }
 
-function sdCardHtml(m, count) {
+function sdCardHtml(m, count, first = false) {
   return `<button type="button" class="sd-card sd-${sdCatOf(m).tone}" data-sd="method" data-id="${m.id}">
       <span class="sd-ico">${uiIcon(m.icon)}</span>
-      <span class="sd-card-main"><b>${escapeHtml(sdT(m.name))}</b><span>${escapeHtml(sdT(m.short))}</span>${count ? `<em>${sdT([`${count} lembar`, `${count} sheet${count > 1 ? 's' : ''}`])}</em>` : ''}</span>
+      <span class="sd-card-main">${first ? `<em>${sdT(['Coba ini dulu', 'Try this first'])}</em>` : ''}<b>${escapeHtml(sdT(m.name))}</b><span>${escapeHtml(sdT(m.short))}</span>${count ? `<em>${sdT([`${count} lembar`, `${count} sheet${count > 1 ? 's' : ''}`])}</em>` : ''}</span>
     </button>`;
 }
 
@@ -243,11 +255,11 @@ function sdListPage() {
         <h2>${sdT(['Bingung mulai dari mana?', 'Not sure where to start?'])}</h2>
         <p>${sdT(['Pilih yang paling mirip dengan keadaanmu sekarang.', 'Pick what sounds most like you right now.'])}</p>
         <div class="goal-chips">${SD_NEEDS.map((n) => `<button type="button" class="goal-chip${sdNeed === n.id ? ' on' : ''}" data-sd="need" data-id="${n.id}" aria-pressed="${sdNeed === n.id}">${sdT(n.name)}</button>`).join('')}</div>
-        ${need ? `<div class="sd-grid sd-need-grid">${need.use.map((id) => sdCardHtml(sdMethod(id), 0)).join('')}</div>` : ''}
+        ${need ? `<div class="sd-grid sd-need-grid">${need.use.map((id, i) => sdCardHtml(sdMethod(id), 0, i === 0)).join('')}</div>` : ''}
       </section>
       ${sheets.length ? `<section class="sd-block"><h2>${sdT(['Lanjutkan', 'Continue'])}</h2><div class="sd-sheets">${sheets.slice(0, 3).map(sdSheetRowHtml).join('')}</div></section>` : ''}
       <label class="task-search sd-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" data-sd-search placeholder="${sdT(['Cari metode, cth. fokus, masalah, belajar…', 'Search methods, e.g. focus, problem, study…'])}" value="${escapeHtml(sdQuery)}" autocomplete="off" /></label>
+        <input type="search" data-sd-search placeholder="${sdT(['Cari metode, cth. menunda, cemas, belajar…', 'Search methods, e.g. anxious, focus, study…'])}" value="${escapeHtml(sdQuery)}" autocomplete="off" /></label>
       <div class="goal-chips sd-cats">
         <button type="button" class="goal-chip${sdCat === 'all' ? ' on' : ''}" data-sd="cat" data-id="all">${sdT(['Semua', 'All'])} ${SD_METHODS.length}</button>
         ${SD_CATS.map((c) => `<button type="button" class="goal-chip${sdCat === c.id ? ' on' : ''}" data-sd="cat" data-id="${c.id}">${sdT(c.name)} ${SD_METHODS.filter((m) => m.cat === c.id).length}</button>`).join('')}
@@ -257,11 +269,11 @@ function sdListPage() {
 }
 
 function sdMethodsHtml() {
-  const q = sdQuery.trim().toLowerCase();
+  const found = sdFindMethods(sdQuery);
   const counts = {};
   loadSelfDev().forEach((s) => { counts[s.method] = (counts[s.method] || 0) + 1; });
   const groups = SD_CATS.filter((c) => sdCat === 'all' || sdCat === c.id)
-    .map((c) => ({ c, list: SD_METHODS.filter((m) => m.cat === c.id && (!q || sdMethodHit(m, q))) }))
+    .map((c) => ({ c, list: found.filter((m) => m.cat === c.id) }))
     .filter((g) => g.list.length);
   if (!groups.length) return `<div class="task-empty"><span>${art('cat-peek')}</span><b>${sdT(['Metode tidak ditemukan', 'No method found'])}</b><p>${sdT(['Coba kata lain atau pilih “Semua”.', 'Try another word or choose “All”.'])}</p></div>`;
   return groups.map(({ c, list }) => `<section class="sd-block"><h2>${sdT(c.name)}</h2><div class="sd-grid">${list.map((m) => sdCardHtml(m, counts[m.id] || 0)).join('')}</div></section>`).join('');
@@ -415,6 +427,7 @@ function sdViewHtml(s, m) {
   }
   if (m.tool === 'pareto') return sdParetoView(s);
   if (m.tool === 'ishikawa') return sdFishView(s);
+  if (m.tool === 'mindmap') return sdMindView(s);
   if (m.tool === 'decision') return sdDecisionView(s);
   if (m.tool === 'wheel') return sdWheelView(s);
   return '';
@@ -560,6 +573,7 @@ function sdToolHtml(s, m) {
   const view = `<div id="sdView" class="sd-view">${sdViewHtml(s, m)}</div>`;
   if (m.tool === 'pareto') return `${sdParetoRows(s)}${view}`;
   if (m.tool === 'ishikawa') return view;
+  if (m.tool === 'mindmap') return `${view}${sdMindEditor(s, m)}`;
   if (m.tool === 'decision') return `${sdDecisionTable(s)}${view}`;
   if (m.tool === 'wheel') return `${view}${sdWheelSliders(s)}`;
   if (m.tool === 'blocks') return sdBlocksHtml(s);
@@ -683,6 +697,76 @@ function sdFishView(s) {
       <circle class="sdf-eye" cx="908" cy="${mid - 16}" r="4.5"/>
       ${head.map((l, i) => `<text class="sdf-head-t" x="824" y="${mid + 5 + (i - (head.length - 1) / 2) * 18}" text-anchor="middle">${escapeHtml(l)}</text>`).join('')}
     </svg></div>${any ? '' : `<p class="sd-note">${sdT(['Isi penyebab di bawah, tulang ikannya terisi sendiri.', 'Add causes below and the fishbone fills in.'])}</p>`}</figure>`;
+}
+
+/* ---------- Peta pikiran ---------- */
+const SD_MIND_TONES = ['mint', 'peach', 'butter', 'lav', 'aqua', 'rose'];
+
+// Cabang disimpan di data.branches, isi tiap cabang di data['k_' + id cabang].
+function sdMindEditor(s, m) {
+  const rows = sdRows(s, 'branches');
+  const branches = rows.map((b, i) => `<section class="sd-list sd-${SD_MIND_TONES[i % 6]}">
+      <div class="sd-item sd-branch">${sdItemInput('branches', b)}<span class="sd-item-tools">${sdDelBtn('branches', b.id)}</span></div>
+      ${sdListHtml(s, m, ['list', `k_${b.id}`, ['Isi cabang', 'Ideas'], ['Tambah ide…', 'Add an idea…'], { task: true }])}
+    </section>`).join('');
+  return `${rows.length ? `<div class="sd-two">${branches}</div>` : ''}
+    ${rows.length < 6 ? `<section class="sd-list sd-plain"><h3>${sdT(['Tambah cabang', 'Add a branch'])}<small>${sdT(['3 sampai 6 cabang sudah cukup', '3 to 6 branches is enough'])}</small></h3>${sdAddFormHtml('branches', sdT(['cth. Tempat, Biaya, Bekal', 'e.g. Place, Cost, Packing']))}</section>` : ''}`;
+}
+
+// Layar lebar: topik di tengah, cabang ke kiri dan kanan. HP: pohon dari atas ke bawah.
+function sdMindView(s) {
+  const narrow = window.innerWidth <= 760;
+  const list = sdRows(s, 'branches').filter((b) => b.text)
+    .map((b, i) => ({ name: sdCut(b.text, narrow ? 28 : 17), tone: SD_MIND_TONES[i % 6], kids: sdRows(s, `k_${b.id}`).filter((r) => r.text) }));
+  const head = sdWrap(sdText(s, 'center') || sdT(['Tulis topiknya di atas', 'Write the topic above']), narrow ? 26 : 15, 3);
+  const pillW = (text) => text.length * 7.7 + 26;
+  const pill = (b, x, y) => `<rect class="sdm-pill" x="${x}" y="${y - 15}" width="${pillW(b.name)}" height="30" rx="11"/><text class="sdm-name" x="${x + pillW(b.name) / 2}" y="${y + 5}" text-anchor="middle">${escapeHtml(b.name)}</text>`;
+  const headH = head.length * 19 + 26;
+  const headW = Math.max(120, Math.max(...head.map((l) => l.length)) * 8.6 + 34);
+  const headBox = (x, y) => `<rect class="sdm-head" x="${x}" y="${y}" width="${headW}" height="${headH}" rx="17"/>${head.map((l, i) => `<text class="sdm-head-t" x="${x + headW / 2}" y="${y + 26 + i * 19}" text-anchor="middle">${escapeHtml(l)}</text>`).join('')}`;
+  let body = '';
+  let width = 960;
+  let height;
+  if (narrow) {
+    width = 330;
+    let y = headH + 32;
+    let trunk = 0;
+    list.forEach((b) => {
+      const kids = b.kids.map((k, i) => {
+        const ky = y + 32 + i * 25;
+        return `<path class="sdm-line thin" d="M52 ${y + 15}V${ky - 9}q0 5 5 5h7"/><text class="sdm-kid" x="70" y="${ky}">${escapeHtml(sdCut(k.text, 34))}</text>`;
+      }).join('');
+      trunk = y - 10;
+      body += `<g class="sd-${b.tone}"><path class="sdm-line" d="M18 ${y - 10}q0 10 10 10h6"/>${kids}${pill(b, 34, y)}</g>`;
+      y += 44 + b.kids.length * 25;
+    });
+    height = Math.max(headH + 8, y - 18);
+    body = `${trunk ? `<path class="sdm-line sdm-trunk" d="M18 ${headH - 2}V${trunk}"/>` : ''}${body}${headBox(4, 4)}`;
+  } else {
+    const size = (b) => Math.max(1, b.kids.length) * 25 + 20;
+    const sides = [list.filter((_, i) => i % 2 === 0), list.filter((_, i) => i % 2)];
+    const tall = sides.map((side) => side.reduce((a, b) => a + size(b), 0));
+    height = Math.max(headH + 40, ...tall) + 20;
+    const mid = height / 2;
+    sides.forEach((side, k) => {
+      const dir = k ? -1 : 1;
+      let y = mid - tall[k] / 2;
+      side.forEach((b) => {
+        const by = y + size(b) / 2;
+        const inner = 480 + dir * 122; // tepi cabang yang menghadap topik
+        const outer = inner + dir * pillW(b.name);
+        const kids = b.kids.map((it, i) => {
+          const ky = by + (i - (b.kids.length - 1) / 2) * 25;
+          return `<path class="sdm-line thin" d="M${outer} ${by}C${outer + dir * 14} ${by} ${outer + dir * 8} ${ky} ${outer + dir * 22} ${ky}"/><text class="sdm-kid" x="${outer + dir * 28}" y="${ky + 4}" text-anchor="${k ? 'end' : 'start'}"><title>${escapeHtml(it.text)}</title>${escapeHtml(sdCut(it.text, Math.floor((330 - pillW(b.name)) / 7.2)))}</text>`;
+        }).join('');
+        body += `<g class="sd-${b.tone}"><path class="sdm-line" d="M480 ${mid}C${480 + dir * 90} ${mid} ${480 + dir * 70} ${by} ${inner} ${by}"/>${kids}${pill(b, k ? outer : inner, by)}</g>`;
+        y += size(b);
+      });
+    });
+    body += headBox(480 - headW / 2, mid - headH / 2);
+  }
+  const label = `${sdT(['Peta pikiran', 'Mind map'])}: ${head.join(' ')}. ${list.map((b) => `${b.name}: ${b.kids.map((k) => k.text).join(', ') || '-'}`).join('. ')}`;
+  return `<figure class="sd-chart"><div class="sd-scroll" tabindex="0" role="img" aria-label="${escapeHtml(label)}"><svg viewBox="0 0 ${width} ${height}"${narrow ? '' : ' style="min-width:800px"'}>${body}</svg></div>${list.length ? '' : `<p class="sd-note">${sdT(['Tambah cabang di bawah, gambarnya bertambah sendiri.', 'Add branches below and the picture grows.'])}</p>`}</figure>`;
 }
 
 /* ---------- Matriks keputusan ---------- */
@@ -1081,7 +1165,12 @@ function handleSelfDevAction(btn) {
   const s = sdSheetId ? sdFind(sdSheetId) : null;
   switch (action) {
     case 'tab': sdTab = id; renderShell(); return true;
-    case 'need': sdNeed = sdNeed === id ? '' : id; renderShell(); return true;
+    case 'need':
+      sdNeed = sdNeed === id ? '' : id;
+      renderShell();
+      document.querySelector('.sd-need-grid')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      document.querySelector(`[data-sd="need"][data-id="${id}"]`)?.focus({ preventScroll: true });
+      return true;
     case 'cat': sdCat = id; renderShell(); return true;
     case 'method': sdOpen('method', id); return true;
     case 'open': sdOpen('sheet', id); return true;
@@ -1104,7 +1193,7 @@ function handleSelfDevAction(btn) {
       sdRefresh('[data-sd="done"]');
       return true;
     case 'del':
-      sdEdit((x) => { x.data[key] = sdRows(x, key).filter((it) => it.id !== id); });
+      sdEdit((x) => { x.data[key] = sdRows(x, key).filter((it) => it.id !== id); delete x.data[`k_${id}`]; }); // k_<id>: isi cabang peta pikiran
       sdRefresh(`[data-sd-add="${key}"] [name=text]`);
       return true;
     case 'star':

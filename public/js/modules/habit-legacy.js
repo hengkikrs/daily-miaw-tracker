@@ -76,15 +76,9 @@ function renderHabitSection(categoryKey, monthData, year, monthIndex, dailyRates
   const activeCount = habits.filter((habit) => habit.active).length;
   const sectionId = `${categoryKey}-${year}-${monthIndex}`;
   const isDaily = categoryKey === 'daily';
-  const isCollapsed = !isDaily && !mobileOpenSections.has(categoryKey);
-  const tableClass = isDaily
-    ? `daily-table ${mobileDailyExpanded ? 'mobile-full' : 'mobile-focus'}`
-    : '';
-  const mobileToggleLabel = isDaily
-    ? (mobileDailyExpanded ? 'Ringkas ke tanggal fokus' : 'Lihat semua tanggal')
-    : (isCollapsed ? `Buka ${config.shortLabel}` : `Tutup ${config.shortLabel}`);
-  const mobileToggleAction = isDaily ? 'toggle-daily-full' : 'toggle-mobile-section';
-  const focusDateText = `${focusDayIndex + 1} ${MONTHS[monthIndex]}`;
+  const isCollapsed = !mobileOpenSections.has(categoryKey);
+  // kolom yang ditandai: hari untuk harian, minggu ke berapa untuk mingguan
+  const focusSlot = isDaily ? focusDayIndex : habitIsWeekly(categoryKey) ? Math.floor(focusDayIndex / 7) : 0;
 
   return `
     <section class="panel tracker-section tone-${config.color} ${isCollapsed ? 'mobile-collapsed' : ''}" aria-labelledby="${sectionId}" data-category="${categoryKey}">
@@ -94,57 +88,53 @@ function renderHabitSection(categoryKey, monthData, year, monthIndex, dailyRates
           <p>${config.description}</p>
         </div>
         <div class="section-head-actions">
-          ${isDaily ? `<span class="section-chip mobile-focus-chip">Fokus: ${focusDateText}</span>` : ''}
           <span class="section-chip">${activeCount} aktif</span>
-          <button class="small-button mobile-section-toggle" type="button" data-action="${mobileToggleAction}" data-category="${categoryKey}" aria-expanded="${isDaily ? mobileDailyExpanded : !isCollapsed}">
-            ${mobileToggleLabel}
+          <button class="small-button mobile-section-toggle" type="button" data-action="toggle-mobile-section" data-category="${categoryKey}" aria-expanded="${!isCollapsed}">
+            ${isCollapsed ? 'Buka tabel' : 'Tutup tabel'}
           </button>
         </div>
       </div>
 
       ${isDaily ? art('cat-sleep', 'habit-table-cat') : ''}
       <div class="grid-scroller" data-scroll-key="${categoryKey}">
-        <table class="habit-table ${tableClass}">
+        <table class="habit-table${isDaily ? ' daily-table' : ''}">
           <thead>
             <tr>
               <th class="habit-col">Kebiasaan</th>
               <th class="points-col">Poin</th>
               ${slotIndexes.map((slotIndex) => `
-                <th class="slot-col ${slotIndex === focusDayIndex ? 'is-focus-slot' : ''}" data-slot-index="${slotIndex}" title="${escapeHtml(slotTitle(categoryKey, slotIndex, year, monthIndex))}">
+                <th class="slot-col ${slotIndex === focusSlot ? 'is-focus-slot' : ''}" data-slot-index="${slotIndex}" title="${escapeHtml(slotTitle(categoryKey, slotIndex, year, monthIndex))}">
                   <span class="slot-head tone-${HABIT_ROW_TONES[(slotIndex + 1) % HABIT_ROW_TONES.length]}">${escapeHtml(slotLabel(categoryKey, slotIndex, year, monthIndex))}</span>
                 </th>
               `).join('')}
               <th class="progress-col">Progres</th>
-              <th class="action-col">Aksi</th>
+              <th class="action-col"></th>
             </tr>
-            ${isDaily ? renderDailyRateRow(dailyRates, 'top', focusDayIndex) : ''}
+            ${isDaily ? renderDailyRateRow(dailyRates, focusDayIndex) : ''}
           </thead>
           <tbody>
             ${habits.length === 0 ? renderEmptyHabitRow(slotCount) : habits.map((habit, rowIndex) => (
-              renderHabitRow(habit, categoryKey, year, monthIndex, slotIndexes, focusDayIndex, rowIndex)
+              renderHabitRow(habit, categoryKey, year, monthIndex, slotIndexes, focusSlot, rowIndex)
             )).join('')}
           </tbody>
-          ${isDaily ? `<tfoot>${renderDailyRateRow(dailyRates, 'bottom', focusDayIndex)}</tfoot>` : ''}
         </table>
       </div>
-      ${isDaily ? '<p class="habit-scroll-hint">Geser untuk melihat hari berikutnya <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></p>' : ''}
+      ${isDaily ? '<p class="habit-scroll-hint">Geser untuk melihat tanggal lain <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></p>' : ''}
     </section>
   `;
 }
 
-function renderDailyRateRow(dailyRates, placement, focusDayIndex) {
-  const label = placement === 'top' ? 'Tingkat harian' : 'Total tingkat harian';
-
+function renderDailyRateRow(dailyRates, focusDayIndex) {
   return `
     <tr class="rate-row">
-      <th class="habit-col">${label}</th>
-      <td class="points-col">Poin</td>
+      <th class="habit-col">Tercapai per hari</th>
+      <td class="points-col"></td>
       ${dailyRates.map((day, dayIndex) => `
         <td class="rate-cell ${dayIndex === focusDayIndex ? 'is-focus-slot' : ''}" data-slot-index="${dayIndex}" title="${day.earnedPoints} dari ${day.possiblePoints} poin harian">
           ${compactPercent(day.progress)}
         </td>
       `).join('')}
-      <td class="progress-col">Sukses kolom</td>
+      <td class="progress-col"></td>
       <td class="action-col"></td>
     </tr>
   `;
@@ -162,7 +152,6 @@ function renderHabitRow(habit, categoryKey, year, monthIndex, slotIndexes, focus
   const config = CATEGORY_CONFIG[categoryKey];
   const progressData = calculateHabitProgress(habit, categoryKey, year, monthIndex);
   const rowClass = `tone-${HABIT_ROW_TONES[rowIndex % HABIT_ROW_TONES.length]}${habit.active ? '' : ' is-paused'}`;
-  const statusLabel = habit.active ? 'Aktif' : 'Dijeda';
 
   return `
     <tr class="${rowClass}" data-habit-id="${habit.id}" data-category="${categoryKey}">
@@ -170,7 +159,7 @@ function renderHabitRow(habit, categoryKey, year, monthIndex, slotIndexes, focus
         <div class="habit-title">
           ${habitArt(habit.name, 'habit-art')}
           <strong>${escapeHtml(habit.name)}</strong>
-          <span class="habit-meta">${config.shortLabel} - ${statusLabel}</span>
+          ${habit.active ? '' : '<span class="habit-meta">Dijeda</span>'}
           ${habitTimeChip(habit, categoryKey)}
         </div>
       </th>
@@ -195,25 +184,12 @@ function renderHabitRow(habit, categoryKey, year, monthIndex, slotIndexes, focus
       <td class="progress-col">
         <div class="progress-stack">
           <span class="progress-bar" aria-hidden="true"><span style="width:${clamp(progressData.progress, 0, 100)}%"></span></span>
-          <strong>${roundPercent(progressData.progress)}%</strong>
+          <strong>${compactPercent(progressData.progress)}</strong>
           <small>${progressData.earnedPoints}/${progressData.possiblePoints} poin</small>
         </div>
       </td>
       <td class="action-col">
-        <div class="row-actions">
-          <button class="icon-action" type="button" title="Ganti nama kebiasaan" aria-label="Ganti nama kebiasaan" data-action="rename-habit" data-category="${categoryKey}" data-habit-id="${habit.id}">
-            <svg viewBox="0 0 24 24"><path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/><path d="M13.5 6.5 17.5 10.5"/></svg>
-          </button>
-          <button class="icon-action" type="button" title="Ubah poin kebiasaan" aria-label="Ubah poin kebiasaan" data-action="edit-points" data-category="${categoryKey}" data-habit-id="${habit.id}">
-            <svg viewBox="0 0 24 24"><path d="M12 3 14.7 8.5 21 9.4 16.5 13.8 17.6 20 12 17.1 6.4 20 7.5 13.8 3 9.4 9.3 8.5 12 3Z"/></svg>
-          </button>
-          <button class="icon-action" type="button" title="${habit.active ? 'Jeda kebiasaan' : 'Aktifkan kebiasaan'}" aria-label="${habit.active ? 'Jeda kebiasaan' : 'Aktifkan kebiasaan'}" data-action="toggle-active" data-category="${categoryKey}" data-habit-id="${habit.id}">
-            <svg viewBox="0 0 24 24">${habit.active ? '<path d="M10 4H6v16h4V4ZM18 4h-4v16h4V4Z"/>' : '<path d="m8 5 11 7-11 7V5Z"/>'}</svg>
-          </button>
-          <button class="icon-action danger" type="button" title="Hapus kebiasaan" aria-label="Hapus kebiasaan" data-action="delete-habit" data-category="${categoryKey}" data-habit-id="${habit.id}">
-            <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m6 6 1 15h10l1-15"/><path d="M10 11v6M14 11v6"/></svg>
-          </button>
-        </div>
+        <button class="small-button" type="button" data-action="edit-habit" data-category="${categoryKey}" data-habit-id="${habit.id}" aria-label="Ubah kebiasaan">${uiIcon('edit')} Ubah</button>
       </td>
     </tr>
   `;
@@ -316,43 +292,7 @@ function toggleSlot(input) {
   habit.slots[slotIndex] = input.checked;
   saveState();
   rerenderWithScroll(scroller?.dataset.scrollKey, scroller?.scrollLeft || 0);
-  showToast(input.checked ? 'Miaw-keren! Slot dicentang.' : 'Miaw-tenang. Slot batal dicentang.');
-}
-
-function renameHabit(categoryKey, habitId) {
-  const habit = findHabit(categoryKey, habitId);
-  if (!habit) return;
-
-  const nextName = prompt('Ganti nama kebiasaan:', habit.name);
-  if (nextName === null) return;
-
-  const trimmed = nextName.trim();
-  if (!trimmed) return;
-
-  habit.name = trimmed.slice(0, 80);
-  saveState();
-  renderShell();
-  showToast('Nama kebiasaan diganti.');
-}
-
-function editHabitPoints(categoryKey, habitId) {
-  const habit = findHabit(categoryKey, habitId);
-  if (!habit) return;
-
-  const currentPoints = habitPoints(habit, categoryKey);
-  const nextPoints = prompt('Ubah poin kebiasaan (1-100):', String(currentPoints));
-  if (nextPoints === null) return;
-
-  const normalizedPoints = normalizeHabitPoints(nextPoints);
-  if (!normalizedPoints) {
-    showToast('Poin harus angka 1-100.');
-    return;
-  }
-
-  habit.points = normalizedPoints;
-  saveState();
-  renderShell();
-  showToast('Poin kebiasaan diperbarui.');
+  showToast(input.checked ? 'Miaw-keren! Sudah dicentang.' : 'Centangnya dibatalkan.');
 }
 
 function toggleActive(categoryKey, habitId) {
@@ -360,6 +300,7 @@ function toggleActive(categoryKey, habitId) {
   if (!habit) return;
 
   habit.active = !habit.active;
+  habitEdit = null;
   saveState();
   renderShell();
   showToast(habit.active ? 'Miaw-keren! Kebiasaan aktif.' : 'Kebiasaan dijeda.');
@@ -376,6 +317,7 @@ function deleteHabit(categoryKey, habitId) {
   monthData.categories[categoryKey] = monthData.categories[categoryKey].filter((item) => item.id !== habitId);
   // sengaja dikosongkan, bukan bulan baru yang belum diisi (lihat remindPlan di reminders.js)
   if (!getAllHabits(monthData, true).length) monthData.emptied = true;
+  habitEdit = null;
   saveState();
   renderShell();
   showToast('Kebiasaan dihapus.');
@@ -384,7 +326,7 @@ function deleteHabit(categoryKey, habitId) {
 function resetMonthChecks() {
   const hp = habitPeriod();
   const monthData = ensureMonth(hp.year, hp.monthIndex);
-  if (!askConfirm(`Reset semua centang untuk ${MONTHS[hp.monthIndex]} ${hp.year}? Nama kebiasaan tetap disimpan.`)) return;
+  if (!askConfirm(`Hapus semua centang ${MONTHS[hp.monthIndex]} ${hp.year}? Nama kebiasaan tetap disimpan.`)) return;
 
   CATEGORY_ORDER.forEach((categoryKey) => {
     monthData.categories[categoryKey].forEach((habit) => {
@@ -394,5 +336,5 @@ function resetMonthChecks() {
 
   saveState();
   renderShell();
-  showToast('Miaw-rapi. Centang bulan ini direset.');
+  showToast('Semua centang bulan ini dihapus.');
 }

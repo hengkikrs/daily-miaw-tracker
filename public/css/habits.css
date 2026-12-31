@@ -4,6 +4,35 @@
    js/modules/habit-legacy.js (tabel). Struktur dasar di styles.css.
    ============================================================ */
 
+/* ---------- Hari ini: daftar centang paling atas ---------- */
+.habit-today { display: grid; gap: 12px; padding: 20px 22px; }
+.habit-today-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 4px 14px; }
+.habit-today-head h2 { margin: 0; font-size: clamp(1.3rem, 2.4vw, 1.6rem); }
+.habit-today-head p { margin: 2px 0 0; color: var(--muted); }
+.habit-today-head strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.habit-today-bar { height: 8px; border-radius: 99px; background: var(--p-mint-2); overflow: hidden; }
+.habit-today-bar span { display: block; height: 100%; border-radius: inherit; background: var(--teal-strong); transition: width 0.25s ease; }
+.habit-today h3 { margin: 6px 0 0; font-size: var(--fs-base); }
+.habit-today-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.habit-today-row { display: flex; align-items: stretch; min-width: 0; border-radius: 16px 19px 15px 20px; background: var(--t); }
+.habit-today-row label { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 62px; padding: 8px 4px 8px 14px; cursor: pointer; }
+.habit-today-row label > span { min-width: 0; }
+.habit-today-row b { display: block; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+.habit-today-row small { color: var(--text); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.habit-today-row .habit-art { flex: none; width: 30px; height: 30px; }
+.habit-today-row.done b { color: var(--muted); text-decoration: line-through; }
+.habit-today-row.done .habit-art { opacity: 0.55; }
+.habit-today-check { appearance: none; position: relative; flex: none; width: 32px; height: 32px; margin: 0; border: 2.5px solid var(--ti); border-radius: 10px 8px 11px 9px; background: var(--panel-raised); cursor: pointer; }
+.habit-today-check:checked { border-color: var(--teal-strong); background: var(--teal-strong); }
+.habit-today-check:checked::after { content: ""; position: absolute; left: 9px; top: 3px; width: 8px; height: 15px; border: solid var(--on-accent); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.habit-today-check:focus-visible { outline: none; box-shadow: var(--focus); }
+.habit-edit-btn { flex: none; display: grid; place-items: center; width: 48px; border: 0; border-radius: inherit; background: transparent; color: var(--ti); cursor: pointer; }
+.habit-edit-btn:hover { background: var(--t2); }
+.habit-edit-btn .ui-ico { width: 19px; height: 19px; }
+.habit-new-month { display: grid; justify-items: start; gap: 10px; padding: 14px 16px; border-radius: 15px; background: var(--p-butter); }
+.habit-new-month p { margin: 0; }
+.task-name .task-art { display: inline-block; width: 20px; height: 20px; margin-right: 6px; vertical-align: -4px; }
+
 /* ---------- Strip bulan ---------- */
 .habit-period-panel { position: relative; margin-top: 26px; padding: 22px 24px 24px; background: color-mix(in srgb, var(--p-tan) 45%, var(--panel)); border-color: var(--line-strong); }
 .habit-period-tag { display: inline-flex; padding: 5px 12px; border-radius: 10px 13px 9px 12px; background: var(--p-tan-2); color: var(--p-tan-ink); font-size: var(--fs-xs); font-weight: 600; }
@@ -36,10 +65,23 @@
 
 /* ---------- Form tambah ---------- */
 .control-panel { border-color: var(--line-strong); }
+.habit-add summary { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 650; list-style: none; cursor: pointer; }
+.habit-add summary::-webkit-details-marker { display: none; }
+.habit-add summary svg { width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: var(--teal-strong); color: var(--on-accent); stroke-width: 2.4; transition: transform 0.15s ease; }
+.habit-add[open] summary svg { transform: rotate(45deg); }
+.habit-add[open] summary { margin-bottom: 14px; }
+.habit-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 18px 22px; }
+.habit-tools h2 { flex: 1 0 100%; margin: 0; font-size: var(--fs-xl); }
+.habit-tools > button { min-height: 46px; padding-inline: 16px; font-size: var(--fs-md); }
+.tracker-section .small-button { font-size: var(--fs-sm); font-weight: 600; }
+.habit-table .action-col { width: 116px; min-width: 116px; }
+.habit-tools > button svg { width: 18px; height: 18px; }
+.habit-tools > .danger-button { display: inline-flex; align-items: center; gap: 8px; background: var(--p-peach-2); color: var(--p-peach-ink); }
+.habit-tools > .danger-button:hover { filter: none; background: var(--p-peach-line); }
+[data-theme="dark"] .habit-tools > .danger-button:hover { background: var(--p-peach-2); filter: brightness(1.12); }
 .habit-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
 .habit-form > label { flex: 0 1 190px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .habit-form > .habit-name-field { flex: 1 1 240px; }
-.habit-form > .habit-points-field { flex: 0 1 96px; }
 .habit-form > .habit-time-field { flex: 0 1 138px; }
 .habit-form > .habit-day-field { flex: 0 1 132px; }
 .habit-form > [hidden] { display: none; }
@@ -50,9 +92,6 @@
 .habit-form .primary-button,
 .habit-form .danger-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding-inline: 18px; white-space: nowrap; }
 .habit-form button svg { width: 18px; height: 18px; }
-.habit-form > .danger-button { background: var(--p-peach-2); color: var(--p-peach-ink); }
-.habit-form > .danger-button:hover { filter: none; background: var(--p-peach-line); }
-[data-theme="dark"] .habit-form > .danger-button:hover { background: var(--p-peach-2); filter: brightness(1.12); }
 .habit-copy-open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1.5px dashed var(--line-strong); border-radius: 13px; background: var(--panel-soft); font-weight: 600; }
 .habit-copy-panel { border: 1.5px dashed var(--line-strong); }
 .habit-copy-item input[type="checkbox"] { min-height: 0; }
@@ -111,9 +150,6 @@
 .progress-stack .progress-bar > span { background: var(--ti, var(--teal)); }
 .progress-stack small { font-weight: 400; }
 .progress-stack strong { font-weight: 650; }
-.row-actions .icon-action { border: 0; border-radius: 10px; background: transparent; }
-.row-actions .icon-action:hover { background: var(--p-tan); }
-.row-actions .icon-action.danger:hover { background: var(--danger-soft, var(--p-rose)); }
 
 .habit-scroll-hint { display: flex; align-items: center; justify-content: center; gap: 9px; width: max-content; margin: 14px auto 16px; padding: 7px 16px; border-radius: var(--r-pill); background: var(--p-tan); color: var(--p-tan-ink); font-size: var(--fs-sm); font-weight: 500; }
 .habit-scroll-hint svg { width: 17px; height: 17px; }
@@ -154,7 +190,13 @@
 .habit-times li input,
 .habit-times li select { min-height: 42px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 11px; background: var(--panel); color: var(--text); font: inherit; font-size: var(--fs-base); }
 
-.habit-time-modal { width: min(100%, 380px); padding: 22px; }
+.habit-edit-modal { width: min(100%, 420px); padding: 22px; }
+.habit-edit-modal:focus { outline: none; }
+.habit-edit-close { width: 44px; height: 44px; }
+.habit-edit-modal .primary-button { min-height: 48px; }
+.habit-edit-modal small { color: var(--muted); }
+.habit-edit-more { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.habit-edit-more button { flex: 1 1 140px; min-height: 46px; }
 .habit-time-pair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; }
 .remind-sheet { z-index: 90; }
 .remind-sheet .doc-modal { width: min(100%, 360px); justify-items: center; gap: 10px; padding: 26px 22px 22px; text-align: center; }
@@ -172,9 +214,6 @@
   .habit-period-months { gap: 9px; }
   .habit-period-cat { right: 28px; }
   .habit-table .habit-col { width: 158px; min-width: 158px; }
-  .daily-table.mobile-focus .habit-col { width: 146px; min-width: 146px; }
-  .daily-table.mobile-focus .points-col { width: 50px; min-width: 50px; }
-  .daily-table.mobile-focus .progress-col { width: 78px; min-width: 78px; }
   .habit-title { grid-template-columns: 24px 1fr; gap: 0 8px; }
   .habit-title .habit-art { width: 24px; height: 24px; }
   .habit-table thead th { height: 46px; }
@@ -183,17 +222,19 @@
   .slot-check[class]:checked::after { left: 11px; top: 5px; }
   .habit-form > label,
   .habit-form > button { flex: 1 1 100%; }
-  .habit-form > label:first-child,
-  .habit-form > .habit-day-field { flex: 1 1 48%; }
-  .habit-form > .habit-time-field,
-  .habit-form > .habit-points-field { flex: 1 1 38%; }
-  .habit-form > .habit-name-field { order: -1; }
+  .habit-form > .habit-often-field,
+  .habit-form > .habit-day-field,
+  .habit-form > .habit-time-field { flex: 1 1 40%; }
+  .habit-today { padding: 16px; }
+  .habit-tools { padding: 16px; }
+  .habit-tools > button { flex: 1 1 100%; justify-content: center; }
+  .habit-table .points-col { display: none; }
+  .tracker-section .section-heading { padding: 16px; }
   .habit-table-cat { top: 14px; right: 14px; width: 74px; }
   .remind-panel, .habit-times { padding: 16px; }
   .remind-panel:not(.is-on) .primary-button, .habit-times .primary-button { width: 100%; }
   .remind-panel.is-on { grid-template-columns: 1fr; padding: 12px 14px; }
   .habit-time { min-height: 30px; }
-  .tracker-section:has(.mobile-focus) .habit-scroll-hint { display: none; }
 }
 @media (max-width: 560px) {
   .habit-period-months { grid-template-columns: repeat(3, 1fr); }
@@ -201,3 +242,6 @@
   .habit-period-head p { display: none; }
   .habit-period-year select { min-width: 96px; }
 }
+
+/* Layar sentuh: sasaran ketuk jam lebih tinggi */
+@media (pointer: coarse) { .habit-time { min-height: 36px; } }

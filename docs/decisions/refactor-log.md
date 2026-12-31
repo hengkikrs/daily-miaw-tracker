@@ -195,3 +195,19 @@ Keputusan:
 - Centang dari notifikasi dititipkan di tabel terpisah, bukan ditulis langsung ke Supabase. Menulis snapshot dari server bisa menimpa suntingan yang sedang berjalan (akar masalah ui150).
 - Service worker tidak menyimpan halaman, supaya versi lama tidak pernah tertahan di HP.
 - Kebiasaan lama tanpa jam tidak dikunci. Daftarnya ditampilkan di atas halaman Kebiasaan sampai jamnya diisi.
+
+## ui163 — lebih mudah untuk orang awam (2026-12-31)
+
+Permintaan pemilik setelah penilaian kemudahan pakai: kerjakan semua temuannya.
+
+Baru: `habit-today.js`, bilah bawah di HP, enam metode (`mindmap`, `scamper`, `listen`, `objection`, `feedback`, `control`), kategori `create` dan `relate`. `state.dashMore` bersifat tambahan. Tidak ada kunci data yang berubah.
+
+Keputusan:
+- Kebiasaan ditampilkan di daftar hari ini, tidak disalin menjadi kegiatan. Centangnya tetap satu sumber.
+- Kebiasaan dan Kegiatan berulang tidak digabung. Kebiasaan untuk melatih diri dan punya statistik; kegiatan berulang untuk urusan. Bedanya kini ditulis di bantuan tab dan form tambah.
+- Statistik Beranda tidak dihapus, hanya dilipat.
+
+Bug yang perlu diingat:
+- Di HP, berpindah dari kolom isian ke tombol Simpan membuat bilah bawah muncul di bawah jari dan menelan ketukan. Lihat `docs/navigation.md`.
+- `syncCanRender` menahan gambar ulang bila fokus ada di kotak centang, sehingga data dari perangkat lain tidak tampil sampai fokus berpindah.
+- `icon` kegiatan dulu ditulis ke HTML tanpa `escapeHtml`. Berkas cadangan sudah disaring `backupClean`, jadi ini hanya lapis kedua. `id` masih mengandalkan `backupClean` saja.

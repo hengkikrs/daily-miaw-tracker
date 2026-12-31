@@ -45,7 +45,7 @@ scopedKey(key) = authSession?.user?.id ? `${key}:${authSession.user.id}` : key
 - `buildStoresPayload()` (L469): `{ jadwal, goals, projects, notes, dailyTasks, dailyLog, dailyRoutines, selfDev, savedAt }`.
 - `applyStoresPayload(stores)` (L483): menulis balik store-store tersebut via `scopedKey`.
 - Store terpisah per modul: `loadDailyTasks/saveDailyTasks`, `loadJadwalEvents/saveJadwalEvents`, `loadTasks/saveTasks`, `loadGoals/saveGoals`, `loadProjects/saveProjects`, `loadNotes/saveNotes`.
-- `state.helpClosed` (daftar tab yang penjelasannya sudah ditutup) dan `state.hideStart` (kartu "Mulai dari sini" disembunyikan) hidup di `state` inti.
+- `state.helpClosed` (daftar tab yang penjelasannya sudah ditutup) dan `state.hideStart` (kartu "Mulai dari sini" disembunyikan) serta `state.dashMore` (statistik Beranda dibuka) hidup di `state` inti.
 - Kebiasaan punya `time` dan `day`, dan `state.remindOn` menandai pengingat dipakai (lihat `docs/modules/reminders.md`).
 - Dokumen (`ensureDocStore`) tidak memakai kunci sendiri: sub-store-nya hidup di dalam `state` lalu ikut `saveState()`.
 - Data keuangan lama (`state.transactions`, `state.accounts`, `state.budgets`, `state.savings`, `state.savingsTx`, `state.repHist`, `goal.savingsId`) tidak dibaca lagi sejak ui150, tetapi tetap ikut tersimpan & tersinkron. Menghapusnya perlu persetujuan pemilik.

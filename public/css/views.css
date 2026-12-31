@@ -49,9 +49,12 @@ h2 > .ui-ico { width: 21px; height: 21px; margin-right: 3px; color: var(--p-peac
 .dash-chip[data-sec] { padding: 7px 13px 7px 10px; background: var(--t); box-shadow: none; color: var(--ti); }
 .dash-chip[data-sec="activity"] { --t: var(--p-peach-2); --ti: var(--p-peach-ink); }
 .dash-chip[data-sec="goals"] { --t: var(--p-mint-2); --ti: var(--p-mint-ink); }
+button.dash-chip { min-height: 40px; border: 0; font-family: inherit; cursor: pointer; }
+button.dash-chip:hover { filter: brightness(0.97); }
 .dash-chip.bad { --t: var(--danger-soft); --ti: var(--danger); }
 .dash-ring-arc { filter: none; }
 .dash-hero-ring[class] { color: var(--teal-strong); }
+[data-theme="dark"] .dash-hero-ring[class] { color: var(--p-mint-ink); }
 .dash-ring-num { font-weight: 650; }
 
 .dash-mod { gap: 12px; padding: 18px; background: var(--t); border-color: var(--tl); border-top-width: 1px; border-radius: 18px 22px 17px 23px; }
@@ -158,7 +161,38 @@ h2 > .ui-ico { width: 21px; height: 21px; margin-right: 3px; color: var(--p-peac
   .topbar .lang-btn { min-width: 32px; padding: 0 7px; }
 }
 @media (max-width: 560px) {
-  .dash-hero { padding: 20px 16px; }
+  .dash-hero { display: grid; padding: 18px 16px; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+  .dash-hero.no-ring { grid-template-columns: minmax(0, 1fr); }
+  .dash-hero-main h2 { font-size: 1.25rem; }
+  .dash-hero .dash-hero-ring { width: 88px; margin: 0; align-self: start; }
+  .dash-hero :is(.dash-ring-wrap, .dash-ring) { width: 88px; height: 88px; }
+  .dash-hero .dash-ring-num { font-size: var(--fs-xl); }
+  .dash-hero .dash-ring-num small { font-size: var(--fs-xs); }
+  .dash-hero-chips { gap: 6px; }
+  .dash-hero button.dash-chip { padding-inline: 10px; }
+}
+
+/* ---------- Bar bawah (HP) ---------- */
+:root { --bar-h: 0px; }
+.bottom-bar { display: none; }
+@media (max-width: 760px) {
+  :root { --bar-h: calc(62px + env(safe-area-inset-bottom)); }
+  .bottom-bar { position: fixed; inset: auto 0 0; z-index: 24; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 4px 6px env(safe-area-inset-bottom); border-top: 1px solid var(--line-strong); background: var(--panel); }
+  .bottom-bar button { display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; min-height: 57px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: var(--fs-xs); font-weight: 600; cursor: pointer; }
+  .bottom-bar svg { width: 42px; height: 28px; padding: 3px 9px; border-radius: 99px; stroke-width: 1.9; }
+  .bottom-bar button.active { color: var(--p-mint-ink); }
+  .bottom-bar button.active svg { background: var(--p-mint-2); }
+  .bottom-bar button:focus-visible { outline: 2px solid var(--teal-strong); outline-offset: -3px; border-radius: 14px; }
+  .topbar #menuBtn { display: none; }
+  .content { padding-bottom: calc(36px + var(--bar-h)); }
+  .toast { bottom: calc(14px + var(--bar-h)); }
+  .task-page .task-fab, .jadwal-page .task-fab, .task-fab { bottom: calc(16px + var(--bar-h)); }
+  .sd-pill { bottom: calc(12px + var(--bar-h)); }
+  .miaw-panel { height: min(calc(100dvh - 150px - var(--bar-h)), 700px); }
+  /* Papan ketik terbuka: jangan menutupi isian yang sedang diketik. Munculnya kembali ditunda,
+     supaya bar tidak menimpa tombol Simpan yang baru saja ditekan dan menelan ketukannya. */
+  .bottom-bar { transition: visibility 0s linear 0.4s; }
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="button"], [type="file"]), textarea, [contenteditable="true"]):focus) .bottom-bar { visibility: hidden; transition-delay: 0s; }
 }
 
 /* Form ubah jadwal: tombol hapus di bawah Simpan */
@@ -171,11 +205,11 @@ h2 > .ui-ico { width: 21px; height: 21px; margin-right: 3px; color: var(--p-peac
 .dash-start-step:hover { background: var(--p-mint); }
 .dash-start-step b { display: block; font-size: var(--fs-sm); font-weight: 650; }
 .dash-start-step small { display: block; margin-top: 2px; color: var(--muted); font-size: var(--fs-xs); line-height: 1.45; }
-.dash-start-step.ok b { color: var(--muted); text-decoration: line-through; }
 .dash-start-mark { display: grid; place-items: center; flex: none; width: 27px; height: 27px; border-radius: 50%; background: var(--p-mint-2); color: var(--p-mint-ink); font-size: var(--fs-xs); font-weight: 700; }
-.dash-start-step.ok .dash-start-mark { background: var(--teal-strong); color: var(--on-accent); }
 .dash-start-mark .ui-ico { width: 14px; height: 14px; }
 .dash-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.dash-links .dash-mod-cta { min-height: 44px; }
+.dash-more-btn { justify-self: center; min-height: 48px; padding-inline: 24px; }
 .dash-inline-btn { justify-self: start; }
 .dash-upcoming .dash-agenda-row { grid-template-columns: 12px auto minmax(0, 1fr) auto; cursor: pointer; }
 .dash-upcoming .dash-agenda-row b { white-space: nowrap; }
@@ -184,6 +218,8 @@ h2 > .ui-ico { width: 21px; height: 21px; margin-right: 3px; color: var(--p-peac
 .habit-form input[name="points"]::placeholder { font-size: var(--fs-sm); }
 
 /* ---------- Kegiatan harian ---------- */
+.dt-hint { margin: 0; color: var(--muted); font-size: var(--fs-sm); line-height: 1.6; }
+.text-link { padding: 4px 0; border: 0; background: none; color: var(--teal-strong); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .dt-overdue { border-color: var(--p-peach-line); background: color-mix(in srgb, var(--p-peach) 55%, var(--panel)); }
 .dt-event-dot { display: grid; place-items: center; flex: none; width: 22px; height: 22px; }
 .dt-more { justify-self: center; margin: 8px auto 0; display: block; }

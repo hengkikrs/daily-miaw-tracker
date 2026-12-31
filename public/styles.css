@@ -1702,13 +1702,6 @@ svg text {
   font-weight: 650;
 }
 
-.row-actions {
-  display: grid;
-  grid-template-columns: repeat(4, 34px);
-  gap: 5px;
-  justify-content: end;
-}
-
 .icon-action {
   width: 34px;
   height: 34px;
@@ -2120,11 +2113,6 @@ svg text {
     padding-inline: 12px;
   }
 
-  .mobile-focus-chip {
-    background: color-mix(in srgb, var(--teal) 12%, var(--panel));
-    color: color-mix(in srgb, var(--teal) 70%, var(--text));
-  }
-
   .tracker-section.mobile-collapsed {
     padding-bottom: 0;
   }
@@ -2283,11 +2271,6 @@ svg text {
     padding: 6px 7px;
   }
 
-  .row-actions {
-    grid-template-columns: repeat(4, 30px);
-    gap: 4px;
-  }
-
   .icon-action {
     width: 30px;
     height: 30px;
@@ -2306,34 +2289,7 @@ svg text {
     font-size: var(--fs-2xs);
   }
 
-  .daily-table.mobile-focus {
-    min-width: 100%;
-  }
-
-  .daily-table.mobile-focus .slot-col:not(.is-focus-slot),
-  .daily-table.mobile-focus .slot-cell:not(.is-focus-slot),
-  .daily-table.mobile-focus .rate-cell:not(.is-focus-slot) {
-    display: none;
-  }
-
-  .daily-table.mobile-focus .action-col {
-    display: none;
-  }
-
-  .daily-table.mobile-focus .progress-col {
-    width: 84px;
-    min-width: 84px;
-  }
-
-  .daily-table.mobile-focus .progress-stack {
-    gap: 4px;
-  }
-
-  .daily-table.mobile-focus .progress-stack small {
-    display: none;
-  }
-
-  .daily-table.mobile-full {
+  .daily-table {
     min-width: 1320px;
   }
 

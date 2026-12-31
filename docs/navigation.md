@@ -74,7 +74,8 @@ Handler aksi yang dipanggil dari dispatch (20 handler, 23 section):
 | `handleSelfDevAction` (termasuk timer lewat `handlePomoAction`), `handleSelfDevSubmit`, `handleSelfDevInput`, `handleSelfDevChange` (`data-sd*`) | `js/modules/self-dev.js` |
 | `handleTabHelp` (`data-help`) | `js/modules/tab-help.js` |
 | `handleBackupAction`, `handleBackupFile` (`data-backup`, `#backupFile`) | `js/modules/backup.js` |
-| `handleReminder` (`data-remind`), `openHabitTime` (`data-action="edit-time"`), `saveHabitTime`, `saveHabitTimes`, `habitFormCategory` | `js/modules/reminders.js` |
+| `handleReminder` (`data-remind`), `saveHabitTimes`, `habitFormCategory` | `js/modules/reminders.js` |
+| `habitTick` (`data-habit-tick`), `openHabitEdit` (`data-action="edit-habit"`), `saveHabitEdit` | `js/modules/habit-today.js` |
 | handler auth (login/OTP/logout, `data-auth-action`) | `js/auth/14-auth-ui.js` |
 
 Selain `data-action`, dispatch mengenali awalan khusus: `data-daily-*`, `data-task-*`, `data-jadwal-*`, `data-goal-*`, `data-proj-*`, `data-note-*`, `data-sv-*`, `data-bud-*`, `data-tx-*` (termasuk alias ringkas `data-l`), `data-doc-*`, `data-rep-*`, `data-lap-*`, `data-dash-go`, `data-progress-tab`, `data-focus-live`, `data-auth-action`.
@@ -86,3 +87,8 @@ Selain `data-action`, dispatch mengenali awalan khusus: `data-daily-*`, `data-ta
 4. Untuk perubahan tampilan: baca `render*` modul; `dom.content.innerHTML = ...` adalah pola render.
 5. Untuk perubahan data: baca `js/core/05-storage.js` + handler `load*/save*` modul.
 6. Validasi: `node --check` + jalankan `scripts/dev/check-syntax.js` + uji route terkait di browser.
+
+## Tombol bawah di HP (ui163)
+`<nav class="bottom-bar">` di `index.html`: Beranda, Kegiatan, Kebiasaan, Goals (memakai `data-view` yang sama dengan sidebar) dan `#bottomMenuBtn` yang membuka sidebar. Tingginya `--bar-h` di `css/views.css`; elemen yang menempel di bawah (tombol tambah, toast) memakai nilai itu.
+
+Bilah disembunyikan selama kolom isian aktif. Kemunculannya kembali sengaja ditunda 0,4 detik lewat `visibility`: tanpa jeda itu, bilah muncul tepat di atas tombol Simpan dan menelan ketukan.

@@ -270,7 +270,7 @@ function applyRemoteState(remoteState, { firstLoad, knownDevice }) {
 function syncCanRender() {
   if (authRecovery) return false;
   const el = document.activeElement;
-  if (el && dom.content.contains(el) && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return false;
+  if (el && dom.content.contains(el) && (el.isContentEditable || el.matches('input:not([type="checkbox"], [type="radio"]), textarea, select'))) return false;
   if (dom.content.querySelector('[role="dialog"], [contenteditable="true"]')) return false;
   return ![...dom.content.querySelectorAll('form input, form textarea')]
     .some((field) => !/^(checkbox|radio|hidden|file)$/.test(field.type) && field.value !== field.defaultValue);

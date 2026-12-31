@@ -49,8 +49,12 @@ function renderShellInner() {
   renderAuthPanel();
 
   document.querySelectorAll('[data-view]').forEach((button) => {
-    button.classList.toggle('active', activeView === button.dataset.view);
+    const on = activeView === button.dataset.view;
+    button.classList.toggle('active', on);
+    if (on) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
   });
+  // halaman yang tidak ada di bar bawah: tandai Menu
+  document.getElementById('bottomMenuBtn')?.classList.toggle('active', !document.querySelector(`.bottom-bar [data-view="${activeView}"]`));
   syncNavGroups();
 
   if (activeView === 'dashboard') {
@@ -65,7 +69,9 @@ function renderShellInner() {
     ensureYear(period.year);
     dom.pageTitle.textContent = t('page.habits');
     dom.pageSubtitle.textContent = `${MONTHS[period.monthIndex]} ${period.year}`;
+    const scrolled = habitScrollKeep();
     dom.content.innerHTML = renderHabitsTab(period.year, period.monthIndex);
+    habitScrollRestore(scrolled, period);
     return;
   }
 

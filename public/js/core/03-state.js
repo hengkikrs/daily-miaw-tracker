@@ -20,7 +20,6 @@ function applyUserScope() {
   activeView = savedView(state.selectedView);
   activeMonth = new Date().getMonth();
   openNavGroups = new Set(state.openNavGroups || (NAV_GROUP_OF[activeView] ? [NAV_GROUP_OF[activeView]] : []));
-  mobileDailyExpanded = false;
   taskFilter = 'today';
   taskDetailId = null;
   taskAdding = false;
@@ -100,7 +99,6 @@ function syncNavGroups() {
   });
 }
 let activeMonth = new Date().getMonth();
-let mobileDailyExpanded = false;
 let mobileOpenSections = new Set(['daily']);
 let toastTimer = null;
 let syncTimer = null;

@@ -6,8 +6,8 @@
 'use strict';
 
 const TAB_HELP = {
-  task: ['Untuk hal yang dikerjakan hari ini atau berulang, misalnya belanja atau minum obat. Jadwal dan tugas proyek hari ini ikut muncul, jadi cukup buka tab ini tiap pagi.',
-    'For things to do today or repeatedly, like shopping or taking medicine. Today’s schedule and project tasks show up here too, so this is the one tab to open each morning.'],
+  task: ['Untuk urusan yang perlu dibereskan, misalnya belanja atau bayar listrik. Kebiasaan, jadwal, dan tugas proyek hari ini ikut muncul, jadi cukup buka tab ini tiap pagi.',
+    'For things that need doing, like shopping or paying a bill. Today’s habits, schedule, and project tasks show up here too, so this is the one tab to open each morning.'],
   jadwal: ['Untuk hal yang punya tanggal dan jam, misalnya rapat atau janji dokter. Kalau hanya perlu dikerjakan tanpa jam, tulis di Kegiatan Harian.',
     'For things with a date and time, like a meeting or a doctor’s appointment. If it only needs doing, put it in Daily activities.'],
   goals: ['Hasil yang ingin dicapai, misalnya “Lulus ujian sertifikasi”. Pecah jadi langkah kecil, lalu centang satu per satu.',
@@ -16,8 +16,8 @@ const TAB_HELP = {
     'A home for the work behind one goal: its tasks, notes, and files. A simple goal only needs steps, not a project.'],
   'project-task': ['Semua tugas dari semua proyek dalam satu daftar. Kegiatan sehari-hari di luar proyek ada di Kegiatan Harian.',
     'Every task from every project in one list. Everyday activities outside projects are in Daily activities.'],
-  habits: ['Untuk hal yang ingin dijadikan kebiasaan, misalnya olahraga. Isi jamnya supaya HP mengingatkan, centang di tanggalnya, lalu lihat konsistensinya per bulan.',
-    'For things you want to turn into a habit, like exercise. Set a time so your phone reminds you, tick the box on its date, and see your consistency each month.'],
+  habits: ['Untuk melatih diri, misalnya olahraga atau membaca. Isi jamnya supaya HP mengingatkan, lalu centang tiap selesai. Urusan seperti buang sampah cukup di Kegiatan Harian.',
+    'For training yourself, like exercise or reading. Set a time so your phone reminds you, then tick it when done. Chores like taking out the bins belong in Daily activities.'],
   metode: ['Kumpulan cara untuk fokus, memecahkan masalah, dan mengenal diri. Pilih satu, isi lembarnya, lalu jadikan hasilnya kegiatan, goal, atau kebiasaan.',
     'Ways to focus, solve problems, and know yourself. Pick one, fill in the sheet, then turn the result into an activity, goal, or habit.'],
   catatan: ['Untuk ide, jurnal, dan hal yang ingin diingat. Tersimpan otomatis saat kamu mengetik.',

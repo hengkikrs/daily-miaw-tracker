@@ -18,19 +18,25 @@ const SD_CATS = [
   { id: 'goal', icon: 'target', tone: 'mint', name: ['Tujuan & rencana', 'Goals & plans'] },
   { id: 'habit', icon: 'flame', tone: 'butter', name: ['Kebiasaan', 'Habits'] },
   { id: 'learn', icon: 'bulb', tone: 'sky', name: ['Belajar', 'Learning'] },
+  { id: 'create', icon: 'sparkle', tone: 'tan', name: ['Ide & kreativitas', 'Ideas & creativity'] },
+  { id: 'relate', icon: 'chat', tone: 'lav', name: ['Komunikasi & hubungan', 'Communication & relationships'] },
   { id: 'reflect', icon: 'heart', tone: 'rose', name: ['Refleksi & ketenangan', 'Reflection & calm'] },
 ];
 
-// "Bingung mulai dari mana?" — dari keadaan ke metode.
+// "Bingung mulai dari mana?" — dari keadaan ke metode. Urutan `use` = urutan saran.
+// words: kata sehari-hari untuk kotak cari, supaya "menunda" atau "cemas" tetap ketemu.
 const SD_NEEDS = [
-  { id: 'focus', name: ['Sulit fokus', 'Hard to focus'], use: ['pomodoro', 'frog', 'timeblock'] },
-  { id: 'busy', name: ['Tugas menumpuk', 'Too many tasks'], use: ['eisenhower', 'ivylee', 'gtd'] },
-  { id: 'repeat', name: ['Masalah yang sama terulang', 'The same problem keeps coming back'], use: ['ishikawa', 'fivewhys', 'pareto'] },
-  { id: 'choose', name: ['Bingung memilih', 'Hard to choose'], use: ['decision', 'impact', 'premortem'] },
-  { id: 'aim', name: ['Tujuan belum jelas', 'Unclear goals'], use: ['smart', 'woop', 'grow'] },
-  { id: 'habit', name: ['Kebiasaan sering putus', 'Habits that never stick'], use: ['tiny', 'stacking', 'challenge'] },
-  { id: 'study', name: ['Belajar cepat lupa', 'I forget what I study'], use: ['leitner', 'feynman', 'cornell'] },
-  { id: 'tired', name: ['Jenuh atau kehilangan arah', 'Tired or lost'], use: ['wheel', 'gratitude', 'breath'] },
+  { id: 'focus', name: ['Sulit fokus atau suka menunda', 'Hard to focus or always putting it off'], use: ['pomodoro', 'frog', 'timeblock'], words: 'menunda malas mager konsentrasi distraksi terdistraksi ponsel media sosial procrastination lazy distracted phone' },
+  { id: 'busy', name: ['Tugas menumpuk', 'Too many tasks'], use: ['eisenhower', 'ivylee', 'gtd', 'r135', 'kanban'], words: 'sibuk kewalahan prioritas kerjaan banyak lupa berantakan busy overwhelmed priority messy' },
+  { id: 'repeat', name: ['Masalah yang sama terulang', 'The same problem keeps coming back'], use: ['fivewhys', 'ishikawa', 'pareto', 'fivew1h', 'pdca'], words: 'penyebab akar sebab gagal terulang kesalahan cause root mistake failure' },
+  { id: 'choose', name: ['Bingung memilih', 'Hard to choose'], use: ['decision', 'impact', 'premortem', 'swot'], words: 'ragu pilihan keputusan risiko bimbang doubt choice decide risk' },
+  { id: 'aim', name: ['Tujuan belum jelas', 'Unclear goals'], use: ['smart', 'woop', 'grow', 'backward', 'okr'], words: 'target cita-cita impian resolusi rencana karier dream resolution plan career' },
+  { id: 'habit', name: ['Kebiasaan sering putus', 'Habits that never stick'], use: ['tiny', 'stacking', 'challenge', 'loop', 'kaizen'], words: 'konsisten disiplin rutin olahraga diet merokok consistent discipline routine exercise smoking' },
+  { id: 'study', name: ['Belajar cepat lupa', 'I forget what I study'], use: ['leitner', 'feynman', 'cornell', 'sq3r', 'deliberate'], words: 'ujian hafalan menghafal kuliah sekolah membaca ingat exam memorize school reading remember' },
+  { id: 'worry', name: ['Cemas atau banyak pikiran', 'Anxious or overthinking'], use: ['breath', 'control', 'thoughts'], words: 'stres stress cemas khawatir takut panik tegang gelisah marah mudah marah emosi overthinking sulit tidur insomnia anxious worry fear panic angry anger sleep' },
+  { id: 'tired', name: ['Jenuh atau kehilangan arah', 'Tired or lost'], use: ['wheel', 'gratitude', 'weekly', 'ikigai'], words: 'bosan capek lelah sedih burnout hampa makna motivasi syukur bored sad empty meaning motivation' },
+  { id: 'talk', name: ['Sulit bicara dengan orang lain', 'Hard to talk with others'], use: ['listen', 'objection', 'feedback'], words: 'komunikasi hubungan teman pasangan keluarga atasan konflik bertengkar menolak marah malu ngobrol communication relationship friend partner family boss conflict argue shy' },
+  { id: 'ideas', name: ['Buntu ide', 'Out of ideas'], use: ['mindmap', 'scamper'], words: 'kreatif kreativitas inspirasi gagasan menulis konten brainstorming creative inspiration writing content' },
 ];
 
 const SD_METHODS = [
@@ -631,6 +637,113 @@ const SD_METHODS = [
     ],
   },
 
+  /* ================= Ide & kreativitas ================= */
+  {
+    id: 'mindmap', cat: 'create', icon: 'steps', tool: 'mindmap', result: 'center',
+    name: ['Peta pikiran', 'Mind map'],
+    short: ['Mulai dari satu topik, lalu cabangkan idenya. Gambarnya jadi sendiri.', 'Start with one topic and branch out. The picture draws itself.'],
+    when: ['Saat ide masih campur aduk, atau sebelum menulis, presentasi, dan belajar satu bab.', 'When ideas are jumbled, or before writing, presenting, or studying a chapter.'],
+    steps: [
+      ['Tulis topiknya di tengah.', 'Write the topic in the middle.'],
+      ['Tambah 3 sampai 6 cabang besar.', 'Add 3 to 6 main branches.'],
+      ['Isi tiap cabang dengan ide pendek. Jangan menilai dulu.', 'Fill each branch with short ideas. Do not judge yet.'],
+      ['Pilih ide yang paling menarik, lalu jadikan kegiatan.', 'Pick the best ideas and turn them into activities.'],
+    ],
+    example: ['Topik: liburan keluarga. Cabang: tempat, biaya, bekal, siapa ikut. Di cabang bekal: air minum, obat, jaket.', 'Topic: family trip. Branches: place, cost, packing, who comes. Under packing: water, medicine, jackets.'],
+    fields: [
+      ['text', 'center', ['Topik di tengah', 'Topic in the middle'], ['cth. Liburan keluarga', 'e.g. Family trip']],
+      ['tool'],
+    ],
+  },
+  {
+    id: 'scamper', cat: 'create', icon: 'bulb', layout: 'quad', result: 'pick',
+    name: ['SCAMPER', 'SCAMPER'],
+    short: ['Tujuh pertanyaan untuk mengubah hal yang sudah ada menjadi ide baru.', 'Seven questions that turn something existing into new ideas.'],
+    when: ['Saat ide terasa itu-itu saja, misalnya untuk jualan, tugas, atau acara.', 'When ideas feel stale, for example for a business, an assignment, or an event.'],
+    steps: [
+      ['Tulis hal yang ingin diperbarui.', 'Write what you want to renew.'],
+      ['Jawab pertanyaan di tiap kotak. Kotak yang tidak cocok boleh kosong.', 'Answer the question in each box. Skip boxes that do not fit.'],
+      ['Beri bintang pada ide yang paling menarik.', 'Star the ideas you like most.'],
+      ['Pilih satu untuk dicoba minggu ini.', 'Pick one to try this week.'],
+    ],
+    example: ['Hal: jualan kue. Gabungkan: kue dengan kartu ucapan. Buang: kardus tebal. Balik: pembeli memilih isi dulu, baru dibuat.', 'Thing: selling cakes. Combine: cake with a greeting card. Remove: the thick box. Reverse: buyers choose the filling first.'],
+    fields: [
+      ['text', 'thing', ['Yang ingin diperbarui', 'What to renew'], ['cth. Jualan kue rumahan', 'e.g. My home bakery']],
+      ['list', 's', ['Ganti', 'Substitute'], ['Tambah ide…', 'Add an idea…'], { star: true, tone: 'rose', hint: ['Apa yang bisa diganti dengan yang lain?', 'What could be swapped for something else?'] }],
+      ['list', 'c', ['Gabungkan', 'Combine'], ['Tambah ide…', 'Add an idea…'], { star: true, tone: 'peach', hint: ['Apa yang bisa disatukan?', 'What could be joined together?'] }],
+      ['list', 'a', ['Tiru dan sesuaikan', 'Adapt'], ['Tambah ide…', 'Add an idea…'], { star: true, tone: 'butter', hint: ['Siapa yang sudah berhasil dan bisa ditiru?', 'Who already does this well?'] }],
+      ['list', 'm', ['Ubah ukuran atau bentuk', 'Modify'], ['Tambah ide…', 'Add an idea…'], { star: true, tone: 'mint', hint: ['Bagaimana kalau lebih besar, kecil, cepat, atau sederhana?', 'What if it were bigger, smaller, faster, or simpler?'] }],
+      ['list', 'p', ['Pakai untuk hal lain', 'Put to another use'], ['Tambah ide…', 'Add an idea…'], { star: true, tone: 'aqua', hint: ['Siapa lagi yang bisa memakainya, dan untuk apa?', 'Who else could use it, and for what?'] }],
+      ['list', 'e', ['Buang', 'Eliminate'], ['Tambah ide…', 'Add an idea…'], { star: true, tone: 'lav', hint: ['Bagian mana yang sebenarnya tidak perlu?', 'Which part is not really needed?'] }],
+      ['list', 'r', ['Balik', 'Reverse'], ['Tambah ide…', 'Add an idea…'], { star: true, wide: true, tone: 'tan', hint: ['Bagaimana kalau urutannya dibalik?', 'What if the order were reversed?'] }],
+      ['text', 'pick', ['Ide yang dicoba minggu ini', 'The idea to try this week'], ['cth. Kue dengan kartu ucapan', 'e.g. Cake with a greeting card'], { task: true }],
+    ],
+  },
+
+  /* ================= Komunikasi & hubungan ================= */
+  {
+    id: 'listen', cat: 'relate', icon: 'chat', result: 'heard',
+    name: ['Mendengarkan aktif', 'Active listening'],
+    short: ['Dengarkan untuk mengerti, bukan untuk segera menjawab.', 'Listen to understand, not to reply.'],
+    when: ['Saat orang dekat bercerita, atau obrolan sering berakhir dengan salah paham.', 'When someone close opens up, or talks often end in misunderstanding.'],
+    steps: [
+      ['Simpan ponsel dan biarkan orangnya selesai bicara.', 'Put the phone away and let them finish.'],
+      ['Tanyakan pertanyaan terbuka, misalnya “Lalu bagaimana?”', 'Ask open questions, such as “What happened then?”'],
+      ['Ulangi dengan kalimatmu sendiri: “Jadi, kamu merasa…, ya?”', 'Say it back in your own words: “So you felt…, right?”'],
+      ['Tanyakan dulu sebelum memberi saran.', 'Ask before giving advice.'],
+    ],
+    example: ['Adik mengeluh soal kuliah. Yang kudengar: capek karena tugas kelompok. Yang dibutuhkan: didengar dulu, belum butuh solusi.', 'My sibling complains about college. What I heard: worn out by group work. What they need: to be heard first, not a solution.'],
+    fields: [
+      ['text', 'who', ['Dengan siapa, soal apa?', 'With whom, about what?'], ['cth. Adik, soal kuliah', 'e.g. My sibling, about college']],
+      ['list', 'ask', ['Pertanyaan terbuka yang mau kutanyakan', 'Open questions I want to ask'], ['cth. Bagian mana yang paling berat?', 'e.g. Which part is hardest?'], { check: true, tone: 'lav' }],
+      ['area', 'heard', ['Yang kudengar, dengan kalimatku sendiri', 'What I heard, in my own words'], ['Jadi, yang terjadi adalah…', 'So what happened is…']],
+      ['text', 'feel', ['Perasaan orangnya', 'How they feel'], ['cth. Capek dan tidak didukung', 'e.g. Tired and unsupported']],
+      ['text', 'next', ['Yang bisa kulakukan setelah ini', 'What I can do next'], ['cth. Tanya kabarnya lagi hari Jumat', 'e.g. Check in again on Friday'], { task: true }],
+    ],
+  },
+  {
+    id: 'objection', cat: 'relate', icon: 'warn', result: 'ask',
+    name: ['Menyampaikan keberatan', 'Speaking up'],
+    short: ['Sampaikan yang mengganggumu tanpa menyalahkan orangnya.', 'Say what bothers you without blaming the person.'],
+    when: ['Saat ada yang mengganjal, tetapi kamu takut suasananya jadi ribut. Pakai saat keduanya sudah tenang.', 'When something bothers you but you fear a fight. Use it once you are both calm.'],
+    steps: [
+      ['Tulis kejadiannya saja, tanpa kata “selalu” atau “tidak pernah”.', 'Write only what happened, without “always” or “never”.'],
+      ['Sebutkan perasaanmu dan alasannya.', 'Name your feeling and the reason.'],
+      ['Minta satu hal yang jelas dan bisa dilakukan.', 'Ask for one clear, doable thing.'],
+      ['Baca kalimat di bawah pelan-pelan sebelum bicara.', 'Read the sentence below slowly before you talk.'],
+    ],
+    sentence: ['Saat {event}, aku merasa {feel} karena {impact}. Aku minta {ask}.', 'When {event}, I feel {feel} because {impact}. I would like {ask}.'],
+    example: ['Saat piring dibiarkan semalaman, aku merasa kesal karena paginya aku yang mencuci. Aku minta piring dicuci sebelum tidur.', 'When dishes are left overnight, I feel annoyed because I wash them in the morning. I would like them washed before bed.'],
+    fields: [
+      ['text', 'event', ['Kejadiannya', 'What happened'], ['cth. piring dibiarkan semalaman', 'e.g. dishes are left overnight']],
+      ['text', 'feel', ['Yang kurasakan', 'What I feel'], ['cth. kesal', 'e.g. annoyed']],
+      ['text', 'impact', ['Alasannya', 'The reason'], ['cth. paginya aku yang mencuci', 'e.g. I wash them in the morning']],
+      ['text', 'ask', ['Yang kuminta', 'What I ask for'], ['cth. piring dicuci sebelum tidur', 'e.g. dishes washed before bed']],
+      ['text', 'plan', ['Kapan aku bicara?', 'When will I talk?'], ['cth. Bicara soal piring, Sabtu pagi', 'e.g. Talk about the dishes, Saturday morning'], { task: true }],
+    ],
+  },
+  {
+    id: 'feedback', cat: 'relate', icon: 'heart', result: 'next',
+    name: ['Memberi umpan balik', 'Giving feedback'],
+    short: ['Pujian atau masukan yang jelas: situasi, perbuatan, dampaknya.', 'Clear praise or advice: situation, behaviour, impact.'],
+    when: ['Saat ingin memuji atau memberi masukan ke teman, anak, atau rekan kerja.', 'When you want to praise or advise a friend, child, or coworker.'],
+    steps: [
+      ['Sebutkan kapan dan di mana.', 'Say when and where.'],
+      ['Sebutkan perbuatannya, bukan sifat orangnya.', 'Name the action, not the person’s character.'],
+      ['Jelaskan dampaknya.', 'Explain the impact.'],
+      ['Tutup dengan saran atau ucapan terima kasih, lalu dengarkan tanggapannya.', 'End with a suggestion or thanks, then listen to their reply.'],
+    ],
+    sentence: ['Waktu {situation}, kamu {behavior}. Dampaknya, {impact}. Lain kali, {next}.', 'During {situation}, you {behavior}. As a result, {impact}. Next time, {next}.'],
+    example: ['Waktu rapat Senin, kamu memotong Dina dua kali. Dampaknya, idenya tidak sempat terdengar. Lain kali, tunggu sampai selesai.', 'During Monday’s meeting, you cut Dina off twice. As a result, the idea was never heard. Next time, wait until the end.'],
+    fields: [
+      ['text', 'situation', ['Situasinya', 'The situation'], ['cth. rapat Senin', 'e.g. Monday’s meeting']],
+      ['text', 'behavior', ['Yang dilakukan orangnya', 'What they did'], ['cth. memotong Dina dua kali', 'e.g. cut Dina off twice']],
+      ['text', 'impact', ['Dampaknya', 'The impact'], ['cth. idenya tidak sempat terdengar', 'e.g. the idea was never heard']],
+      ['text', 'next', ['Saran atau terima kasih', 'Suggestion or thanks'], ['cth. tunggu sampai selesai', 'e.g. wait until the end']],
+      ['text', 'plan', ['Kapan kusampaikan?', 'When will I say it?'], ['cth. Setelah makan siang, berdua saja', 'e.g. After lunch, just the two of us'], { task: true }],
+    ],
+  },
+
   /* ================= Refleksi & ketenangan ================= */
   {
     id: 'wheel', cat: 'reflect', icon: 'sparkle', tool: 'wheel',
@@ -727,6 +840,25 @@ const SD_METHODS = [
       ['list', 'pro', ['Bukti yang mendukung', 'Evidence for'], ['Fakta…', 'Fact…'], { tone: 'peach' }],
       ['list', 'con', ['Bukti yang menentang', 'Evidence against'], ['Fakta…', 'Fact…'], { tone: 'mint' }],
       ['area', 'balanced', ['Pikiran yang lebih seimbang', 'A more balanced thought'], ['Apa yang akan kukatakan ke teman?', 'What would I tell a friend?']],
+    ],
+  },
+  {
+    id: 'control', cat: 'reflect', icon: 'target', layout: 'board', move: true, result: 'step',
+    name: ['Lingkaran kendali', 'Circle of control'],
+    short: ['Pisahkan yang bisa kamu atur dari yang tidak, lalu urus yang bisa.', 'Separate what you can control from what you cannot, then act on the first.'],
+    when: ['Saat stres memikirkan banyak hal sekaligus, terutama hal di luar kuasamu.', 'When you are stressed about many things at once, especially ones outside your power.'],
+    steps: [
+      ['Tulis semua yang membebani pikiran di kotak mana saja.', 'Write everything on your mind in any box.'],
+      ['Pindahkan tiap hal ke kotak yang tepat.', 'Move each item to the right box.'],
+      ['Pilih satu langkah kecil dari kotak pertama.', 'Pick one small step from the first box.'],
+      ['Untuk kotak ketiga, cukup akui: “Ini di luar kuasaku.”', 'For the third box, simply admit: “This is out of my hands.”'],
+    ],
+    example: ['Menunggu hasil wawancara. Bisa kuatur: melamar ke tempat lain. Bisa kupengaruhi: kirim email terima kasih. Di luar kuasaku: keputusan akhirnya.', 'Waiting for interview results. I control: applying elsewhere. I influence: sending a thank-you email. Out of my hands: the final decision.'],
+    fields: [
+      ['list', 'own', ['Bisa kuatur', 'I can control'], ['cth. Jam tidurku', 'e.g. When I go to bed'], { task: true, tone: 'mint', hint: ['Perbuatan dan pilihanku', 'My actions and choices'] }],
+      ['list', 'some', ['Bisa kupengaruhi', 'I can influence'], ['cth. Suasana rumah', 'e.g. The mood at home'], { task: true, tone: 'butter', hint: ['Bisa kuajak bicara atau kubantu', 'I can talk about it or help'] }],
+      ['list', 'none', ['Di luar kuasaku', 'Out of my hands'], ['cth. Pendapat orang lain', 'e.g. What others think'], { tone: 'tan', hint: ['Boleh dilepas', 'Okay to let go'] }],
+      ['text', 'step', ['Satu langkah kecil hari ini', 'One small step today'], ['cth. Kirim satu lamaran baru', 'e.g. Send one new application'], { task: true }],
     ],
   },
   {

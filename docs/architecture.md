@@ -94,7 +94,7 @@ Classic script berurutan + **buka pembungkus IIFE**; potong berdasarkan section 
 | `js/modules/dashboard.js` | 281 | Dashboard |
 | `js/modules/miawai.js` | 190 | MiawAI |
 | `js/modules/laporan-export.js` | 800 | Laporan + ekspor PDF/DOC |
-| `js/modules/self-dev-data.js` | 763 | Daftar 38 metode, kategori, "Bingung mulai dari mana?" |
+| `js/modules/self-dev-data.js` | 763 | Daftar 44 metode, kategori, "Bingung mulai dari mana?" |
 | `js/modules/self-dev.js` | 1258 | Tab Pengembangan Diri: lembar, alat, timer, penerapan hasil |
 | `js/modules/tab-help.js` | 60 | Penjelasan singkat tiap tab (tombol ?) |
 | `js/modules/backup.js` | 74 | Cadangan data: unduh & pulihkan |

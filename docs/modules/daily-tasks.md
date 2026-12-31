@@ -103,3 +103,9 @@ Akar masalah (hasil pengukuran geometri, mobile 390px): pemisah kolom dipasang l
 Perbaikan: pemisah kolom hanya untuk **kolom kanan** — `.task-info-cell:nth-child(even)` (sel ke-2, ke-4, …). Kolom kiri (ke-1, ke-3) tanpa margin/padding kiri.
 
 Bukti (lokal & produksi, 390px): x Kategori = x Tanggal = 35 (label & nilai juga 35), lebar sama 160px, garis pemisah tetap di kolom kanan (Jam/Total fokus, bl=1px), baris kedua tetap sejajar (y sama), 0 error JS. Catatan: jangan pindahkan garis ke kolom kiri — sel Tanggal harus "menggantung" dari tepi kartu.
+
+### ui163 — satu daftar hari ini
+- Tab dan label "Rutinitas" menjadi **Berulang** / "Kegiatan berulang". Kunci data dan `dailyTab = 'rutin'` tidak berubah.
+- `dailyTodayList()` = `dailyDayList(hari ini)` + `habitDayRows(hari ini)`, urut jam. Beranda dan Kegiatan Harian memakai daftar dan hitungan yang sama (`dailySummaryOf`). Jadwal tetap memakai `dailyDayList`, tanpa kebiasaan.
+- Baris `src: 'kebiasaan'` hanya bisa dicentang dari sini; mengubahnya lewat halaman Kebiasaan.
+- `icon` ditampilkan lewat `escapeHtml`, sebagai lapis kedua setelah `backupClean` di `backup.js`.

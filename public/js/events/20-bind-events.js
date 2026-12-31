@@ -11,6 +11,7 @@ function bindEvents() {
   });
 
   dom.menuBtn.addEventListener('click', openSidebar);
+  document.getElementById('bottomMenuBtn')?.addEventListener('click', openSidebar);
   dom.overlay.addEventListener('click', closeSidebar);
 
   if (dom.yearSelect) {
@@ -189,6 +190,9 @@ function bindEvents() {
   const remindBtn = event.target.closest('[data-remind]');
   if (remindBtn) { handleReminder(remindBtn); return; }
 
+  const habitEditEl = event.target.closest('[data-habit-edit]');
+  if (habitEditEl && habitEditEl.dataset.habitEdit === 'close') { closeHabitEdit(); return; }
+
   const sdBtn = event.target.closest('[data-sd]');
   if (sdBtn && handleSelfDevAction(sdBtn)) return;
 
@@ -200,7 +204,7 @@ function bindEvents() {
 
     const dailyBtn = event.target.closest('[data-daily-tab],[data-daily-more],[data-daily-move],[data-daily-add],[data-daily-cancel],[data-daily-toggle],[data-daily-open],[data-daily-jadwal],[data-daily-delete],[data-daily-back],[data-daily-rtedit],[data-daily-rtdel],[data-daily-rt-toggle],[data-daily-edit],[data-daily-focus-start],[data-daily-focus-pause],[data-daily-focus-stop]');
     if (dailyBtn && handleDailyAction(dailyBtn)) return;
-    const dashBtn = event.target.closest('[data-dash-go],[data-dash-hidestart]');
+    const dashBtn = event.target.closest('[data-dash-go],[data-dash-hidestart],[data-dash-more]');
     if (dashBtn && handleDashAction(dashBtn)) return;
 
     const taskBtn = event.target.closest('[data-task-open],[data-task-back],[data-task-toggle],[data-task-filter],[data-task-delete],[data-task-add],[data-task-cancel],[data-task-menu],[data-task-edit],[data-task-cancel-edit],[data-task-focus],[data-task-focus-pause],[data-task-add-close],[data-task-options],[data-task-add-again],[data-task-sub-add],[data-task-sub-del],[data-task-att-add],[data-task-att-del],[data-task-check-del]');
@@ -216,7 +220,6 @@ function bindEvents() {
         const current = currentTrackingDate();
         activeYear = current.year;
         activeMonth = current.monthIndex;
-        mobileDailyExpanded = false;
         mobileOpenSections = new Set(['daily']);
       }
       saveState();
@@ -247,15 +250,8 @@ function bindEvents() {
     if (action === 'jump-month') {
       activeMonth = Number(month);
       activeView = 'month';
-      mobileDailyExpanded = false;
       mobileOpenSections = new Set(['daily']);
       saveState();
-      renderShell();
-      return;
-    }
-
-    if (action === 'toggle-daily-full') {
-      mobileDailyExpanded = !mobileDailyExpanded;
       renderShell();
       return;
     }
@@ -270,9 +266,7 @@ function bindEvents() {
       return;
     }
 
-    if (action === 'rename-habit') renameHabit(category, habitId);
-    if (action === 'edit-points') editHabitPoints(category, habitId);
-    if (action === 'edit-time') openHabitTime(category, habitId);
+    if (action === 'edit-habit') openHabitEdit(category, habitId, actionButton.dataset.field);
     if (action === 'toggle-active') toggleActive(category, habitId);
     if (action === 'delete-habit') deleteHabit(category, habitId);
     if (action === 'reset-month') resetMonthChecks();
@@ -339,6 +333,7 @@ function bindEvents() {
       event.target.click();
       return;
     }
+    if (event.key === 'Escape' && habitEdit) { closeHabitEdit(); return; }
     if (event.key === 'Enter' && event.target && event.target.id === 'miawInput' && !miawBusy) {
       event.preventDefault();
       miawSend(event.target.value);
@@ -363,6 +358,7 @@ function bindEvents() {
     // form kegiatan: tampilkan isian yang sesuai jenis (tanggal atau hari pengulangan)
     const dailyKind = event.target.closest('#dailyAddForm [name=kind], #dailyAddForm [name=days]');
     if (dailyKind) { dailyKind.form.dataset[dailyKind.name] = dailyKind.value; return; }
+    if (event.target.matches('[data-habit-tick]')) { habitTick(event.target); return; }
     const dailyRt = event.target.closest('[data-daily-rt]');
     if (dailyRt) { handleDailyAction(dailyRt); return; }
     const dailyTgl = event.target.closest('[data-daily-toggle]');
@@ -552,7 +548,7 @@ function bindEvents() {
       return;
     }
     if (event.target.id === 'habitForm') addHabit(event.target);
-    if (event.target.id === 'habitTimeForm') saveHabitTime(event.target);
+    if (event.target.id === 'habitEditForm') saveHabitEdit(event.target);
     if (event.target.id === 'habitTimesForm') saveHabitTimes(event.target);
     if (event.target.id === 'accountProfileForm') updateAccountProfile(event.target);
     if (event.target.id === 'accountPasswordForm') changeAccountPassword(event.target);

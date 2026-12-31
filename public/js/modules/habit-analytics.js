@@ -391,47 +391,49 @@ function renderHabitsTab(year, monthIndex) {
         ${prev
           ? `<p>Setiap bulan dimulai dengan lembar baru. Kamu punya ${prev.habits.length} kebiasaan di ${MONTHS[prev.monthIndex]} ${prev.year}. Mau dipakai lagi?</p>
         <button class="primary-button" type="button" data-action="habit-copy-prev">Salin dari ${MONTHS[prev.monthIndex]} ${prev.year}</button>`
-          : '<p>Tulis satu kebiasaan kecil di form atas, misalnya “Minum air putih setelah bangun”. Setelah itu centang setiap kali kamu melakukannya.</p>'}
+          : '<p>Tulis satu kebiasaan kecil di bawah ini. Setelah itu centang setiap kali kamu melakukannya.</p>'}
       </div></section>`
     : '';
 
+  // "Mingguan lain" kembar dengan mingguan: hanya ditawarkan bila sudah pernah dipakai.
+  const used = (key) => (monthData.categories[key] || []).length > 0;
+  const often = { daily: 'Setiap hari', weekly: 'Setiap minggu', specificWeekly: 'Mingguan lain', monthly: 'Setiap bulan' };
+  const choices = CATEGORY_ORDER.filter((key) => key !== 'specificWeekly' || used(key));
+
   return `
     <div class="month-layout current-habits-view">
-      ${remindPanelHtml()}
+      ${habitTodayHtml(year, monthIndex)}
       ${habitTimesFormHtml(monthData, year, monthIndex)}
-      ${habitPeriodStripHtml()}
+      ${emptyState}
 
-      <section class="panel control-panel">
+      <details class="panel control-panel habit-add"${totalHabits || prev ? '' : ' open'}>
+        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Tambah kebiasaan</span></summary>
         <form id="habitForm" class="habit-form">
-          <label>
-            <span>Kategori</span>
-            <select name="category">
-              ${CATEGORY_ORDER.map((categoryKey) => (
-                `<option value="${categoryKey}">${CATEGORY_CONFIG[categoryKey].label}</option>`
-              )).join('')}
-            </select>
-          </label>
           <label class="habit-name-field">
             <span>Nama kebiasaan</span>
-            <input name="name" type="text" maxlength="80" placeholder="Tambah kebiasaan baru" autocomplete="off" required />
+            <input name="name" type="text" maxlength="80" placeholder="cth. Minum air putih setelah bangun" autocomplete="off" required />
+          </label>
+          <label class="habit-often-field">
+            <span>Seberapa sering?</span>
+            <select name="category">
+              ${choices.map((key) => `<option value="${key}">${often[key]}</option>`).join('')}
+            </select>
           </label>
           ${habitWhenFields()}
-          <label class="habit-points-field">
-            <span>Poin (opsional)</span>
-            <input name="points" type="number" min="1" max="100" step="1" placeholder="Otomatis" title="Makin besar poinnya, makin besar pengaruhnya ke persentase" />
-          </label>
-          <button class="primary-button" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Tambah Kebiasaan</span></button>
-          <button class="danger-button" type="button" data-action="reset-month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg><span>Reset Centang</span></button>
-          ${habitCopyPanelHtml()}
+          <button class="primary-button" type="submit">Simpan kebiasaan</button>
         </form>
-      </section>
+      </details>
 
-      ${emptyState || `
-      ${renderHabitSection('daily', monthData, year, monthIndex, dailyRates, focusDayIndex)}
-      ${renderHabitSection('weekly', monthData, year, monthIndex, null, focusDayIndex)}
-      ${renderHabitSection('specificWeekly', monthData, year, monthIndex, null, focusDayIndex)}
-      ${renderHabitSection('monthly', monthData, year, monthIndex, null, focusDayIndex)}`}
-      ${habitTimeDialog()}
+      ${remindPanelHtml()}
+      ${habitPeriodStripHtml()}
+      ${CATEGORY_ORDER.filter(used).map((key) => renderHabitSection(key, monthData, year, monthIndex, key === 'daily' ? dailyRates : null, focusDayIndex)).join('')}
+
+      ${totalHabits ? `<section class="panel habit-tools">
+        <h2>Atur bulan ini</h2>
+        ${habitCopyPanelHtml()}
+        <button class="danger-button" type="button" data-action="reset-month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg><span>Hapus semua centang</span></button>
+      </section>` : ''}
+      ${habitEditDialog()}
     </div>
   `;
 }

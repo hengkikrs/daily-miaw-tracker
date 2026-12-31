@@ -17,7 +17,7 @@ const ONBOARDING_STEPS = [
     view: 'task',
     ico: '✅',
     title: '1. Mulai dari hari ini',
-    text: 'Kegiatan Harian adalah tab yang dibuka tiap pagi. Jadwal dan tugas proyek hari ini ikut muncul di sana.',
+    text: 'Kegiatan Harian adalah tab yang dibuka tiap pagi. Kebiasaan, jadwal, dan tugas proyek hari ini ikut muncul di sana.',
     list: [
       'Tekan tombol + untuk menambah kegiatan, sekali atau berulang.',
       'Acara yang punya tanggal dan jam ditulis di Jadwal.',
@@ -28,10 +28,10 @@ const ONBOARDING_STEPS = [
     view: 'habits',
     ico: '📅',
     title: '2. Bangun kebiasaan',
-    text: 'Tulis hal kecil yang ingin diulang, lalu centang kotak di tanggalnya.',
+    text: 'Tulis hal kecil yang ingin diulang dan isi jamnya, lalu centang di daftar Hari ini.',
     list: [
-      'Pilih harian, mingguan, atau bulanan saat menambah.',
-      'Skor bulanan dan hari beruntun dihitung otomatis.',
+      'Nyalakan pengingat supaya HP memberi tahu pada jamnya.',
+      'Nama, jam, jeda, dan hapus ada di tombol pensil.',
       'Bulan baru bisa menyalin daftar dari bulan sebelumnya.',
     ],
   },
@@ -49,7 +49,7 @@ const ONBOARDING_STEPS = [
     view: 'metode',
     ico: '💡',
     title: '4. Pakai metode pengembangan diri',
-    text: 'Ada 38 metode, misalnya Pomodoro untuk fokus dan Pareto untuk memilih prioritas.',
+    text: 'Ada 44 metode, misalnya Pomodoro untuk fokus dan Pareto untuk memilih prioritas.',
     list: [
       'Bingung memilih? Tekan keadaan yang paling mirip denganmu.',
       'Isi lembarnya, lalu jadikan hasilnya kegiatan, goal, atau kebiasaan.',

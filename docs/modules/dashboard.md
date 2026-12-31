@@ -1,7 +1,7 @@
 # Dashboard
 
 ## Purpose
-Kartu lintas modul: ring statistik, tren habit, kasflow, donut kategori, agenda, dan navigasi cepat `data-dash-go`.
+Halaman pertama ("Beranda"). Isi utamanya daftar hari ini yang bisa dicentang; statistik lintas modul disimpan di balik satu tombol.
 
 ## Main files
 - Asal (sebelum refactor): `public/app.js` baris 5899-6194 (296 baris, 10 fungsi, 0 var)
@@ -67,3 +67,10 @@ Mengagregasi hampir semua modul lain (habit, task, goals, catatan & dokumen) tan
 ### ui150 — tanpa keuangan
 - Kartu Finance, Cashflow, dan Pengeluaran per Kategori dihapus; tiga kartu modul memakai `.dash-mods`.
 - Skor gabungan = rata-rata Activity, Goals, dan Habit.
+
+### ui163 — Beranda dipendekkan
+- Nama menu dan judul "Dashboard" menjadi **Beranda** (`activeView` tetap `dashboard`).
+- Urutan: `dashHeroHtml` (tanggal, "N lagi untuk hari ini", lingkaran selesai/total) → daftar hari ini → Goals teratas dan Mendatang, hanya bila ada isinya.
+- `dashStartHtml` tampil paling atas untuk akun kosong dan hanya memuat langkah yang belum dikerjakan.
+- Peringkat, kartu modul, tren, dan rincian bulan dipindah ke `dashMoreHtml`, dibuka lewat `data-dash-more` dan diingat di `state.dashMore`.
+- Skor gabungan tidak ditampilkan lagi.

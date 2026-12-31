@@ -75,7 +75,7 @@ function lapActivityBlocks(p) {
       items: [
         { label: 'Kegiatan & tugas', value: String(tasks.length), note: `${p.label}` },
         { label: 'Selesai', value: `${done} (${pct}%)`, note: `${tasks.length - done} belum selesai` },
-        { label: 'Rutinitas dicentang', value: String(routineDone), note: 'pada periode ini' },
+        { label: 'Kegiatan berulang', value: String(routineDone), note: 'pada periode ini' },
         { label: 'Acara di jadwal', value: String(events.length), note: `${catCount.size} kategori` },
       ],
     },

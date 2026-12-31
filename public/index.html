@@ -48,14 +48,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500..700,100&family=Inter:wght@400..700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261231-ui162" />
-  <link rel="stylesheet" href="theme.css?v=20261231-ui162" />
-  <link rel="stylesheet" href="css/art.css?v=20261231-ui162" />
-  <link rel="stylesheet" href="css/views.css?v=20261231-ui162" />
-  <link rel="stylesheet" href="css/self-dev.css?v=20261231-ui162" />
-  <link rel="stylesheet" href="css/landing.css?v=20261231-ui162" />
-  <link rel="stylesheet" href="css/habits.css?v=20261231-ui162" />
-  <link rel="stylesheet" href="css/habit-copy.css?v=20261231-ui162" />
+  <link rel="stylesheet" href="styles.css?v=20261231-ui163" />
+  <link rel="stylesheet" href="theme.css?v=20261231-ui163" />
+  <link rel="stylesheet" href="css/art.css?v=20261231-ui163" />
+  <link rel="stylesheet" href="css/views.css?v=20261231-ui163" />
+  <link rel="stylesheet" href="css/self-dev.css?v=20261231-ui163" />
+  <link rel="stylesheet" href="css/landing.css?v=20261231-ui163" />
+  <link rel="stylesheet" href="css/habits.css?v=20261231-ui163" />
+  <link rel="stylesheet" href="css/habit-copy.css?v=20261231-ui163" />
   <link rel="icon" href="cat-logo.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="/logo-192.png" />
   <link rel="apple-touch-icon" href="/logo-192.png" />
@@ -80,7 +80,7 @@
         <span class="nav-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="8"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="15" width="7" height="6"/></svg>
         </span>
-        <span data-i18n="nav.dashboard">Dashboard</span>
+        <span data-i18n="nav.dashboard">Beranda</span>
       </button>
 
       <div class="nav-group" data-group="activity">
@@ -170,7 +170,7 @@
       </button>
 
       <div class="title-group">
-        <h1 id="pageTitle">Dashboard</h1>
+        <h1 id="pageTitle">Beranda</h1>
         <p id="pageSubtitle">Ringkasan kebiasaan tahunan</p>
       </div>
 
@@ -197,49 +197,58 @@
     <section id="content" class="content" aria-live="polite"></section>
   </main>
 
+  <nav class="bottom-bar app-shell" aria-label="Navigasi cepat">
+    <button type="button" data-view="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg><span data-i18n="nav.dashboard">Beranda</span></button>
+    <button type="button" data-view="task"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span data-i18n="bar.task">Kegiatan</span></button>
+    <button type="button" data-view="habits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11Z"/></svg><span data-i18n="nav.habit">Kebiasaan</span></button>
+    <button type="button" data-view="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg><span data-i18n="nav.goals-sub">Goals</span></button>
+    <button type="button" id="bottomMenuBtn" aria-controls="sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span data-i18n="bar.menu">Menu</span></button>
+  </nav>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="runtime-config.js?v=20261231-ui162"></script>
-  <script src="js/core/01-config.js?v=20261231-ui162"></script>
-  <script src="js/core/04-utils.js?v=20261231-ui162"></script>
-  <script src="js/core/06b-i18n-dict.js?v=20261231-ui162"></script>
-  <script src="js/core/06-lang.js?v=20261231-ui162"></script>
-  <script src="js/core/06c-art.js?v=20261231-ui162"></script>
-  <script src="js/core/07-theme.js?v=20261231-ui162"></script>
-  <script src="js/core/02-runtime-dom.js?v=20261231-ui162"></script>
-  <script src="js/core/05-storage.js?v=20261231-ui162"></script>
-  <script src="js/core/05c-sync-merge.js?v=20261231-ui162"></script>
-  <script src="js/auth/11-session.js?v=20261231-ui162"></script>
-  <script src="js/core/03-state.js?v=20261231-ui162"></script>
-  <script src="js/auth/13-remote-sync.js?v=20261231-ui162"></script>
-  <script src="js/auth/12-oauth.js?v=20261231-ui162"></script>
-  <script src="js/core/06-toast.js?v=20261231-ui162"></script>
-  <script src="js/core/08-nav.js?v=20261231-ui162"></script>
-  <script src="js/auth/14-auth-ui.js?v=20261231-ui162"></script>
-  <script src="js/core/09-router.js?v=20261231-ui162"></script>
-  <script src="js/modules/habit-analytics.js?v=20261231-ui162"></script>
-  <script src="js/modules/daily-tasks.js?v=20261231-ui162"></script>
-  <script src="js/modules/goals.js?v=20261231-ui162"></script>
-  <script src="js/modules/projects.js?v=20261231-ui162"></script>
-  <script src="js/modules/tasks.js?v=20261231-ui162"></script>
-  <script src="js/modules/schedule.js?v=20261231-ui162"></script>
-  <script src="js/modules/notes.js?v=20261231-ui162"></script>
-  <script src="js/modules/documents.js?v=20261231-ui162"></script>
-  <script src="js/modules/progress.js?v=20261231-ui162"></script>
-  <script src="js/modules/dashboard.js?v=20261231-ui162"></script>
-  <script src="js/modules/miawai.js?v=20261231-ui162"></script>
-  <script src="js/modules/habit-legacy.js?v=20261231-ui162"></script>
-  <script src="js/modules/habit-copy-next.js?v=20261231-ui162"></script>
-  <script src="js/modules/self-dev-data.js?v=20261231-ui162"></script>
-  <script src="js/modules/self-dev.js?v=20261231-ui162"></script>
-  <script src="js/modules/tab-help.js?v=20261231-ui162"></script>
-  <script src="js/modules/reminders.js?v=20261231-ui162"></script>
-  <script src="js/modules/backup.js?v=20261231-ui162"></script>
-  <script src="js/events/20-bind-events.js?v=20261231-ui162"></script>
-  <script src="js/modules/laporan-export.js?v=20261231-ui162"></script>
-  <script src="js/modules/global-search.js?v=20261231-ui162"></script>
-  <script src="js/modules/onboarding.js?v=20261231-ui162"></script>
-  <script src="js/core/22-ux-states.js?v=20261231-ui162"></script>
-  <script src="js/bootstrap/30-init.js?v=20261231-ui162"></script>
+  <script src="runtime-config.js?v=20261231-ui163"></script>
+  <script src="js/core/01-config.js?v=20261231-ui163"></script>
+  <script src="js/core/04-utils.js?v=20261231-ui163"></script>
+  <script src="js/core/06b-i18n-dict.js?v=20261231-ui163"></script>
+  <script src="js/core/06-lang.js?v=20261231-ui163"></script>
+  <script src="js/core/06c-art.js?v=20261231-ui163"></script>
+  <script src="js/core/07-theme.js?v=20261231-ui163"></script>
+  <script src="js/core/02-runtime-dom.js?v=20261231-ui163"></script>
+  <script src="js/core/05-storage.js?v=20261231-ui163"></script>
+  <script src="js/core/05c-sync-merge.js?v=20261231-ui163"></script>
+  <script src="js/auth/11-session.js?v=20261231-ui163"></script>
+  <script src="js/core/03-state.js?v=20261231-ui163"></script>
+  <script src="js/auth/13-remote-sync.js?v=20261231-ui163"></script>
+  <script src="js/auth/12-oauth.js?v=20261231-ui163"></script>
+  <script src="js/core/06-toast.js?v=20261231-ui163"></script>
+  <script src="js/core/08-nav.js?v=20261231-ui163"></script>
+  <script src="js/auth/14-auth-ui.js?v=20261231-ui163"></script>
+  <script src="js/core/09-router.js?v=20261231-ui163"></script>
+  <script src="js/modules/habit-analytics.js?v=20261231-ui163"></script>
+  <script src="js/modules/daily-tasks.js?v=20261231-ui163"></script>
+  <script src="js/modules/goals.js?v=20261231-ui163"></script>
+  <script src="js/modules/projects.js?v=20261231-ui163"></script>
+  <script src="js/modules/tasks.js?v=20261231-ui163"></script>
+  <script src="js/modules/schedule.js?v=20261231-ui163"></script>
+  <script src="js/modules/notes.js?v=20261231-ui163"></script>
+  <script src="js/modules/documents.js?v=20261231-ui163"></script>
+  <script src="js/modules/progress.js?v=20261231-ui163"></script>
+  <script src="js/modules/dashboard.js?v=20261231-ui163"></script>
+  <script src="js/modules/miawai.js?v=20261231-ui163"></script>
+  <script src="js/modules/habit-legacy.js?v=20261231-ui163"></script>
+  <script src="js/modules/habit-copy-next.js?v=20261231-ui163"></script>
+  <script src="js/modules/self-dev-data.js?v=20261231-ui163"></script>
+  <script src="js/modules/self-dev.js?v=20261231-ui163"></script>
+  <script src="js/modules/tab-help.js?v=20261231-ui163"></script>
+  <script src="js/modules/reminders.js?v=20261231-ui163"></script>
+  <script src="js/modules/habit-today.js?v=20261231-ui163"></script>
+  <script src="js/modules/backup.js?v=20261231-ui163"></script>
+  <script src="js/events/20-bind-events.js?v=20261231-ui163"></script>
+  <script src="js/modules/laporan-export.js?v=20261231-ui163"></script>
+  <script src="js/modules/global-search.js?v=20261231-ui163"></script>
+  <script src="js/modules/onboarding.js?v=20261231-ui163"></script>
+  <script src="js/core/22-ux-states.js?v=20261231-ui163"></script>
+  <script src="js/bootstrap/30-init.js?v=20261231-ui163"></script>
 </body>
 </html>

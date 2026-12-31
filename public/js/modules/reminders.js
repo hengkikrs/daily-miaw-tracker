@@ -19,7 +19,6 @@ let remindAgain = false;
 let remindPulledAt = 0;
 let remindBusy = false;       // tombol di panel sedang bekerja
 let remindOpenItem = null;    // pengingat yang diketuk, menunggu data siap
-let habitTimeEdit = null;     // { category, id } kebiasaan yang jamnya sedang diubah
 
 /* ================= Jam kebiasaan ================= */
 function habitTime(habit) {
@@ -89,37 +88,7 @@ function habitFormCategory(form) {
 function habitTimeChip(habit, categoryKey) {
   const when = habitWhenText(habit, categoryKey);
   const label = when ? sdT(['Ubah jam', 'Change the time']) : sdT(['Beri jam', 'Set a time']);
-  return `<button type="button" class="habit-time ${when ? '' : 'is-empty'}" data-action="edit-time" data-category="${categoryKey}" data-habit-id="${escapeHtml(habit.id)}" title="${label}" aria-label="${label}: ${escapeHtml(habit.name)}">${uiIcon('clock')}<span>${when || label}</span></button>`;
-}
-
-function openHabitTime(category, id) {
-  habitTimeEdit = { category, id };
-  renderShell();
-  dom.content.querySelector('#habitTimeForm [name="time"]')?.focus();
-}
-
-function closeHabitTime() {
-  habitTimeEdit = null;
-  renderShell();
-}
-
-function habitTimeDialog() {
-  const habit = habitTimeEdit && findHabit(habitTimeEdit.category, habitTimeEdit.id);
-  if (!habit) return '';
-  const cat = habitTimeEdit.category;
-  return `<div class="doc-modal-wrap" role="dialog" aria-modal="true" aria-labelledby="habitTimeTitle" data-remind="close-time">
-    <form class="doc-modal habit-time-modal" id="habitTimeForm" data-remind="keep">
-      <div class="doc-modal-head"><b id="habitTimeTitle">${escapeHtml(habit.name)}</b></div>
-      <div class="habit-time-pair">
-        ${cat === 'daily' ? '' : `<label class="doc-field"><span>${habitDayLabel(cat)}</span><select name="day">${habitDayOptions(cat, habit.day === undefined ? habitTodayFor(cat) : habitDay(habit, cat))}</select></label>`}
-        <label class="doc-field"><span>${sdT(['Jam', 'Time'])}</span><input name="time" type="time" value="${habitTime(habit)}" required /></label>
-      </div>
-      <div class="doc-modal-foot">
-        <button type="button" class="secondary-button" data-remind="close-time">${sdT(['Batal', 'Cancel'])}</button>
-        <button type="submit" class="primary-button">${sdT(['Simpan jam', 'Save time'])}</button>
-      </div>
-    </form>
-  </div>`;
+  return `<button type="button" class="habit-time ${when ? '' : 'is-empty'}" data-action="edit-habit" data-field="time" data-category="${categoryKey}" data-habit-id="${escapeHtml(habit.id)}" title="${label}" aria-label="${label}: ${escapeHtml(habit.name)}">${uiIcon('clock')}<span>${when || label}</span></button>`;
 }
 
 function setHabitTime(habit, time, day) {
@@ -127,16 +96,6 @@ function setHabitTime(habit, time, day) {
   habit.time = time;
   if (day !== null && day !== undefined && day !== '') habit.day = Number(day);
   return true;
-}
-
-function saveHabitTime(form) {
-  const habit = habitTimeEdit && findHabit(habitTimeEdit.category, habitTimeEdit.id);
-  const data = new FormData(form);
-  if (!habit || !setHabitTime(habit, data.get('time'), data.get('day'))) return;
-  habitTimeEdit = null;
-  saveState();
-  renderShell();
-  showToast(sdT(['Jam kebiasaan disimpan.', 'Habit time saved.']));
 }
 
 // Kebiasaan lama yang belum punya jam. Bulan yang sudah lewat tidak perlu dilengkapi.
@@ -499,7 +458,7 @@ function remindTick() {
   if (!check || !remindMark(check)) return;
   saveState();
   renderShell();
-  showToast('Miaw-keren! Slot dicentang.');
+  showToast('Miaw-keren! Sudah dicentang.');
 }
 
 /* ================= Tombol ================= */
@@ -591,7 +550,6 @@ function handleReminder(el) {
   if (act === 'off') remindTurnOff();
   if (act === 'tick') remindTick();
   if (act === 'close') remindCloseSheet();
-  if (act === 'close-time') closeHabitTime();
 }
 
 /* ================= Awal ================= */

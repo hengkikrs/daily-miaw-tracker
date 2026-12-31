@@ -87,12 +87,12 @@ function authLandingHtml() {
     { nama: 'Kegiatan & Jadwal', teks: 'Agenda harian dengan jam, kategori, dan sesi fokus.', tone: 'peach', art: 'd-clock', icon: line('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/>') },
     { nama: 'Goals & Proyek', teks: 'Target besar dipecah menjadi langkah yang terukur.', tone: 'butter', art: 'd-mountain', icon: line('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>') },
     { nama: 'Catatan & Dokumen', teks: 'Ide dan berkas tersimpan rapi dalam kategori.', tone: 'lav', art: 'd-paper', icon: line('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>') },
-    { nama: 'Pengembangan Diri', teks: 'Pareto, Pomodoro, 5 Mengapa, dan 35 metode lain yang langsung bisa dipakai.', tone: 'rose', art: 'i-sprout', icon: line('<path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>') },
+    { nama: 'Pengembangan Diri', teks: 'Pareto, Pomodoro, 5 Mengapa, dan 41 metode lain yang langsung bisa dipakai.', tone: 'rose', art: 'i-sprout', icon: line('<path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>') },
     { nama: 'Laporan & Miaw AI', teks: 'Unduh rekap PDF atau DOC, lalu minta Miaw AI merangkumnya.', tone: 'aqua', art: 'd-chat', icon: line('<path d="M3 3v18h18"/><path d="M8 17v-4M13 17V8M18 17v-6"/>') },
   ];
   const minggu = [['Sen', 1], ['Sel', 1], ['Rab', 2], ['Kam', 2], ['Jum', 2], ['Sab', 1], ['Min', 0]];
   const keseharian = [
-    { waktu: 'Pagi', teks: 'Buka Kegiatan Harian. Agenda dan rutinitas hari ini sudah tersusun per jam.', tone: 'butter', art: 'i-sun' },
+    { waktu: 'Pagi', teks: 'Buka Beranda. Kegiatan dan kebiasaan hari ini sudah tersusun per jam.', tone: 'butter', art: 'i-sun' },
     { waktu: 'Siang', teks: 'Mulai sesi fokus, lalu centang tugas yang selesai. Progres proyek langsung ikut naik.', tone: 'mint', art: 'i-food' },
     { waktu: 'Malam', teks: 'Centang kebiasaan, tulis catatan pendek, lalu tidur. Besok tinggal lanjut.', tone: 'lav', art: 'i-moon' },
   ];
@@ -165,7 +165,7 @@ function authLandingHtml() {
           <article class="land-week" aria-hidden="true">
             <h3>Ringkasan mingguan</h3>
             <ul>${minggu.map(([d, st]) => `<li><span>${d}</span>${st === 2 ? '<span class="land-tick on"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>' : art('paw', st ? 'on' : '')}</li>`).join('')}</ul>
-            <p>${art('d-flame')}<span>Rutinitas terpanjang: <b>28 hari berturut-turut</b></span></p>
+            <p>${art('d-flame')}<span>Kebiasaan terlama: <b>28 hari berturut-turut</b></span></p>
           </article>
           <div class="land-notes">
             <p class="land-note">${art('cat-sleep')}<span><b>Sesi fokus</b><small>Bisa dijeda, waktunya tercatat per tugas</small></span></p>
@@ -253,9 +253,9 @@ function renderAuthScreen() {
       ? 'Tautan sebelumnya sudah kedaluwarsa atau pernah dipakai. Masukkan email untuk minta tautan baru.'
       : 'Masukkan email akun kamu — kami kirim tautan untuk ganti password.')
     : (isVerify
-      ? `Masukkan kode OTP yang dikirim ke ${authOtpEmail}.`
+      ? `Masukkan kode yang dikirim ke ${authOtpEmail}.`
       : (isSignup
-        ? 'Buat akun dengan email dan password, lalu verifikasi OTP dari email.'
+        ? 'Buat akun dengan email dan password, lalu masukkan kode yang dikirim ke emailmu.'
         : 'Masukkan email dan password untuk membuka tracker pribadi kamu.'));
 
   dom.authScreen.innerHTML = `
@@ -295,8 +295,8 @@ function renderAuthScreen() {
         <button class="auth-text-button" type="button" data-auth-action="start-login">← Kembali ke masuk</button>
       ` : isVerify ? `
         <form id="authOtpForm" class="auth-page-form">
-          <label for="authOtp">Kode OTP</label>
-          <input id="authOtp" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6 digit dari email" maxlength="8" required />
+          <label for="authOtp">Kode dari email</label>
+          <input id="authOtp" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6 angka dari email" maxlength="8" required />
           <p class="auth-hint">Kode belum masuk? Tunggu ${remaining > 0 ? `${remaining} detik` : '0 detik'} untuk kirim ulang.</p>
           <button class="auth-primary" type="submit" ${authIsBusy ? 'disabled' : ''}>
             ${authIsBusy ? 'Memverifikasi...' : 'Verifikasi dan masuk'}
@@ -305,7 +305,7 @@ function renderAuthScreen() {
         <div class="auth-row-actions">
           <button class="auth-text-button" type="button" data-auth-action="back-to-signup">Ganti email</button>
           <button class="auth-text-button" type="button" data-auth-action="resend-signup" ${authIsBusy || remaining > 0 ? 'disabled' : ''}>
-            ${remaining > 0 ? `Kirim ulang (${remaining})` : 'Kirim ulang OTP'}
+            ${remaining > 0 ? `Kirim ulang (${remaining})` : 'Kirim ulang kode'}
           </button>
         </div>
       ` : `
@@ -325,7 +325,7 @@ function renderAuthScreen() {
           ${isSignup ? authPwRulesHtml() : ''}
 
           <button class="auth-primary" type="submit" ${authIsBusy || (isSignup && !allPwChecksPass(authPwChecks)) ? 'disabled' : ''}>
-            ${authIsBusy ? 'Memproses...' : (isSignup ? 'Daftar dan kirim OTP' : 'Masuk')}
+            ${authIsBusy ? 'Memproses...' : (isSignup ? 'Buat akun' : 'Masuk')}
           </button>
         </form>
         <div class="auth-row-actions">
@@ -341,7 +341,7 @@ function renderAuthScreen() {
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.44a5.5 5.5 0 0 1-2.4 3.62v3h3.87c2.27-2.09 3.59-5.17 3.59-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-3.01c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.1A11.99 11.99 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.27a7.2 7.2 0 0 1 0-4.54v-3.1H1.29a12 12 0 0 0 0 10.74l3.98-3.1z"/><path fill="#EA4335" d="M12 4.73c1.77 0 3.35.61 4.6 1.8l3.43-3.43A11.97 11.97 0 0 0 1.29 6.63l3.98 3.1C6.22 6.84 8.87 4.73 12 4.73z"/></svg>
             Lanjut dengan Google
           </button>
-          <p class="auth-hint center">Masuk cepat pakai akun Google — tanpa OTP.</p>
+          <p class="auth-hint center">Lebih cepat, tanpa password dan kode email.</p>
         ` : ''}
       `}
     </div>
@@ -755,10 +755,10 @@ async function signupWithPassword(form) {
     });
 
     startOtpCountdown();
-    showToast('OTP verifikasi dikirim. Cek email kamu.');
+    showToast('Kode dikirim. Cek emailmu, termasuk folder spam.');
   } catch (error) {
     console.warn(error);
-    showToast('Gagal daftar. Email mungkin sudah terdaftar atau rate limit OTP aktif.');
+    showToast('Gagal daftar. Email mungkin sudah terdaftar, atau kodenya baru saja dikirim. Coba lagi sebentar lagi.');
   } finally {
     authIsBusy = false;
     if (!isLoggedIn()) renderAuthScreen();
@@ -785,10 +785,10 @@ async function resendSignupOtp() {
       }),
     });
     startOtpCountdown();
-    showToast('OTP dikirim ulang. Cek email kamu.');
+    showToast('Kode dikirim ulang. Cek emailmu.');
   } catch (error) {
     console.warn(error);
-    showToast('Belum bisa kirim ulang OTP. Tunggu sebentar lalu coba lagi.');
+    showToast('Kode belum bisa dikirim ulang. Tunggu sebentar lalu coba lagi.');
   } finally {
     authIsBusy = false;
     renderAuthScreen();
@@ -841,7 +841,7 @@ async function verifyAuthOtp(form) {
     maybeStartOnboarding();
   } catch (error) {
     console.warn(error);
-    showToast('Kode OTP tidak valid atau sudah kedaluwarsa.');
+    showToast('Kodenya salah atau sudah tidak berlaku.');
   } finally {
     authIsBusy = false;
     if (!isLoggedIn()) renderAuthScreen();

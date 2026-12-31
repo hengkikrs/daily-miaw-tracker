@@ -37,7 +37,7 @@ function globalSearchResults(query) {
       .map((t) => ({ key: `ptask:${t.id}`, icon: uiIcon('steps'), title: t.title, sub: join(t.project || 'Tanpa proyek', t.done ? 'Selesai' : '') })) },
     { label: 'Kegiatan harian', items: loadDailyTasks().filter((t) => t && t.id && hit(t.title, t.category))
       .map((t) => ({ key: `daily:${t.id}`, icon: uiIcon('check'), title: t.title, sub: join(taskDateRead(t.date), t.done ? 'Selesai' : '') })) },
-    { label: 'Rutinitas', items: loadDailyRoutines().filter((r) => hit(r.title, r.category))
+    { label: 'Kegiatan berulang', items: loadDailyRoutines().filter((r) => hit(r.title, r.category))
       .map((r) => ({ key: `routine:${r.id}`, icon: uiIcon('restore'), title: r.title, sub: dailyDaysLabel(r.days) })) },
     { label: 'Kebiasaan', items: getAllHabits(ensureMonth(now.year, now.monthIndex), true).filter((h) => hit(h.name))
       .map((h) => ({ key: 'habits', icon: uiIcon('heart'), title: h.name, sub: CATEGORY_CONFIG[h.categoryKey].shortLabel })) },

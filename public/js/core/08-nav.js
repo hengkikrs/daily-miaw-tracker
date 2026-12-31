@@ -17,6 +17,9 @@ function renderI18nStatic() {
 function resetSubPages() {
   if (notePage === 'editor') noteDropIfUntouched();
   sdReset();
+  habitNavYear = null; // halaman Kebiasaan selalu dibuka di bulan berjalan
+  habitNavMonth = null;
+  habitEdit = null;
   goalsPage = 'list';
   goalsDetailId = null;
   goalsEditId = null;
