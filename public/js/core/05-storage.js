@@ -143,6 +143,39 @@ function ensureMonth(year, monthIndex) {
   return yearData.months[monthKey];
 }
 
+const HABIT_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const HABIT_TIMES_MAX = 18;
+
+function cleanHabitTimes(times) {
+  return [...new Set((Array.isArray(times) ? times : []).filter((t) => HABIT_TIME.test(t)))].sort().slice(0, HABIT_TIMES_MAX);
+}
+
+// Kebiasaan dengan beberapa jam sehari menyimpan habit.times (urut); habit.time selalu jam pertamanya.
+// habit.ticks["<slot>|JJ:MM"] = jam yang sudah dicentang selama harinya belum lengkap. Begitu semua
+// jamnya tercentang, slots[slot] menjadi true dan catatannya dibuang. Dijalankan juga setelah
+// penggabungan antar perangkat, jadi centang dari dua HP bisa saling melengkapi.
+function normalizeHabitTimes(habit) {
+  if (habit.times !== undefined) {
+    let list = cleanHabitTimes(habit.times);
+    // jam yang diubah lewat versi lama aplikasi hanya tertulis di habit.time
+    if (list.length && HABIT_TIME.test(habit.time) && !list.includes(habit.time)) list = cleanHabitTimes([habit.time, ...list.slice(1)]);
+    if (list.length) [habit.time] = list;
+    if (list.length > 1) habit.times = list;
+    else delete habit.times;
+  }
+  if (habit.ticks === undefined) return;
+  const times = habit.times || [habit.time];
+  const kept = {};
+  new Set(Object.keys(habit.ticks || {}).map((key) => key.split('|')[0])).forEach((slot) => {
+    if (habit.slots[slot] !== false) return;
+    const ticked = times.filter((time) => habit.ticks[`${slot}|${time}`] === true);
+    if (ticked.length === times.length) habit.slots[slot] = true;
+    else ticked.forEach((time) => { kept[`${slot}|${time}`] = true; });
+  });
+  if (Object.keys(kept).length) habit.ticks = kept;
+  else delete habit.ticks;
+}
+
 function normalizeMonth(monthData, year, monthIndex) {
   if (!monthData.categories) monthData.categories = {};
 
@@ -160,6 +193,7 @@ function normalizeMonth(monthData, year, monthIndex) {
       habit.points = normalizeHabitPoints(habit.points) || suggestHabitPoints(habit.name, categoryKey);
       if (!Array.isArray(habit.slots)) habit.slots = [];
       habit.slots = Array.from({ length: expectedSlots }, (_, index) => Boolean(habit.slots[index]));
+      normalizeHabitTimes(habit);
     });
   });
 }
@@ -175,7 +209,7 @@ function getAllHabits(monthData, includeInactive = false) {
 // --- ditambahkan dari app.js (STAGE 2): createHabit, createMonth ---
 
 
-// when = { time: 'JJ:MM', day }: jam wajib diisi pengguna; day hanya untuk mingguan (0 = Minggu) & bulanan (tanggal).
+// when = { times: ['JJ:MM', …] atau time: 'JJ:MM', day }: jam wajib diisi pengguna; day hanya untuk mingguan (0 = Minggu) & bulanan (tanggal).
 function createHabit(name, categoryKey, year, monthIndex, points = null, when = {}) {
   const habit = {
     id: uid(categoryKey.slice(0, 2)),
@@ -186,7 +220,9 @@ function createHabit(name, categoryKey, year, monthIndex, points = null, when = 
     slots: Array(slotCountFor(categoryKey, year, monthIndex)).fill(false),
     createdAt: Date.now(),
   };
-  if (when.time) habit.time = when.time;
+  const times = cleanHabitTimes(when.times || [when.time]);
+  if (times.length) [habit.time] = times;
+  if (times.length > 1) habit.times = times;
   if (when.day !== undefined && when.day !== null && when.day !== '') habit.day = Number(when.day);
   return habit;
 }

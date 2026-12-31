@@ -55,6 +55,8 @@ async function consumeOAuthCallback() {
   let verifier = localStorage.getItem(OAUTH_VERIFIER_KEY) || sessionStorage.getItem(OAUTH_VERIFIER_KEY) || '';
   history.replaceState(null, '', location.pathname);
   if (!verifier) {
+    // Login dimulai dari aplikasi Android, tetapi kembalinya ke browser
+    if (nativeOfferReturn(code)) return false;
     // Verifier hilang (tab ditutup paksa dsb): restart otomatis alur Google
     startGoogleLogin();
     return true;

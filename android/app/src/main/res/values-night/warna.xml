@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="gelap">true</bool>
+    <color name="latar">#211A17</color>
+    <color name="kartu">#2B231F</color>
+    <color name="baris">#372D27</color>
+    <color name="tombol">#372D27</color>
+    <color name="teks">#F5EBDF</color>
+    <color name="teks_pudar">#C2AE9D</color>
+    <color name="garis">#594A40</color>
+    <color name="hijau">#47785A</color>
+    <color name="hijau_muda">#2A3A30</color>
+    <color name="alas_gambar">#C2AE9D</color>
+</resources>

@@ -1,9 +1,9 @@
 # Modul: Kebiasaan (`habits`)
 
-File: `js/modules/habit-model.js` (data dan hitungan), `habit-analytics.js` (`renderHabitsTab`), `habit-today.js` (daftar hari ini, dialog ubah), `habit-legacy.js` (tabel tanggal), `habit-copy.js` (salin bulan), `reminders.js` (jam dan pengingat) · CSS: `css/habits.css`, `css/habit-copy.css`
+File: `js/modules/habit-model.js` (data dan hitungan), `habit-analytics.js` (`renderHabitsTab`), `habit-today.js` (daftar hari ini, dialog ubah), `habit-times.js` (beberapa jam sehari), `habit-legacy.js` (tabel tanggal), `habit-copy.js` (salin bulan), `reminders.js` (jam dan pengingat) · CSS: `css/habits.css`, `css/habit-copy.css`
 
 ## Susunan halaman (ui163)
-1. **Hari ini** (`habitTodayHtml`): kebiasaan yang jatuh hari ini, urut jam, bisa dicentang langsung. Mingguan dan bulanan yang bukan jadwalnya hari ini ada di bawahnya.
+1. **Hari ini** (`habitTodayHtml`): kebiasaan yang jatuh hari ini, urut jam, bisa dicentang langsung. Mingguan dan bulanan yang bukan jadwalnya hari ini ada di bawahnya. Kebiasaan dengan beberapa jam menampilkan satu tombol centang per jam dan hitungan seperti 2/9. Harinya baru dihitung selesai (persentase, streak) setelah semua jamnya tercentang.
 2. Daftar kebiasaan tanpa jam (`habitTimesFormHtml`), hanya bila ada.
 3. **Tambah kebiasaan** (`details.habit-add`), terbuka sendiri bila bulan ini masih kosong.
 4. Pengingat di HP, pilihan bulan, tabel tanggal, dan statistik.

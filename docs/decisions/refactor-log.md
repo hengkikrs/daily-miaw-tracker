@@ -211,3 +211,19 @@ Bug yang perlu diingat:
 - Di HP, berpindah dari kolom isian ke tombol Simpan membuat bilah bawah muncul di bawah jari dan menelan ketukan. Lihat `docs/navigation.md`.
 - `syncCanRender` menahan gambar ulang bila fokus ada di kotak centang, sehingga data dari perangkat lain tidak tampil sampai fokus berpindah.
 - `icon` kegiatan dulu ditulis ke HTML tanpa `escapeHtml`. Berkas cadangan sudah disaring `backupClean`, jadi ini hanya lapis kedua. `id` masih mengandalkan `backupClean` saja.
+
+## ui164 — beberapa jam per kebiasaan dan jendela alarm Android (2026-12-31)
+
+Permintaan pemilik: satu kebiasaan (mis. minum air 1,5 L) bisa punya beberapa jam, dan pengingat muncul sebagai jendela di layar seperti alarm, langsung bisa dicentang.
+
+Baru: `habit-times.js`, `android-app.js`, folder `android/`, `public/unduh/miaw-tracker.apk`, `public/.well-known/assetlinks.json`. Kolom `habit.times` dan `habit.ticks` serta kunci `alarm-asked.v1` bersifat tambahan, tidak perlu migrasi.
+
+Keputusan:
+- `slots` tetap sumber utama centang. Jam yang baru sebagian dicentang disimpan terpisah di `ticks`, sehingga statistik, laporan, dan versi lama aplikasi tidak perlu diubah.
+- Server pengingat dan `api/` tidak diubah. Tiap jam dikirim sebagai baris sendiri dengan id `<id>@JJ:MM`.
+- Jendela alarm butuh aplikasi asli: browser Android tidak mendukung jendela di atas aplikasi lain, termasuk Picture-in-Picture untuk dokumen.
+- Centang dari jendela alarm disimpan lewat situs yang dibuka di latar (`SinkronJob`), bukan lewat API baru, supaya penggabungan antar perangkat tetap satu jalan.
+
+Bug yang perlu diingat:
+- `syncBase` sudah terisi sebelum data server datang, jadi tidak bisa dipakai untuk menandai perangkat yang pernah tersinkron. Pakai `syncRev`.
+- Halaman utama dan halaman latar di aplikasi Android berbagi penyimpanan. Centang yang sudah dilupakan aplikasi tetapi belum sampai di server hilang bila halaman utama dimuat ulang saat itu juga.

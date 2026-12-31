@@ -361,14 +361,14 @@ function dailyRowHtml(it, opt = {}) {
     kebiasaan: ['data-dash-go="habits"', it.src === 'kebiasaan' ? habitTickAttr(...it.id.split('|'), it.iso) : ''],
   }[it.src];
   const chip = (text) => (text ? `<span class="task-chip tag">${escapeHtml(text)}</span>` : '');
-  const check = it.kind === 'task'
+  const check = it.doses ? it.doses.count : it.kind === 'task'
     ? `<label class="task-check-wrap"><input class="task-check" type="checkbox" ${it.done ? 'checked' : ''} aria-label="Tandai selesai: ${escapeHtml(it.title)}" ${attr[1]} /></label>`
     : `<span class="dt-event-dot"><span class="jadwal-dot" style="background:${it.color}"></span></span>`;
   const tools = [
     opt.move ? `<button class="small-button" type="button" data-daily-move="${it.src}:${it.id}">Ke hari ini</button>` : '',
     it.src === 'daily' ? `<button class="dt-tool edit" type="button" data-daily-edit="${it.id}" aria-label="Ubah kegiatan" title="Ubah kegiatan">${uiIcon('edit')}</button>` : '',
   ].join('');
-  return `<div class="task-row ${it.done ? 'done' : ''}">
+  return `<div class="task-row ${it.done ? 'done' : ''} ${it.doses ? 'has-doses' : ''}">
       ${it.prio ? `<span class="task-prio p-${it.prio}" aria-hidden="true"></span>` : '<span class="task-prio" aria-hidden="true"></span>'}
       ${check}
       <span class="task-main" ${attr[0]} role="button" tabindex="0">
@@ -376,6 +376,7 @@ function dailyRowHtml(it, opt = {}) {
         <span class="task-meta">${opt.date && it.date ? chip(taskDateRead(it.date)) : ''}${chip(it.from)}${chip(it.sub)}${it.time ? `<span class="task-time">${uiIcon('clock')} ${escapeHtml(it.time)}</span>` : ''}</span>
       </span>
       ${tools ? `<span class="dt-row-tools">${tools}</span>` : ''}
+      ${it.doses ? it.doses.list : ''}
     </div>`;
 }
 

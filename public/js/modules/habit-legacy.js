@@ -263,12 +263,12 @@ function addHabit(form) {
   const name = String(data.get('name') || '').trim();
   const points = normalizeHabitPoints(data.get('points')) || suggestHabitPoints(name, categoryKey);
 
-  const when = { time: data.get('time'), day: data.get('day') };
+  const when = { times: cleanHabitTimes(data.getAll('time')), day: data.get('day') };
 
   if (!CATEGORY_CONFIG[categoryKey] || !name) return;
-  if (!habitTime(when)) {
+  if (!when.times.length) {
     showToast(sdT(['Isi jam kebiasaannya dulu.', 'Set a time for the habit first.']));
-    form.elements.time?.focus();
+    form.querySelector('input[name="time"]')?.focus();
     return;
   }
 
@@ -289,7 +289,7 @@ function toggleSlot(input) {
   if (!habit || !Number.isInteger(slotIndex)) return;
 
   const scroller = input.closest('.grid-scroller');
-  habit.slots[slotIndex] = input.checked;
+  habitSetDone(habit, slotIndex, input.checked);
   saveState();
   rerenderWithScroll(scroller?.dataset.scrollKey, scroller?.scrollLeft || 0);
   showToast(input.checked ? 'Miaw-keren! Sudah dicentang.' : 'Centangnya dibatalkan.');
@@ -331,6 +331,7 @@ function resetMonthChecks() {
   CATEGORY_ORDER.forEach((categoryKey) => {
     monthData.categories[categoryKey].forEach((habit) => {
       habit.slots = habit.slots.map(() => false);
+      delete habit.ticks;
     });
   });
 

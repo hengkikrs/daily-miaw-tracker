@@ -96,7 +96,7 @@ async function habitCopyExecute() {
     categoryKey: habit.category,
     name: habit.name,
     points: habit.points,
-    when: { time: habit.time, day: habit.day },
+    when: { times: habitTimes(habit), day: habit.day },
     active: habit.active,
     isDuplicate: existingNames.has(`${habit.category}::${habit.name.toLowerCase()}`),
   }));
@@ -172,7 +172,7 @@ function habitFillFromPrev(year, monthIndex) {
   prev.habits.forEach((habit) => {
     const list = target.categories[habit.categoryKey];
     if (list.some((x) => x.name.toLowerCase() === habit.name.toLowerCase())) return;
-    const created = createHabit(habit.name, habit.categoryKey, year, monthIndex, habit.points, { time: habit.time, day: habit.day });
+    const created = createHabit(habit.name, habit.categoryKey, year, monthIndex, habit.points, { times: habitTimes(habit), day: habit.day });
     created.active = habit.active;
     list.push(created);
   });

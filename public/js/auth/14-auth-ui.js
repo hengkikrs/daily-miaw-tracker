@@ -865,6 +865,7 @@ async function logoutAuth() {
 
   // Pengingat tidak boleh terus muncul di perangkat yang akunnya sudah keluar.
   await withTimeout(remindStop().catch((error) => console.warn(error)), 8000);
+  nativeStop();
 
   try {
     const token = authSession?.access_token;
@@ -998,6 +999,7 @@ async function confirmAccountDeletion() {
   }
 
   await withTimeout(remindStop(true).catch((error) => console.warn(error)), 8000);
+  nativeStop();
 
   // Jangan sampai simpan otomatis menulis ulang data yang baru dihapus.
   if (remoteSyncRunning) await withTimeout(remoteSyncRunning, 8000);

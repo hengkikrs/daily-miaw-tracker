@@ -25,8 +25,14 @@ function habitDueOn(habit, categoryKey, iso) {
 function habitsForDay(iso) {
   const { year, monthIndex } = habitIsoParts(iso);
   const list = getAllHabits(ensureMonth(year, monthIndex))
-    .map((habit) => ({ habit, cat: habit.categoryKey, done: Boolean(habit.slots[remindSlot({ cat: habit.categoryKey, day: iso })]) }))
-    .sort((a, b) => (habitTime(a.habit) || '99').localeCompare(habitTime(b.habit) || '99'));
+    .map((habit) => {
+      const slot = remindSlot({ cat: habit.categoryKey, day: iso });
+      const times = habitTimes(habit);
+      const done = habitDoneTimes(habit, slot);
+      // urut menurut jam berikutnya yang belum dicentang
+      return { habit, cat: habit.categoryKey, slot, done: Boolean(habit.slots[slot]), next: times.find((t) => !done.includes(t)) || times[0] || '' };
+    })
+    .sort((a, b) => (a.next || '99').localeCompare(b.next || '99'));
   return {
     due: list.filter((x) => habitDueOn(x.habit, x.cat, iso)),
     other: list.filter((x) => !habitDueOn(x.habit, x.cat, iso)),
@@ -35,8 +41,8 @@ function habitsForDay(iso) {
 
 // Bentuk baris yang sama dengan kegiatan, untuk digabung di daftar "Hari ini".
 function habitDayRows(iso) {
-  return habitsForDay(iso).due.map(({ habit, cat, done }) => ({
-    src: 'kebiasaan', id: `${cat}|${habit.id}`, iso, time: habitTime(habit), title: habit.name, art: habitArt(habit.name, 'task-art'), sub: '', from: sdT(['Kebiasaan', 'Habit']), kind: 'task', done, prio: '',
+  return habitsForDay(iso).due.map(({ habit, cat, slot, done, next }) => ({
+    src: 'kebiasaan', id: `${cat}|${habit.id}`, iso, time: next, doses: habitTimes(habit).length > 1 ? { count: habitDoseCount(habit, slot), list: habitDosesHtml(habit, cat, iso, slot) } : null, title: habit.name, art: habitArt(habit.name, 'task-art'), sub: '', from: sdT(['Kebiasaan', 'Habit']), kind: 'task', done, prio: '',
   }));
 }
 
@@ -49,16 +55,16 @@ function habitTick(input) {
   const { year, monthIndex } = habitIsoParts(input.dataset.iso);
   const habit = (ensureMonth(year, monthIndex).categories[cat] || []).find((h) => h.id === id);
   if (!habit) return;
-  habit.slots[remindSlot({ cat, day: input.dataset.iso })] = input.checked;
+  const { habitTick: key, time = '' } = input.dataset;
+  habitSetDone(habit, remindSlot({ cat, day: input.dataset.iso }), input.checked, time);
   saveState();
-  const key = input.dataset.habitTick;
   renderShell();
   // halaman digambar ulang: kembalikan fokus supaya pengguna keyboard tidak terlempar ke atas
-  [...dom.content.querySelectorAll('[data-habit-tick]')].find((el) => el.dataset.habitTick === key)?.focus({ preventScroll: true });
+  [...dom.content.querySelectorAll('[data-habit-tick]')].find((el) => el.dataset.habitTick === key && (el.dataset.time || '') === time)?.focus({ preventScroll: true });
 }
 
 function habitScheduleText(habit, cat) {
-  const time = habitTime(habit);
+  const time = habitTimesRead(habitTimes(habit));
   if (cat === 'daily') return time || sdT(['Belum ada jam', 'No time set']);
   const day = habitDay(habit, cat);
   const when = habitIsWeekly(cat)
@@ -67,15 +73,17 @@ function habitScheduleText(habit, cat) {
   return time ? `${when}, ${time}` : when;
 }
 
-function habitTodayRowHtml({ habit, cat, done }, iso, index) {
+function habitTodayRowHtml({ habit, cat, slot, done }, iso, index) {
   const name = escapeHtml(habit.name);
-  return `<li class="habit-today-row tone-${HABIT_ROW_TONES[index % HABIT_ROW_TONES.length]}${done ? ' done' : ''}">
-      <label>
-        <input class="habit-today-check" type="checkbox" ${habitTickAttr(cat, habit.id, iso)} ${done ? 'checked' : ''} />
-        ${habitArt(habit.name, 'habit-art')}
-        <span><b>${name}</b><small>${escapeHtml(habitScheduleText(habit, cat))}</small></span>
-      </label>
+  const many = habitTimes(habit).length > 1;
+  const body = `${habitArt(habit.name, 'habit-art')}
+        <span><b>${name}</b><small>${escapeHtml(habitScheduleText(habit, cat))}</small></span>`;
+  return `<li class="habit-today-row tone-${HABIT_ROW_TONES[index % HABIT_ROW_TONES.length]}${done ? ' done' : ''}${many ? ' has-doses' : ''}">
+      ${many
+        ? `<div class="habit-today-main">${habitDoseCount(habit, slot)}${body}</div>`
+        : `<label class="habit-today-main"><input class="habit-today-check" type="checkbox" ${habitTickAttr(cat, habit.id, iso)} ${done ? 'checked' : ''} />${body}</label>`}
       <button type="button" class="habit-edit-btn" data-action="edit-habit" data-category="${cat}" data-habit-id="${escapeHtml(habit.id)}" aria-label="${sdT(['Ubah', 'Edit'])}: ${name}">${uiIcon('edit')}</button>
+      ${many ? habitDosesHtml(habit, cat, iso, slot) : ''}
     </li>`;
 }
 
@@ -144,10 +152,8 @@ function habitEditDialog() {
     <form class="doc-modal habit-edit-modal" id="habitEditForm" data-habit-edit="keep" tabindex="-1">
       <div class="doc-modal-head"><b id="habitEditTitle">${sdT(['Ubah kebiasaan', 'Edit habit'])}</b><button type="button" class="icon-action habit-edit-close" data-habit-edit="close" aria-label="${sdT(['Tutup', 'Close'])}">${uiIcon('close')}</button></div>
       <label class="doc-field"><span>${sdT(['Nama', 'Name'])}</span><input name="name" type="text" maxlength="80" value="${escapeHtml(habit.name)}" autocomplete="off" required /></label>
-      <div class="habit-time-pair">
-        ${cat === 'daily' ? '' : `<label class="doc-field"><span>${habitDayLabel(cat)}</span><select name="day">${habitDayOptions(cat, habit.day === undefined ? habitTodayFor(cat) : habitDay(habit, cat))}</select></label>`}
-        <label class="doc-field"><span>${sdT(['Jam', 'Time'])}</span><input name="time" type="time" value="${habitTime(habit)}" required /></label>
-      </div>
+      ${cat === 'daily' ? '' : `<label class="doc-field"><span>${habitDayLabel(cat)}</span><select name="day">${habitDayOptions(cat, habit.day === undefined ? habitTodayFor(cat) : habitDay(habit, cat))}</select></label>`}
+      ${habitTimesField(habitTimes(habit))}
       <label class="doc-field"><span>${sdT(['Poin (1–100)', 'Points (1–100)'])}</span><input name="points" type="number" min="1" max="100" step="1" inputmode="numeric" value="${habitPoints(habit, cat)}" /><small>${sdT(['Makin besar poinnya, makin besar pengaruhnya ke persentase.', 'More points means a bigger effect on the percentage.'])}</small></label>
       <button type="submit" class="primary-button">${sdT(['Simpan', 'Save'])}</button>
       <div class="habit-edit-more">
@@ -162,7 +168,10 @@ function saveHabitEdit(form) {
   const habit = habitEdit && findHabit(habitEdit.category, habitEdit.id);
   const data = new FormData(form);
   const name = String(data.get('name') || '').trim();
-  if (!habit || !name || !setHabitTime(habit, data.get('time'), data.get('day'))) return;
+  const { year, monthIndex } = habitPeriod();
+  const today = taskTodayIso();
+  const slot = today.startsWith(`${year}-${String(monthIndex + 1).padStart(2, '0')}-`) ? remindSlot({ cat: habitEdit?.category, day: today }) : -1;
+  if (!habit || !name || !setHabitTimes(habit, data.getAll('time'), data.get('day'), slot)) return;
   habit.name = name.slice(0, 80);
   habit.points = normalizeHabitPoints(data.get('points')) || habit.points;
   saveState();

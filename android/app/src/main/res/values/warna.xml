@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Salinan token di public/theme.css -->
+<resources>
+    <bool name="gelap">false</bool>
+    <color name="latar">#FAF6ED</color>
+    <color name="kartu">#FFFCF7</color>
+    <color name="baris">#F7F0E5</color>
+    <color name="tombol">#FFFFFF</color>
+    <color name="teks">#33241C</color>
+    <color name="teks_pudar">#735E4E</color>
+    <color name="garis">#DAC7B1</color>
+    <color name="hijau">#47785A</color>
+    <color name="hijau_muda">#E4F2E6</color>
+    <color name="di_atas_hijau">#FFFFFF</color>
+    <color name="alas_gambar">#FFFFFF</color>
+    <color name="ikon_latar">#FAF6ED</color>
+</resources>

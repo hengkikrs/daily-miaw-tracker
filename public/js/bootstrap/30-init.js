@@ -20,6 +20,7 @@ async function init() {
   remindInit(); // pengingat kebiasaan (lihat js/modules/reminders.js)
   // Tutorial pop-up: muncul sekali per akun (lihat js/modules/onboarding.js)
   maybeStartOnboarding();
+  nativeInit(); // alarm di aplikasi Android (lihat js/modules/android-app.js)
 }
 
 /* ============ MODUL LAPORAN (laporan lintas modul: preview + PDF + DOC + AI) ============ */

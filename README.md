@@ -43,6 +43,7 @@ public/
     |-- modules/        # habit-analytics, habit-legacy, daily-tasks, schedule, tasks, goals,
     |                   # projects, notes, documents, progress, dashboard, miawai, laporan-export,
     |                   # reminders (jam kebiasaan & pengingat di HP)
+    |                   # habit-times (beberapa jam sehari), android-app (alarm di aplikasi Android)
     |-- events/         # 20-bind-events (delegasi event global)
     `-- bootstrap/      # 30-init (dipanggil paling akhir)
 ```

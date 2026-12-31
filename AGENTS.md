@@ -25,6 +25,7 @@ public/      index.html, app.js, styles.css, theme.css, css/*, art/*, runtime-co
              sw.js (service worker pengingat), manifest.webmanifest, icons/*
 api/         lookup-user.js, miawai-chat.js, push.js, schedule-deletion.js
 cloudflare/  miawai-worker.js, pengingat-worker.js (+ schema D1 & konfigurasi)
+android/     aplikasi Android dengan jendela alarm (lihat docs/modules/android.md)
 scripts/     write-config.js, build-vercel-static.js, sync-vercel-env.js
 scripts/dev/ check-syntax.js, gen-symbol-index.js   (validator, bukan bagian build)
 docs/        overview, architecture, navigation, storage, auth, symbol-index, modules/*, decisions/*
@@ -41,7 +42,7 @@ Struktur `public/js/**` yang direncanakan + pemetaan LOC: `docs/architecture.md`
 
 ## Storage & sinkronisasi
 - Semua akses lewat `scopedKey()` → kunci data jadi `<key>:<user-id>` saat login.
-- Kunci: `miaw-tracker.state.v1` (state inti + sub-store dokumen; sub-store keuangan lama `transactions/accounts/budgets/savings/savingsTx/repHist` tidak dipakai lagi tetapi **jangan dihapus** tanpa persetujuan), `jadwal.v1`, `tasks.v1`, `goals.v1`, `proj-tracker.projects.v1`, `notes.v1`, `daily-tasks.v1` (+`.log`), `selfdev.v1` (lembar metode), `pomodoro.v1` (timer berjalan, tidak disinkronkan), `reminders.v1` (pengingat menyala di perangkat ini, tidak disinkronkan), `theme`, `auth-session.v1`, `client-id`, `oauth-verifier.v1`, `username-map.v1`.
+- Kunci: `miaw-tracker.state.v1` (state inti + sub-store dokumen; sub-store keuangan lama `transactions/accounts/budgets/savings/savingsTx/repHist` tidak dipakai lagi tetapi **jangan dihapus** tanpa persetujuan), `jadwal.v1`, `tasks.v1`, `goals.v1`, `proj-tracker.projects.v1`, `notes.v1`, `daily-tasks.v1` (+`.log`), `selfdev.v1` (lembar metode), `pomodoro.v1` (timer berjalan, tidak disinkronkan), `reminders.v1` (pengingat menyala di perangkat ini, tidak disinkronkan), `alarm-asked.v1` (ajakan alarm di aplikasi Android, tidak disinkronkan), `theme`, `auth-session.v1`, `client-id`, `oauth-verifier.v1`, `username-map.v1`.
 - Remote: `queueRemoteSave` (debounce **150 ms**) → `syncWithRemote` → cek versi server → gabungkan per item (`syncMerge`, `js/core/05c-sync-merge.js`) → `saveRemoteState` (POST `?on_conflict=client_id`). **Jangan mengirim snapshot tanpa memeriksa versi server lebih dulu.** Detail: `docs/storage.md`.
 
 ## Auth

@@ -98,7 +98,9 @@ Classic script berurutan + **buka pembungkus IIFE**; potong berdasarkan section 
 | `js/modules/self-dev.js` | 1258 | Tab Pengembangan Diri: lembar, alat, timer, penerapan hasil |
 | `js/modules/tab-help.js` | 60 | Penjelasan singkat tiap tab (tombol ?) |
 | `js/modules/backup.js` | 74 | Cadangan data: unduh & pulihkan |
-| `js/modules/reminders.js` | 627 | Jam kebiasaan & pengingat di HP |
+| `js/modules/habit-times.js` | 184 | Beberapa jam sehari untuk satu kebiasaan |
+| `js/modules/reminders.js` | 611 | Jam kebiasaan & pengingat di HP |
+| `js/modules/android-app.js` | 309 | Sambungan ke aplikasi Android (folder `android/`) |
 | `sw.js` | 150 | Service worker notifikasi (di luar urutan `<script>`) |
 | `js/events/20-bind-events.js` | 470 | `bindEvents` |
 | `js/bootstrap/30-init.js` | 27 | `init` |

@@ -6,7 +6,8 @@ Tiap kebiasaan punya jam. Saat jamnya tiba, notifikasi muncul di HP walau aplika
 ## Main files
 | File | Isi |
 |---|---|
-| `public/js/modules/reminders.js` | jam kebiasaan (form, dialog, daftar yang belum punya jam), panel pengingat, kirim jadwal, terapkan centang |
+| `public/js/modules/habit-times.js` | beberapa jam per kebiasaan: kolom jam di form, isi otomatis, centang per jam |
+| `public/js/modules/reminders.js` | jam kebiasaan (daftar yang belum punya jam), panel pengingat, kirim jadwal, terapkan centang |
 | `public/sw.js` | service worker: tampilkan notifikasi, tombol Selesai, antrean saat internet putus. Tidak menyimpan halaman (tanpa cache) |
 | `public/manifest.webmanifest`, `public/icons/` | supaya bisa dipasang di layar HP (wajib untuk iPhone) |
 | `api/push.js` | jembatan: memeriksa login Supabase, meneruskan ke Worker dengan token OIDC Vercel |
@@ -20,6 +21,9 @@ Tiap kebiasaan punya jam. Saat jamnya tiba, notifikasi muncul di HP walau aplika
 4. Aplikasi mengambil `checks` saat dibuka atau kembali terlihat (`remindPull`), mencentang lewat `saveState()` biasa, dan baru meminta server menghapusnya (`ack`) setelah data utama tersimpan.
 
 ## Bentuk data
+- `habit.times` = `["05:30", "07:30", …]` bila kebiasaan punya beberapa jam sehari (urut, paling banyak 18). `habit.time` selalu jam pertamanya, jadi versi lama aplikasi tetap berjalan.
+- `habit.ticks` = `{ "<slot>|JJ:MM": true }`, jam yang sudah dicentang selama harinya belum lengkap. Begitu lengkap, `slots[slot]` menjadi `true` dan catatannya dibuang (`normalizeHabitTimes`). Ubah centang hanya lewat `habitSetDone()`.
+- Di jadwal yang dikirim ke server, tiap jam menjadi satu baris dengan id `<id>@JJ:MM` (`remindPlanRows`), sehingga punya notifikasi dan centang sendiri.
 - `habit.time` = `"JJ:MM"`, `habit.day` = 0–6 (0 = Minggu) untuk mingguan, 1–31 untuk bulanan. Harian tidak memakai `day`. Keduanya tambahan, kebiasaan lama tanpa jam tetap sah tetapi tidak diingatkan.
 - `state.remindOn` = ada perangkat yang memakai pengingat, jadi perangkat lain ikut mengirim perubahan jadwal.
 - `monthData.emptied` = bulan sengaja dikosongkan (beda dengan bulan baru yang belum diisi).
@@ -30,6 +34,8 @@ Tiap kebiasaan punya jam. Saat jamnya tiba, notifikasi muncul di HP walau aplika
 - Tanggal 29–31 di bulan pendek jatuh pada hari terakhir.
 - Bulan baru yang belum diisi memakai daftar bulan terakhir. Centang pertamanya menyalin seluruh daftar ke bulan itu (`habitFillFromPrev`).
 - Yang sudah dicentang tidak diingatkan. Pengingat yang terlambat lebih dari 3 jam dilewati.
+
+Jendela alarm di aplikasi Android memakai jadwal yang sama: `docs/modules/android.md`.
 
 ## Known risks
 - **iPhone:** butuh iOS 16.4+ dan aplikasi dipasang di Layar Utama. Safari tidak menampilkan tombol di notifikasi web, jadi notifikasinya diketuk lalu muncul layar satu ketukan (`remindShowOpened`).

@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "id.my.daily_miaw_tracker",
+      "sha256_cert_fingerprints": ["87:4F:A1:D4:E0:AC:CE:0D:59:84:CB:1B:7C:CC:86:71:CF:E6:3B:00:0A:70:FA:13:08:86:BF:8E:71:F4:1B:27"]
+    }
+  }
+]

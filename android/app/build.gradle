@@ -1,0 +1,47 @@
+plugins { id 'com.android.application' }
+
+// Kunci tanda tangan tidak pernah disimpan di repo. Isi lewat variabel lingkungan
+// MIAW_KEYSTORE (alamat berkas) dan MIAW_KEYSTORE_PASS. Lihat docs/modules/android.md.
+def kunci = System.getenv('MIAW_KEYSTORE')
+
+android {
+    namespace 'id.my.daily_miaw_tracker'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+
+    defaultConfig {
+        applicationId 'id.my.daily_miaw_tracker'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        buildConfigField 'String', 'SITUS', '"https://daily-miaw-tracker.my.id/"'
+    }
+    signingConfigs {
+        if (kunci) {
+            rilis {
+                storeFile file(kunci)
+                storePassword System.getenv('MIAW_KEYSTORE_PASS')
+                keyAlias 'miaw'
+                keyPassword System.getenv('MIAW_KEYSTORE_PASS')
+            }
+        }
+    }
+    buildTypes {
+        // untuk mencoba di emulator: membuka server di komputer yang sama
+        debug { buildConfigField 'String', 'SITUS', '"http://10.0.2.2:4001/"' }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (kunci) signingConfig signingConfigs.rilis
+        }
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    dependenciesInfo { includeInApk false }
+    lint { abortOnError true }
+}

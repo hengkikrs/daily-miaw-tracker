@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kanal_alarm">Habit alarm</string>
+    <string name="kanal_senyap">Not ticked yet</string>
+    <string name="contoh">Sample: drink water</string>
+    <string name="beberapa">Time for %1$d habits</string>
+    <string name="waktunya">It is time, %1$s</string>
+    <string name="belum">Not ticked yet, %1$s</string>
+    <string name="selesai">Done</string>
+    <string name="selesai_semua">All done</string>
+    <string name="tercatat">Recorded</string>
+    <string name="tunda">In 10 minutes</string>
+    <string name="tutup">Close</string>
+    <string name="centang">Mark as done: %1$s</string>
+    <string name="tanpa_internet">The page could not be opened</string>
+    <string name="tanpa_internet_isi">Check your internet, then try again. Alarms you already set will still ring.</string>
+    <string name="coba_lagi">Try again</string>
+    <string name="tersimpan">File saved.</string>
+    <string name="gagal_simpan">The file could not be saved. Try another folder.</string>
+    <string name="tidak_bisa_dibuka">No app on this phone can open it.</string>
+</resources>

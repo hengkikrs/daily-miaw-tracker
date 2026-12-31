@@ -29,6 +29,7 @@ scopedKey(key) = authSession?.user?.id ? `${key}:${authSession.user.id}` : key
 | `miaw-tracker.selfdev.v1` | lembar metode Pengembangan Diri: `{ id, method, title, data, done, createdAt, updated }` | Self Dev |
 | `miaw-tracker.pomodoro.v1` | timer Pomodoro yang sedang berjalan; hanya di perangkat ini, tidak ikut sinkron | Self Dev |
 | `miaw-tracker.reminders.v1` | perangkat ini menyalakan pengingat; hanya di perangkat ini, tidak ikut sinkron | Reminders |
+| `miaw-tracker.alarm-asked.v1` | ajakan menyalakan alarm sudah pernah tampil di aplikasi Android ini; tidak ikut sinkron | Android |
 | `miaw-tracker.sync-base.v1` (+`.rev`) | catatan versi server terakhir, untuk menggabungkan data antar perangkat | core/sync-merge |
 | `miaw-tracker.theme` | tema terang/gelap (**tidak** di-scope) | core/theme |
 | `miaw-tracker.auth-session.v1` | sesi Supabase (**tidak** di-scope) | auth/session |
@@ -46,7 +47,7 @@ scopedKey(key) = authSession?.user?.id ? `${key}:${authSession.user.id}` : key
 - `applyStoresPayload(stores)` (L483): menulis balik store-store tersebut via `scopedKey`.
 - Store terpisah per modul: `loadDailyTasks/saveDailyTasks`, `loadJadwalEvents/saveJadwalEvents`, `loadTasks/saveTasks`, `loadGoals/saveGoals`, `loadProjects/saveProjects`, `loadNotes/saveNotes`.
 - `state.helpClosed` (daftar tab yang penjelasannya sudah ditutup) dan `state.hideStart` (kartu "Mulai dari sini" disembunyikan) serta `state.dashMore` (statistik Beranda dibuka) hidup di `state` inti.
-- Kebiasaan punya `time` dan `day`, dan `state.remindOn` menandai pengingat dipakai (lihat `docs/modules/reminders.md`).
+- Kebiasaan punya `time`, `day`, serta `times` dan `ticks` bila jamnya lebih dari satu, dan `state.remindOn` menandai pengingat dipakai (lihat `docs/modules/reminders.md`).
 - Dokumen (`ensureDocStore`) tidak memakai kunci sendiri: sub-store-nya hidup di dalam `state` lalu ikut `saveState()`.
 - Data keuangan lama (`state.transactions`, `state.accounts`, `state.budgets`, `state.savings`, `state.savingsTx`, `state.repHist`, `goal.savingsId`) tidak dibaca lagi sejak ui150, tetapi tetap ikut tersimpan & tersinkron. Menghapusnya perlu persetujuan pemilik.
 

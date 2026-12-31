@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Miaw Tracker</string>
+    <string name="kanal_alarm">Alarm kebiasaan</string>
+    <string name="kanal_senyap">Belum dicentang</string>
+    <string name="contoh">Contoh: minum air</string>
+    <string name="beberapa">Waktunya %1$d kebiasaan</string>
+    <string name="waktunya">Waktunya, %1$s</string>
+    <string name="belum">Belum dicentang, %1$s</string>
+    <string name="selesai">Selesai</string>
+    <string name="selesai_semua">Selesai semua</string>
+    <string name="tercatat">Tercatat</string>
+    <string name="tunda">10 menit lagi</string>
+    <string name="tutup">Tutup</string>
+    <string name="centang">Tandai selesai: %1$s</string>
+    <string name="pola_tanggal" translatable="false">EEEE, d MMMM</string>
+    <string name="tanpa_internet">Halaman belum bisa dibuka</string>
+    <string name="tanpa_internet_isi">Periksa internet HP kamu, lalu coba lagi. Alarm yang sudah diatur tetap berbunyi.</string>
+    <string name="coba_lagi">Coba lagi</string>
+    <string name="tersimpan">Berkas tersimpan.</string>
+    <string name="gagal_simpan">Berkas tidak bisa disimpan. Coba pilih folder lain.</string>
+    <string name="tidak_bisa_dibuka">Tidak ada aplikasi di HP ini yang bisa membukanya.</string>
+</resources>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wadah"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:id="@+id/tanpa_internet"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/latar"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="28dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="88dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/kucing" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:text="@string/tanpa_internet"
+            android:textColor="@color/teks"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="@string/tanpa_internet_isi"
+            android:textColor="@color/teks_pudar"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/coba_lagi"
+            style="@style/Tombol"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/tombol_hijau"
+            android:paddingStart="28dp"
+            android:paddingEnd="28dp"
+            android:text="@string/coba_lagi"
+            android:textColor="@color/di_atas_hijau" />
+    </LinearLayout>
+</FrameLayout>

@@ -15,8 +15,9 @@
 .habit-today h3 { margin: 6px 0 0; font-size: var(--fs-base); }
 .habit-today-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .habit-today-row { display: flex; align-items: stretch; min-width: 0; border-radius: 16px 19px 15px 20px; background: var(--t); }
-.habit-today-row label { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 62px; padding: 8px 4px 8px 14px; cursor: pointer; }
-.habit-today-row label > span { min-width: 0; }
+.habit-today-main { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 62px; padding: 8px 4px 8px 14px; }
+label.habit-today-main { cursor: pointer; }
+.habit-today-main > span:last-child { min-width: 0; }
 .habit-today-row b { display: block; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
 .habit-today-row small { color: var(--text); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .habit-today-row .habit-art { flex: none; width: 30px; height: 30px; }
@@ -82,7 +83,6 @@
 .habit-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
 .habit-form > label { flex: 0 1 190px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .habit-form > .habit-name-field { flex: 1 1 240px; }
-.habit-form > .habit-time-field { flex: 0 1 138px; }
 .habit-form > .habit-day-field { flex: 0 1 132px; }
 .habit-form > [hidden] { display: none; }
 .habit-copy-panel { flex: 1 0 100%; }
@@ -180,6 +180,7 @@
 .remind-panel details { grid-column: 1 / -1; font-size: var(--fs-sm); }
 .remind-panel summary { width: fit-content; padding: 4px 0; color: var(--muted); cursor: pointer; }
 .remind-panel details p { margin-top: 6px; }
+.remind-panel details ol { margin-top: 8px; }
 
 .habit-times { border-color: var(--p-butter-line); background: var(--p-butter); }
 .habit-times ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 8px; width: 100%; margin: 0; padding: 0; list-style: none; }
@@ -197,7 +198,6 @@
 .habit-edit-modal small { color: var(--muted); }
 .habit-edit-more { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
 .habit-edit-more button { flex: 1 1 140px; min-height: 46px; }
-.habit-time-pair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; }
 .remind-sheet { z-index: 90; }
 .remind-sheet .doc-modal { width: min(100%, 360px); justify-items: center; gap: 10px; padding: 26px 22px 22px; text-align: center; }
 .remind-sheet .habit-art { width: 64px; height: 64px; }
@@ -223,8 +223,7 @@
   .habit-form > label,
   .habit-form > button { flex: 1 1 100%; }
   .habit-form > .habit-often-field,
-  .habit-form > .habit-day-field,
-  .habit-form > .habit-time-field { flex: 1 1 40%; }
+  .habit-form > .habit-day-field { flex: 1 1 40%; }
   .habit-today { padding: 16px; }
   .habit-tools { padding: 16px; }
   .habit-tools > button { flex: 1 1 100%; justify-content: center; }
@@ -245,3 +244,62 @@
 
 /* Layar sentuh: sasaran ketuk jam lebih tinggi */
 @media (pointer: coarse) { .habit-time { min-height: 36px; } }
+
+/* ---------- Beberapa jam dalam sehari ---------- */
+.habit-today-row.has-doses { flex-wrap: wrap; }
+.habit-today-row.has-doses .habit-doses { flex: 1 0 100%; padding: 0 12px 12px; }
+.task-row.has-doses { flex-wrap: wrap; cursor: default; }
+.task-row.has-doses .task-main { flex: 1 1 0; }
+.task-row.has-doses .habit-doses { flex: 1 0 100%; padding-left: 14px; }
+.dose-count { flex: none; display: inline-grid; place-items: center; min-width: 38px; height: 32px; padding: 0 7px; border-radius: 99px; background: var(--panel-raised); box-shadow: inset 0 0 0 2px var(--line-strong); color: var(--text); font-size: var(--fs-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
+.dose-count.is-full { background: var(--teal-strong); box-shadow: none; color: var(--on-accent); }
+.dose-count .ui-ico { width: 18px; height: 18px; }
+.habit-doses { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 7px; }
+.habit-dose { position: relative; display: block; cursor: pointer; }
+.habit-dose input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.habit-dose span { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; border: 1.5px solid var(--line-strong); border-radius: 12px; background: var(--panel-raised); color: var(--text); font-size: var(--fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.habit-dose .ui-ico { display: none; width: 15px; height: 15px; stroke-width: 3; }
+.habit-dose input:checked + span { border-color: var(--teal-strong); background: var(--teal-strong); color: var(--on-accent); }
+.habit-dose input:checked + span .ui-ico { display: block; }
+.habit-dose input:hover + span { border-color: var(--teal-strong); }
+.habit-dose input:focus-visible + span { box-shadow: var(--focus); }
+
+.habit-times-field { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.habit-times-field legend { padding: 0; margin-bottom: 6px; color: var(--text); font-size: var(--fs-sm); font-weight: 600; }
+.habit-edit-modal .habit-times-field legend { color: var(--muted); font-size: var(--fs-xs); font-weight: 650; }
+.habit-form > .habit-times-field { flex: 1 1 100%; }
+.habit-times-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 8px; }
+.habit-time-one { display: flex; min-width: 0; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--panel-raised); }
+.habit-time-one:focus-within { box-shadow: var(--focus); }
+.habit-time-one input[name="time"] { flex: 1; width: 100%; min-width: 0; min-height: 44px; padding: 0 4px 0 12px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: var(--fs-md); font-weight: 600; box-shadow: none; }
+.habit-time-one input[name="time"]:focus { outline: none; }
+.habit-time-one input::-webkit-calendar-picker-indicator { width: 16px; margin: 0; padding: 0; }
+.habit-edit-modal .habit-time-one input[name="time"] { padding-left: 10px; font-size: var(--fs-sm); }
+.habit-time-one button { flex: none; display: grid; place-items: center; width: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--muted); cursor: pointer; }
+.habit-time-one button:hover { color: var(--danger); }
+.habit-time-one button .ui-ico { width: 16px; height: 16px; }
+.habit-time-add { display: inline-flex; align-items: center; justify-self: start; gap: 7px; min-height: 44px; padding: 0 14px; border: 1.5px dashed var(--line-strong); border-radius: 12px; background: transparent; color: var(--text); font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.habit-time-add:hover { border-color: var(--teal-strong); }
+.habit-time-add .ui-ico { width: 17px; height: 17px; }
+.habit-times-fill { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.habit-times-fill label { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-size: var(--fs-sm); font-weight: 600; }
+.habit-times-fill select,
+.habit-times-fill input { width: auto; min-height: 44px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--panel-raised); color: var(--text); font: inherit; font-size: var(--fs-sm); font-weight: 600; }
+@media (max-width: 420px) { .habit-times-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Alarm di aplikasi Android ---------- */
+.remind-panel a.primary-button,
+.remind-sheet a.primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; text-decoration: none; }
+.remind-sheet a.primary-button { width: 100%; }
+.alarm-permits { display: grid; gap: 8px; width: 100%; margin: 0; padding: 0; list-style: none; text-align: left; }
+.alarm-permits li { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--p-butter); }
+.alarm-permits li > span { flex: 1; min-width: 0; }
+.alarm-permits b { display: block; color: var(--text); font-weight: 600; }
+.alarm-permits small { display: block; margin-top: 2px; color: var(--muted); font-size: var(--fs-sm); line-height: 1.4; }
+.alarm-permits .primary-button,
+.remind-panel:not(.is-on) .alarm-permits .primary-button { flex: none; width: auto; min-height: 44px; padding: 0 16px; }
+.remind-sheet details { width: 100%; text-align: left; font-size: var(--fs-sm); }
+.remind-sheet details p { margin: 6px 0 10px; }
+.remind-sheet summary { padding: 6px 0; color: var(--muted); cursor: pointer; }
+.alarm-cat { height: 74px; margin-bottom: -4px; }
+.alarm-cat .art { width: auto; height: 100%; }
