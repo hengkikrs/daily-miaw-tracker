@@ -5,6 +5,7 @@
   "name": "miaw-pengingat",
   "main": "pengingat-worker.js",
   "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
   "triggers": { "crons": ["* * * * *"] },
-  "d1_databases": [{ "binding": "DB", "database_name": "miaw-pengingat", "database_id": "DIISI_SAAT_DIPASANG" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "miaw-pengingat", "database_id": "cb568f73-a0bb-4dc2-b018-93463a209a76" }]
 }
