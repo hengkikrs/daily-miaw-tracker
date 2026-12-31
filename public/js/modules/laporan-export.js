@@ -292,7 +292,7 @@ async function lapRunAi() {
         ? 'Server AI melebihi batas waktu (data terlalu besar). Coba lagi sebentar lagi.'
         : code === 'too_many_requests'
           ? 'Terlalu banyak permintaan ke AI. Tunggu 1 menit lalu coba lagi.'
-          : code || 'Analisis AI gagal dibuat. Coba lagi.';
+          : code === 'upstream_error' ? 'MiawAI sedang penuh. Coba lagi sebentar lagi.' : code || 'Analisis AI gagal dibuat. Coba lagi.';
       lapNotice = friendly;
     } else {
       lapAiText = String(data.reply);

@@ -44,7 +44,7 @@ Helper validasi password (murni, tanpa state): `evaluatePassword` (L1136), `allP
 | Endpoint | Fungsi |
 |---|---|
 | `api/lookup-user.js` | `GET /api/lookup-user?u=<username>` → `{email}`; rate-limited; service key tidak pernah ke browser |
-| `api/miawai-chat.js` | Proxy chat AI (whitelist model; system prompt scope tracker) |
+| `api/miawai-chat.js` | Proxy chat AI (whitelist model; system prompt scope tracker) → Worker `cloudflare/miawai-worker.js` |
 | `api/schedule-deletion.js` | `POST {userId}` menandai `deletion_requested_at`; purge akun kedaluwarsa (24 jam) via admin delete |
 
 ## Aturan refactor

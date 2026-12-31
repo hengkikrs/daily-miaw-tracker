@@ -434,10 +434,9 @@ function renderHabitsTab(year, monthIndex) {
 
 /* ============ MODUL MiawAI (asisten seputar website, Habit & Goals) ============ */
 const MIAW_MODELS = [
-  // Harus sama dengan MODELS di api/miawai-chat.js (semuanya paket gratis).
+  // Harus sama dengan MODELS di api/miawai-chat.js (semuanya gratis).
   { id: 'gemma-4-26b', label: 'Gemma 4' },
   { id: 'glm-4.7-flash', label: 'GLM 4.7 Flash' },
-  { id: 'qwen3.7-flash', label: 'Qwen 3.7 Flash' },
 ];
 const MIAW_FILE_MAX = 60000; // chars per file sent to model
 let miawModel = 'gemma-4-26b';

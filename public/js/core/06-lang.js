@@ -96,6 +96,7 @@ function dictEn() {
 
 // Aturan pola untuk teks dinamis (angka + satuan). Dipakai SETELAH lapis kata.
 const I18N_RULES = [
+  [/^⚠️ (.+)$/, (m) => `⚠️ ${translateString(m[1])}`],
   [/^Masukkan kode OTP yang dikirim ke (.+)\.$/i, 'Enter the OTP code sent to $1.'],
   [/^Kode belum masuk\? Tunggu (\d+) detik untuk kirim ulang\.$/i,
     (m) => `Code not received yet? Wait ${m[1]} second${m[1] === '1' ? '' : 's'} to resend.`],

@@ -2256,5 +2256,13 @@
   "goal": "Goal:",
   "waktu_fokus": "Waktu fokus",
   "centang_terisi": "Centang terisi",
-  "kebiasaan_paling_konsisten": "Kebiasaan paling konsisten"
+  "kebiasaan_paling_konsisten": "Kebiasaan paling konsisten",
+  "miawai_kuota_harian": "Jatah AI gratis hari ini sudah habis. Coba lagi besok setelah pukul 07.00 WIB.",
+  "miawai_belum_aktif": "MiawAI belum aktif di server. Coba lagi nanti.",
+  "miawai_terlalu_banyak": "Terlalu banyak pertanyaan dalam waktu singkat. Tunggu sebentar lalu coba lagi.",
+  "miawai_tidak_tersedia": "MiawAI sedang tidak tersedia. Coba lagi.",
+  "miawai_lap_terlalu_banyak": "Terlalu banyak permintaan ke AI. Tunggu 1 menit lalu coba lagi.",
+  "miawai_lap_timeout": "Server AI melebihi batas waktu (data terlalu besar). Coba lagi sebentar lagi.",
+  "miawai_lap_gagal": "Analisis AI gagal dibuat. Coba lagi.",
+  "miawai_upstream": "MiawAI sedang penuh. Coba lagi sebentar lagi."
 }

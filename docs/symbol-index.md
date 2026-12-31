@@ -47,15 +47,15 @@
 
 `SYNC_BASE_KEY`@10 · `SYNC_REV_KEY`@11 · `SYNC_VIEW_KEYS`@13 · `syncBase`@15 · `syncRev`@16 · `syncIsObject`@18 · `syncIsFlags`@22 · `syncIsList`@28 · `syncHash`@35 · `step`@36 · `a`@37 · `b`@38 · `syncShrink`@51 · `syncEqual`@63 · `keys`@67 · `syncSameAsBase`@72 · `syncIndex`@77 · `seen`@78 · `map`@79 · `syncNewerSide`@90 · `stamp`@91 · `l`@92 · `r`@93 · `syncMergeLists`@98 · `b`@99 · `l`@100 · `r`@101 · `out`@102 · `previous`@108 · `syncMerge`@123 · `syncShared`@157 · `out`@158 · `syncSnapshot`@168 · `syncHasLocalChanges`@173 · `loadSyncBase`@179 · `dropSyncBase`@192 · `persistSyncBase`@199
 
-## public/js/core/06-lang.js (524 baris, 34 deklarasi top-level, 38 deklarasi bersarang)
+## public/js/core/06-lang.js (525 baris, 34 deklarasi top-level, 38 deklarasi bersarang)
 
-`LANG_KEY`@9 · `APP_STRINGS`@13 · `APP_LANG`@83 · `i18nApplying`@84 · `t`@86 · `row`@87 · `dictEn`@93 · `I18N_RULES`@98 · `I18N_WORDS`@194 · `escapeRx`@236 · `matchCase`@237 · `I18N_WORD_KEYS`@244 · `EN_SINGULAR`@247 · `translateWords`@258 · `s`@259 · `out`@260 · `hits`@261 · `words`@274 · `translateString`@280 · `own`@282 · `USER_TEXT_FIELDS`@290 · `USER_LABEL_FIELDS`@291 · `USER_TEXT_SKIP`@292 · `userTextCache`@293 · `userTextIndex`@295 · `keys`@296 · `raws`@297 · `dict`@299 · `index`@300 · `add`@301 · `walk`@313 · `protectUserText`@332 · `index`@333 · `text`@335 · `kept`@336 · `lead`@349 · `tail`@350 · `translateUi`@354 · `dict`@355 · `trimmed`@356 · `lead`@358 · `tail`@359 · `flat`@360 · `hit`@363 · `symMatch`@368 · `symLead`@369 · `body`@370 · `coreOut`@372 · `worded`@376 · `translateCore`@382 · `arrow`@386 · `exact`@393 · `I18N_SKIP_TAGS`@411 · `I18N_ATTRS`@412 · `i18nDone`@413 · `i18nSkipNode`@415 · `translateDom`@425 · `scope`@426 · `walker`@428 · `nodes`@429 · `node`@430 · `dict`@435 · `dateLocale`@463 · `askConfirm`@466 · `i18nObserver`@470 · `watchI18n`@474 · `pending`@476 · `flush`@477 · `applyLang`@501 · `toggleLang`@511 · `initLang`@515 · `saved`@516
+`LANG_KEY`@9 · `APP_STRINGS`@13 · `APP_LANG`@83 · `i18nApplying`@84 · `t`@86 · `row`@87 · `dictEn`@93 · `I18N_RULES`@98 · `I18N_WORDS`@195 · `escapeRx`@237 · `matchCase`@238 · `I18N_WORD_KEYS`@245 · `EN_SINGULAR`@248 · `translateWords`@259 · `s`@260 · `out`@261 · `hits`@262 · `words`@275 · `translateString`@281 · `own`@283 · `USER_TEXT_FIELDS`@291 · `USER_LABEL_FIELDS`@292 · `USER_TEXT_SKIP`@293 · `userTextCache`@294 · `userTextIndex`@296 · `keys`@297 · `raws`@298 · `dict`@300 · `index`@301 · `add`@302 · `walk`@314 · `protectUserText`@333 · `index`@334 · `text`@336 · `kept`@337 · `lead`@350 · `tail`@351 · `translateUi`@355 · `dict`@356 · `trimmed`@357 · `lead`@359 · `tail`@360 · `flat`@361 · `hit`@364 · `symMatch`@369 · `symLead`@370 · `body`@371 · `coreOut`@373 · `worded`@377 · `translateCore`@383 · `arrow`@387 · `exact`@394 · `I18N_SKIP_TAGS`@412 · `I18N_ATTRS`@413 · `i18nDone`@414 · `i18nSkipNode`@416 · `translateDom`@426 · `scope`@427 · `walker`@429 · `nodes`@430 · `node`@431 · `dict`@436 · `dateLocale`@464 · `askConfirm`@467 · `i18nObserver`@471 · `watchI18n`@475 · `pending`@477 · `flush`@478 · `applyLang`@502 · `toggleLang`@512 · `initLang`@516 · `saved`@517
 
 ## public/js/core/06-toast.js (13 baris, 1 deklarasi top-level)
 
 `showToast`@7
 
-## public/js/core/06b-i18n-dict.js (1317 baris, 1 deklarasi top-level)
+## public/js/core/06b-i18n-dict.js (1325 baris, 1 deklarasi top-level)
 
 `I18N_EN`@8
 

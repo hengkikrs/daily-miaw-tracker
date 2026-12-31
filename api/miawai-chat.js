@@ -1,16 +1,14 @@
-// MiawAI chat proxy lewat Vercel AI Gateway (jatah gratis bulanan, tanpa kartu yang ditagih).
+// MiawAI chat proxy. Model gratis dijalankan Worker Cloudflare (cloudflare/miawai-worker.js).
 // POST { model, messages:[{role,content}] } -> { reply, model }.
-// Autentikasi memakai token OIDC yang dikirim Vercel ke setiap function, jadi tidak ada kunci
-// yang perlu disimpan. AI_GATEWAY_API_KEY hanya dipakai bila diisi (misalnya di luar Vercel).
+// Bukti untuk Worker adalah token OIDC yang dikirim Vercel ke setiap function, jadi tidak ada
+// kunci yang perlu disimpan. Model di luar daftar tidak pernah diteruskan.
 
-// Hanya model yang termasuk paket gratis: https://vercel.com/ai-gateway/models?freeTier=true
 const MODELS = {
-  'gemma-4-26b': 'google/gemma-4-26b-a4b-it',
-  'glm-4.7-flash': 'zai/glm-4.7-flash',
-  'qwen3.7-flash': 'alibaba/qwen3.7-flash',
+  'gemma-4-26b': '@cf/google/gemma-4-26b-a4b-it',
+  'glm-4.7-flash': '@cf/zai-org/glm-4.7-flash',
 };
 const DEFAULT_MODEL = 'gemma-4-26b';
-const BASE = 'https://ai-gateway.vercel.sh/v1';
+const WORKER_URL = 'https://miawai.cuanchill.workers.dev';
 
 const SYSTEM_PROMPT = [
   'Kamu adalah MiawAI, asisten di dalam website Miaw Tracker (tracker kegiatan, kebiasaan, goals, dan pengembangan diri).',
@@ -28,21 +26,17 @@ function json(res, code, obj) {
 // Pesan untuk pengguna. Rincian asli hanya masuk log server.
 function upstreamError(res, status, detail) {
   console.error('miawai upstream', status, String(detail).slice(0, 500));
-  if (status === 429) return json(res, 429, { error: 'too_many_requests' });
-  if (status === 402) return json(res, 503, { error: 'Jatah AI gratis bulan ini sudah habis. MiawAI aktif lagi setelah jatahnya diperbarui.' });
-  if (status === 401 || status === 403) {
-    // Kode penyebab saja (misalnya customer_verification_required), supaya pemilik tahu apa yang diatur.
-    const code = (/"type"\s*:\s*"(\w{1,60})"/.exec(String(detail)) || [])[1] || (status === 401 ? 'no_token' : 'forbidden');
-    return json(res, 503, { error: 'MiawAI belum aktif di server. Pemilik website perlu memeriksa pengaturan AI Gateway di Vercel.', code });
-  }
+  // Jatah harian Cloudflare diperbarui pukul 00.00 UTC.
+  if (/daily_quota/.test(detail)) return json(res, 503, { error: 'Jatah AI gratis hari ini sudah habis. Coba lagi besok setelah pukul 07.00 WIB.' });
+  if (status === 401) return json(res, 503, { error: 'MiawAI belum aktif di server. Coba lagi nanti.' });
   return json(res, 502, { error: 'upstream_error' });
 }
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'method_not_allowed' });
 
-  const key = process.env.AI_GATEWAY_API_KEY || req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN;
-  if (!key) return upstreamError(res, 401, 'token AI Gateway tidak ada');
+  const token = req.headers['x-vercel-oidc-token'];
+  if (!token) return upstreamError(res, 401, 'token OIDC Vercel tidak ada');
 
   let body = '';
   req.on('data', (c) => { body += c; if (body.length > 200000) req.destroy(); });
@@ -72,23 +66,13 @@ export default async function handler(req, res) {
   globalThis.__miawRate.set(ip, hits);
 
   try {
-    const upstream = await fetch(BASE + '/chat/completions', {
+    const upstream = await fetch(WORKER_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify({
-        model: MODELS[model],
+        // Model pilihan lebih dulu, yang lain menjadi cadangan bila sedang penuh.
+        models: [MODELS[model], ...Object.values(MODELS).filter((id) => id !== MODELS[model])],
         messages: [{ role: 'system', content: SYSTEM_PROMPT }].concat(clean),
-        temperature: 0.6,
-        max_tokens: 1200,
-        reasoning: { enabled: false },
-        providerOptions: {
-          gateway: {
-            // Model gratis kadang penuh: dua model lain menjadi cadangan.
-            models: Object.keys(MODELS).filter((id) => id !== model).map((id) => MODELS[id]),
-            // Isi chat memuat data pribadi, jadi hanya penyedia yang tidak melatih model dengannya.
-            disallowPromptTraining: true,
-          },
-        },
       }),
       signal: AbortSignal.timeout(60000),
     });
@@ -96,8 +80,7 @@ export default async function handler(req, res) {
     if (!upstream.ok) return upstreamError(res, upstream.status, text);
     let data = null;
     try { data = JSON.parse(text); } catch (e) { /* ditangani di bawah */ }
-    const message = data && data.choices && data.choices[0] && data.choices[0].message;
-    const reply = String((message && message.content) || '').trim();
+    const reply = String((data && data.reply) || '').trim();
     if (!reply) return upstreamError(res, 502, 'jawaban kosong: ' + text);
     const used = Object.keys(MODELS).find((id) => MODELS[id] === data.model) || model;
     return json(res, 200, { reply, model: used });

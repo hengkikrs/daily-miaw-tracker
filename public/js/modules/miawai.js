@@ -40,7 +40,7 @@ function miawBubble(msg) {
     ? '<span class="miaw-typing"><i></i><i></i><i></i></span>'
     : (msg.role === 'user' ? escapeHtml(msg.content).replace(/\n/g, '<br/>') : miawSimpleMarkdown(msg.content));
   const avatar = msg.role === 'assistant' ? `<span class="miaw-avatar">${art('cat-peek')}</span>` : '';
-  return `<div class="miaw-msg miaw-${who}">${avatar}<div class="miaw-bubble">${files}<div class="miaw-text" data-no-i18n>${inner}</div></div></div>`;
+  return `<div class="miaw-msg miaw-${who}">${avatar}<div class="miaw-bubble">${files}<div class="miaw-text"${msg.failed && msg.role === 'assistant' ? '' : ' data-no-i18n'}>${inner}</div></div></div>`;
 }
 
 function miawSimpleMarkdown(text) {

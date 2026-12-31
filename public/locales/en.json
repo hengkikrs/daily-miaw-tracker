@@ -2256,5 +2256,13 @@
   "goal": "Goal:",
   "waktu_fokus": "Focus time",
   "centang_terisi": "Ticks made",
-  "kebiasaan_paling_konsisten": "Most consistent habits"
+  "kebiasaan_paling_konsisten": "Most consistent habits",
+  "miawai_kuota_harian": "Today's free AI allowance is used up. Try again tomorrow after 07:00 WIB (00:00 UTC).",
+  "miawai_belum_aktif": "MiawAI is not active on the server yet. Try again later.",
+  "miawai_terlalu_banyak": "Too many questions in a short time. Wait a moment and try again.",
+  "miawai_tidak_tersedia": "MiawAI is unavailable right now. Try again.",
+  "miawai_lap_terlalu_banyak": "Too many AI requests. Wait 1 minute and try again.",
+  "miawai_lap_timeout": "The AI server timed out (too much data). Try again shortly.",
+  "miawai_lap_gagal": "The AI analysis could not be created. Try again.",
+  "miawai_upstream": "MiawAI is busy right now. Try again shortly."
 }

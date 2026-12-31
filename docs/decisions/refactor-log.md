@@ -177,3 +177,9 @@ Bug yang perlu diingat:
 - `window.confirm` tidak pernah diterjemahkan karena di luar DOM. Pakai `askConfirm()`.
 - Halaman Kebiasaan memakai persentase sebulan penuh sementara Dashboard dan laporan memakai yang sudah lewat. Keduanya kini memakai `stats.pace`.
 - Laporan menulis semua status proyek selain selesai/arsip sebagai "Aktif". Sekarang memakai `PROJ_STATUS`.
+
+## ui161 — MiawAI memakai model gratis (2026-12-31)
+
+Permintaan pemilik. Kredit b.ai habis sehingga MiawAI selalu gagal. Vercel AI Gateway dicoba lebih dulu, tetapi jatah gratisnya baru bisa dipakai setelah kartu didaftarkan (`customer_verification_required`). Dipilih Cloudflare Workers AI: tanpa kartu, isi chat tidak disimpan dan tidak dipakai melatih model. Rincian: `docs/modules/miawai.md`.
+
+`BAI_API_KEY` di Vercel tidak dipakai lagi. System prompt diperbarui: bagian Finance dihapus, metode pengembangan diri ditambahkan.

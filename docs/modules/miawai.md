@@ -53,4 +53,13 @@ Chat AI: kirim prompt ke `/api/miawai-chat`, unggah berkas (maks 60k karakter pe
 Render → `renderMiawAIView`; kirim → `miawSend`; berkas → `handleMiawFiles`; konteks data user → `miawSiteContext`.
 
 ## Known risks
-Memanggil endpoint server-side `api/miawai-chat.js` (kunci b.ai tidak boleh masuk browser). Prompt sengaja dipendekkan agar tidak timeout 60s — jangan panjangkan tanpa alasan.
+Memanggil endpoint server-side `api/miawai-chat.js`. Prompt sengaja dipendekkan agar tidak timeout 60s — jangan panjangkan tanpa alasan.
+
+## Penyedia AI (ui161)
+Browser → `api/miawai-chat.js` (Vercel) → Worker `miawai` di Cloudflare → Workers AI.
+
+- Model: Gemma 4 26B (utama) dan GLM 4.7 Flash (cadangan). Daftar model ada di tiga tempat dan harus sama: `MIAW_MODELS` (`habit-analytics.js`), `MODELS` (`api/miawai-chat.js`), `MODELS` (Worker).
+- Jatah gratis: 10.000 neuron per hari untuk seluruh akun Cloudflare, diperbarui pukul 00.00 UTC. Satu tanya jawab biasa memakai sekitar 5-40 neuron.
+- Tanpa kunci rahasia: Vercel mengirim token OIDC ke setiap function, dan Worker memeriksa tanda tangan, tim, serta proyeknya. Bila nama tim atau proyek Vercel berubah, ubah `TEAM` dan `PROJECT` di Worker.
+- Pasang ulang Worker setelah mengubahnya: `npx wrangler deploy --config cloudflare/wrangler.jsonc`.
+- Model Workers AI bisa dihentikan. Periksa https://developers.cloudflare.com/workers-ai/models/ bila MiawAI berhenti menjawab.
