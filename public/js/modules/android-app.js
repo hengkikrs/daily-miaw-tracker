@@ -1,6 +1,6 @@
 // Tracker Daily — android-app
 // Sambungan ke aplikasi Android (folder android/): alarm yang muncul sebagai jendela di layar,
-// lengkap dengan tombol centang. Di dalam aplikasi tersedia window.MiawAndroid (Jembatan.java);
+// lengkap dengan tombol Mulai dan Selesai. Di dalam aplikasi tersedia window.MiawAndroid (Jembatan.java);
 // di browser modul ini hanya menampilkan cara memasangnya. Penjelasan: docs/modules/android.md.
 // Teks berpasangan [Indonesia, Inggris], dipilih lewat sdT() (self-dev.js).
 // Classic script — urutan load: lihat <script> di public/index.html.
@@ -153,7 +153,7 @@ function nativeBrandTip(brand) {
   return ['Buka info aplikasi, pilih Baterai, lalu izinkan aplikasi ini berjalan tanpa dibatasi.', 'Open app info, choose Battery, then let this app run unrestricted.'];
 }
 
-const NATIVE_INTRO = ['Saat jamnya tiba, jendela alarm muncul di layar dengan bunyi dan getar, juga saat HP terkunci. Kamu bisa langsung mencentang di jendela itu.', 'When it is time, an alarm window appears on the screen with sound and vibration, even while the phone is locked. You can tick the habit right there.'];
+const NATIVE_INTRO = ['Saat jamnya tiba, jendela alarm muncul di layar dengan bunyi dan getar, juga saat HP terkunci. Di jendela itu kamu tekan Mulai, lalu Selesai kalau sudah, supaya waktunya tercatat.', 'When it is time, an alarm window appears on the screen with sound and vibration, even while the phone is locked. In that window you press Start, then Done when you finish, so the time is recorded.'];
 
 function nativePanelHtml() {
   const status = nativeState();
@@ -229,7 +229,7 @@ function nativeInstallHtml() {
     ['Buka Miaw Tracker, masuk dengan akun yang sama, lalu ketuk Nyalakan alarm.', 'Open Miaw Tracker, sign in with the same account, then tap Turn on the alarm.'],
   ];
   return `<section class="panel remind-panel"><h2>${uiIcon('phone')} ${sdT(['Alarm yang muncul di layar', 'An alarm that appears on screen'])}</h2>
-      <p>${sdT(['Browser hanya bisa menampilkan notifikasi. Dengan aplikasi Android Miaw Tracker, jendela alarm muncul di layar dengan bunyi, getar, dan tombol centang, juga saat HP terkunci.', 'A browser can only show notifications. With the Miaw Tracker Android app, an alarm window appears on the screen with sound, vibration, and a tick button, even while the phone is locked.'])}</p>
+      <p>${sdT(['Browser hanya bisa menampilkan notifikasi. Dengan aplikasi Android Miaw Tracker, jendela alarm muncul di layar dengan bunyi, getar, serta tombol Mulai dan Selesai, juga saat HP terkunci.', 'A browser can only show notifications. With the Miaw Tracker Android app, an alarm window appears on the screen with sound, vibration, and Start and Done buttons, even while the phone is locked.'])}</p>
       <a class="primary-button" href="${ANDROID_APK}" download>${uiIcon('download')} ${sdT(['Unduh aplikasi', 'Download the app'])}</a>
       <details><summary>${sdT(['Cara memasang', 'How to install'])}</summary>
         <ol>${steps.map((step) => `<li>${sdT(step)}</li>`).join('')}</ol>

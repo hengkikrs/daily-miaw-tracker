@@ -1,5 +1,7 @@
 # Membangun dan menguji aplikasi Android. Penjelasan: docs/modules/android.md.
-#  - cabang android-*: bangun versi uji dan jalankan di emulator.
+#  1. uji: bangun aplikasinya dan jalankan di emulator.
+#  2. rilis: bangun lagi, lalu tanda tangani dengan kunci dari rahasia repo MIAW_KEYSTORE_BASE64 dan MIAW_KEYSTORE_PASS.
+# Kunci hanya dibaca oleh langkah Tanda tangani; Gradle tidak pernah melihatnya.
 # Tidak pernah berjalan untuk pull request, supaya kode orang lain tidak bisa memakai rahasia repo.
 name: Aplikasi Android
 
@@ -71,3 +73,33 @@ jobs:
           name: hasil-uji
           path: ${{ runner.temp }}/hasil
           retention-days: 7
+
+  rilis:
+    name: Tanda tangani aplikasi
+    needs: uji
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Siapkan Gradle dan Java
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gradle.zip" "https://services.gradle.org/distributions/gradle-$GRADLE-bin.zip"
+          echo "$GRADLE_SHA256  $RUNNER_TEMP/gradle.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-$GRADLE/bin" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+      - name: Bangun tanpa tanda tangan
+        working-directory: android
+        run: gradle --no-daemon assembleRelease
+      - name: Tanda tangani dan cocokkan kuncinya
+        id: tanda
+        env:
+          KUNCI: ${{ secrets.MIAW_KEYSTORE_BASE64 }}
+          SANDI: ${{ secrets.MIAW_KEYSTORE_PASS }}
+        run: bash android/uji/tanda-tangan.sh android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/siap"
+      - uses: actions/upload-artifact@v4
+        if: steps.tanda.outputs.siap == 'ya'
+        with:
+          name: miaw-tracker
+          path: ${{ runner.temp }}/siap/miaw-tracker.apk
+          retention-days: 30

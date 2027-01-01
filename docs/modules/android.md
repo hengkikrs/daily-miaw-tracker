@@ -36,7 +36,13 @@ Browser di HP tidak boleh membuka jendela di atas aplikasi lain. Aplikasi Androi
 - Sentuhan 0,7 detik pertama diabaikan, supaya ketikan di aplikasi lain tidak menekan Selesai tanpa sengaja.
 
 ## Membangun
-Butuh JDK 17+, Android SDK 35, dan Gradle 8.13+.
+**Lewat GitHub** (`.github/workflows/android.yml`): kirim perubahan ke cabang `android-*`, atau tekan Run workflow di tab Actions.
+1. `uji`: membangun aplikasinya, lalu `android/uji/jalankan.py` menjalankannya di emulator dengan situs dan akun karangan dari `android/uji/server.js`. Hasilnya ada di catatan pemeriksaan, gambarnya di berkas `hasil-uji`.
+2. `rilis`: menandatangani dengan rahasia repo `MIAW_KEYSTORE_BASE64` (isi berkas `.jks` dalam base64) dan `MIAW_KEYSTORE_PASS`, lalu mencocokkan sidik jarinya dengan `assetlinks.json`. Hasilnya berkas `miaw-tracker`. Tanpa rahasia itu, langkah ini dilewati.
+
+Sesudah dicoba di HP, taruh APK-nya di `public/unduh/miaw-tracker.apk` dan naikkan `ANDROID_APP_VERSION` dalam satu commit. Alur ini hanya boleh membaca repo dan tidak berjalan untuk pull request, supaya rahasianya tidak bisa dipakai orang lain.
+
+**Di komputer sendiri:** butuh JDK 17+, Android SDK 35, dan Gradle 8.13+.
 
 ```bash
 cd android
