@@ -1,7 +1,7 @@
 // Tracker Daily — habit-times
-// Beberapa jam dalam sehari untuk satu kebiasaan (mis. minum air 05:30, 07:30, …):
-// kolom jam di form, centang per jam, dan tulisan jadwalnya.
-// Bentuk data & aturannya: normalizeHabitTimes() di core/05-storage.js.
+// Centang satu kebiasaan per tanggal dan per jam (mis. minum air 05:30, 07:30, …), kolom jam di form,
+// dan tulisan jamnya. Pilihan hari: habit-days.js.
+// Bentuk data & aturannya: normalizeHabitTimes() dan normalizeHabitDays() di core/05-storage.js.
 // Teks berpasangan [Indonesia, Inggris], dipilih lewat sdT() (self-dev.js).
 // Classic script — urutan load: lihat <script> di public/index.html.
 'use strict';
@@ -15,54 +15,106 @@ function habitTimes(habit) {
   return habitTime(habit) ? [habit.time] : [];
 }
 
-// Jam yang sudah dicentang pada kotak tanggal/minggu itu.
-function habitDoneTimes(habit, slot) {
-  const times = habitTimes(habit);
-  return habit.slots[slot] ? times : times.filter((time) => habit.ticks?.[`${slot}|${time}`]);
+// Satu kebiasaan pada satu tanggal. slot = kotak tanggal/minggu/bulan di habit.slots.
+function habitAt(cat, iso) {
+  const { year, monthIndex, day } = habitIsoParts(iso);
+  return { cat, year, monthIndex, date: day, slot: remindSlot({ cat, day: iso }) };
 }
 
-// Satu-satunya jalan mengubah centang. time kosong = seluruh hari itu.
-function habitSetDone(habit, slot, on, time = '') {
+function habitIsDone(habit, at) {
+  return Boolean(habit.slots[at.slot] || (habit.days && habit.dates?.[at.date]));
+}
+
+// Jam yang sudah dicentang pada tanggal itu.
+function habitDoneTimes(habit, at) {
+  const times = habitTimes(habit);
+  if (habitIsDone(habit, at)) return times;
+  return times.filter((time) => (habit.days ? habit.dates?.[`${at.date}|${time}`] : habit.ticks?.[`${at.slot}|${time}`]));
+}
+
+// Satu-satunya jalan mengubah centang. time kosong = seluruh jam pada tanggal itu.
+function habitSetDone(habit, at, on, time = '') {
+  let spot = at;
+  if (habit.days) {
+    // harinya sudah diganti setelah pengingat dikirim: pakai hari pertama yang belum selesai
+    const dates = habitDates(habit, at.cat, at.slot, at.year, at.monthIndex);
+    if (!dates.length) return;
+    if (!dates.includes(at.date)) spot = { ...at, date: dates.find((date) => !habitIsDone(habit, { ...at, date })) || dates[0] };
+  }
   const times = habitTimes(habit);
   let done = on ? times : [];
   if (time && times.length > 1) {
-    const now = new Set(habitDoneTimes(habit, slot));
+    const now = new Set(habitDoneTimes(habit, spot));
     if (on) now.add(time); else now.delete(time);
     done = times.filter((t) => now.has(t));
   }
-  habitWriteDone(habit, slot, times.length > 1 ? done.length === times.length : on, done);
+  habitWriteDone(habit, spot, times.length > 1 ? done.length === times.length : on, done);
 }
 
-function habitWriteDone(habit, slot, full, done) {
-  const ticks = Object.fromEntries(Object.entries(habit.ticks || {}).filter(([key]) => !key.startsWith(`${slot}|`)));
-  if (!full) done.forEach((time) => { ticks[`${slot}|${time}`] = true; });
-  habit.slots[slot] = full;
-  if (Object.keys(ticks).length) habit.ticks = ticks;
-  else delete habit.ticks;
+function habitWriteDone(habit, at, full, done = []) {
+  const many = Boolean(habit.days);
+  const field = many ? 'dates' : 'ticks';
+  const key = String(many ? at.date : at.slot);
+  const dates = many ? habitDates(habit, at.cat, at.slot, at.year, at.monthIndex) : [];
+  const marks = { ...habit[field] };
+  // minggu yang tadinya lengkap diurai dulu per tanggal
+  if (habit.slots[at.slot]) dates.forEach((date) => { marks[date] = true; });
+  Object.keys(marks).forEach((k) => { if (k.split('|')[0] === key) delete marks[k]; });
+  if (!full) done.forEach((time) => { marks[`${key}|${time}`] = true; });
+  else if (many) marks[key] = true;
+  habit.slots[at.slot] = many ? dates.every((date) => marks[date]) : full;
+  if (habit.slots[at.slot]) dates.forEach((date) => { delete marks[date]; });
+  if (Object.keys(marks).length) habit[field] = marks;
+  else delete habit[field];
 }
 
-// Ganti daftar jam. slot = kotak hari ini (-1 bila sedang mengubah bulan lain): centangnya ikut
-// pindah bila jamnya hanya digeser. Hari lain yang belum lengkap tetap belum lengkap.
-function setHabitTimes(habit, times, day, slot = -1) {
-  const list = cleanHabitTimes(times);
-  if (!list.length) return false;
-  const old = habitTimes(habit);
-  if (old.join() !== list.join()) {
-    const done = slot >= 0 ? habitDoneTimes(habit, slot) : [];
-    const gone = old.filter((t) => !list.includes(t));
-    const fresh = list.filter((t) => !old.includes(t));
-    const moved = done.map((t) => (gone.includes(t) ? fresh[gone.indexOf(t)] : t));
-    [habit.time] = list;
-    if (list.length > 1) habit.times = list; else delete habit.times;
-    delete habit.ticks;
-    if (slot >= 0 && old.length) {
-      const kept = list.filter((t) => moved.includes(t));
-      habitWriteDone(habit, slot, kept.length === list.length, kept);
-    }
-  }
-  if (day !== null && day !== undefined && day !== '') habit.day = Number(day);
+// Ganti jam dan hari. Yang sudah lengkap tetap lengkap; centang hari ini ikut pindah bila jam atau
+// harinya hanya digeser; hari lain yang belum lengkap tetap belum lengkap.
+function setHabitWhen(habit, cat, when, year, monthIndex) {
+  const times = cleanHabitTimes(when.times);
+  const days = cleanHabitDays(when.days, cat);
+  if (!times.length || (cat !== 'daily' && !days.length)) return false;
+  const old = { ...habit, slots: [...habit.slots] };
+  const oldTimes = habitTimes(old);
+  const oldDays = cat === 'daily' ? [0] : habitDays(old, cat);
+  const shift = (from, to) => {
+    const gone = from.filter((x) => !to.includes(x));
+    const fresh = to.filter((x) => !from.includes(x));
+    return (x) => (gone.includes(x) ? fresh[gone.indexOf(x)] : x);
+  };
+  const [timeNow, dayNow] = [shift(oldTimes, times), shift(oldDays, days)];
+  const now = new Date();
+  const today = now.getFullYear() === year && now.getMonth() === monthIndex ? now.getDate() : 0;
+  const slotNow = today ? habitAt(cat, localIso(now)).slot : -1;
+
+  [habit.time] = times;
+  if (times.length > 1) habit.times = times; else delete habit.times;
+  if (days.length) [habit.day] = days;
+  if (days.length > 1) habit.days = days; else delete habit.days;
+  delete habit.ticks;
+  delete habit.dates;
+
+  old.slots.forEach((on, slot) => {
+    if (on && (slot !== slotNow || !habitDates(old, cat, slot, year, monthIndex).length)) return;
+    habit.slots[slot] = false;
+    oldDays.forEach((day) => {
+      const from = { cat, year, monthIndex, slot, date: habitDayDate(cat, day, slot, year, monthIndex) };
+      const next = cat === 'daily' ? day : dayNow(day);
+      const at = { ...from, date: next === undefined ? 0 : habitDayDate(cat, next, slot, year, monthIndex) };
+      if (!at.date || (old.days && !from.date)) return;
+      const isNow = old.days || habit.days ? at.date === today : slot === slotNow;
+      if (habitIsDone(old, from) && (!isNow || !oldTimes.length)) { habitWriteDone(habit, at, true); return; }
+      if (!isNow && oldTimes.join() !== times.join()) return;
+      const moved = habitDoneTimes(old, from).map(timeNow);
+      const kept = times.filter((t) => moved.includes(t));
+      if (kept.length) habitWriteDone(habit, at, kept.length === times.length, kept);
+    });
+  });
   return true;
 }
+
+// Jadwal yang dibawa saat kebiasaan disalin ke bulan lain.
+function habitWhen(habit) { return { times: habitTimes(habit), day: habit.day, days: habit.days }; }
 
 /* ================= Tulisan ================= */
 // "05:30" atau "05:30 +8" bila ada beberapa jam
@@ -78,13 +130,12 @@ function habitTimesRead(times) {
 }
 
 /* ================= Centang per jam ================= */
-function habitDosesHtml(habit, cat, iso, slot) {
-  const done = habitDoneTimes(habit, slot);
+function habitDosesHtml(habit, cat, iso) {
+  const done = habitDoneTimes(habit, habitAt(cat, iso));
   return `<span class="habit-doses" role="group" aria-label="${sdT(['Jam', 'Times'])}: ${escapeHtml(habit.name)}" data-no-i18n>${habitTimes(habit).map((time) => `<label class="habit-dose"><input type="checkbox" ${habitTickAttr(cat, habit.id, iso)} data-time="${time}" ${done.includes(time) ? 'checked' : ''} aria-label="${escapeHtml(habit.name)} ${time}" /><span>${uiIcon('check')}${time}</span></label>`).join('')}</span>`;
 }
 
-function habitDoseCount(habit, slot) {
-  const [done, all] = [habitDoneTimes(habit, slot).length, habitTimes(habit).length];
+function habitDoseCount(done, all) {
   return `<span class="dose-count${done === all ? ' is-full' : ''}" data-no-i18n role="img" aria-label="${sdT([`${done} dari ${all} selesai`, `${done} of ${all} done`])}">${done === all ? uiIcon('check') : `${done}/${all}`}</span>`;
 }
 

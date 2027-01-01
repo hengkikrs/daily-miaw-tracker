@@ -27,24 +27,21 @@ function habitTime(habit) {
 
 function habitIsWeekly(categoryKey) { return categoryKey === 'weekly' || categoryKey === 'specificWeekly'; }
 
-// Mingguan: 0 = Minggu … 6 = Sabtu. Bulanan: tanggal 1–31. Harian: tidak dipakai.
+// Hari pertamanya saja; daftar lengkap: habitDays() di core/05-storage.js.
 function habitDay(habit, categoryKey) {
-  const day = Number(habit.day);
-  if (habitIsWeekly(categoryKey)) return Number.isInteger(day) && day >= 0 && day <= 6 ? day : 1;
-  return Number.isInteger(day) && day >= 1 && day <= 31 ? day : 1;
+  return habitDays(habit, categoryKey)[0];
 }
 
-function weekdayName(day) {
+function weekdayName(day, length = 'long') {
   // 4 Januari 2026 hari Minggu
-  return new Date(2026, 0, 4 + day).toLocaleDateString(dateLocale(), { weekday: 'long' });
+  return new Date(2026, 0, 4 + day).toLocaleDateString(dateLocale(), { weekday: length });
 }
 
 function habitWhenText(habit, categoryKey) {
   const time = habitTimeText(habit);
   if (!time) return '';
-  if (habitIsWeekly(categoryKey)) return `${weekdayName(habitDay(habit, categoryKey))} ${time}`;
-  if (categoryKey === 'monthly') return `${sdT(['Tgl', 'Day'])} ${habitDay(habit, categoryKey)}, ${time}`;
-  return time;
+  if (categoryKey === 'daily') return time;
+  return `${habitDaysShort(habit, categoryKey)}${habitIsWeekly(categoryKey) ? '' : ','} ${time}`;
 }
 
 function habitDayOptions(categoryKey, selected) {
@@ -64,22 +61,16 @@ function habitTodayFor(categoryKey) {
 // Kolom jam (wajib) dan hari di form tambah. Hari hanya tampil untuk mingguan & bulanan.
 function habitWhenFields() {
   return `
-    <label class="habit-day-field" hidden>
-      <span></span>
-      <select name="day" disabled></select>
-    </label>
+    <fieldset class="habit-days-field" data-no-i18n hidden disabled></fieldset>
     ${habitTimesField()}`;
 }
 
 function habitFormCategory(form) {
   const categoryKey = form.elements.category.value;
-  const field = form.querySelector('.habit-day-field');
-  const select = form.elements.day;
+  const field = form.querySelector('.habit-days-field');
   field.hidden = categoryKey === 'daily';
-  select.disabled = field.hidden;
-  if (field.hidden) return;
-  field.querySelector('span').textContent = habitDayLabel(categoryKey);
-  select.innerHTML = habitDayOptions(categoryKey, habitTodayFor(categoryKey));
+  field.disabled = field.hidden;
+  field.innerHTML = field.hidden ? '' : habitDaysPicker(categoryKey, [habitTodayFor(categoryKey)]);
 }
 
 function habitTimeChip(habit, categoryKey) {
@@ -118,12 +109,13 @@ function habitTimesFormHtml(monthData, year, monthIndex) {
 
 function saveHabitTimes(form) {
   const data = new FormData(form);
+  const { year, monthIndex } = habitPeriod();
   let saved = 0;
   data.forEach((time, field) => {
     if (!field.startsWith('time|') || !time) return;
     const [, category, id] = field.split('|');
     const habit = findHabit(category, id);
-    if (habit && setHabitTimes(habit, [time], data.get(`day|${category}|${id}`))) saved += 1;
+    if (habit && setHabitWhen(habit, category, { times: [time], days: [data.get(`day|${category}|${id}`)] }, year, monthIndex)) saved += 1;
   });
   if (!saved) {
     showToast(sdT(['Isi minimal satu jam dulu.', 'Fill in at least one time first.']));
@@ -220,7 +212,7 @@ function remindPlan() {
     if (!habits.length && !monthData.emptied) return false;
     plan[`${year}-${String(monthIndex + 1).padStart(2, '0')}`] = habits
       .filter((habit) => habit.active && habitTime(habit))
-      .flatMap(remindPlanRows)
+      .flatMap((habit) => remindPlanRows(habit, year, monthIndex))
       // server menerima 100 baris per bulan: jam pertama tiap kebiasaan didahulukan
       .sort((a, b) => a.turn - b.turn)
       .map(({ turn, ...row }) => row);
@@ -235,19 +227,29 @@ function remindPlan() {
   return { plan, tz: Intl.DateTimeFormat().resolvedOptions().timeZone };
 }
 
-// Satu baris per jam. Kebiasaan dengan beberapa jam memakai id "<id>@JJ:MM", supaya tiap jam
-// punya notifikasi dan centangnya sendiri tanpa mengubah server.
-function remindPlanRows(habit) {
+// Satu baris per jam per hari, supaya tiap jam dan hari punya notifikasi dan centangnya sendiri tanpa
+// mengubah server. Id-nya "<id>@JJ:MM" bila jamnya beberapa, "<id>@JJ:MM@<hari>" bila harinya beberapa.
+function remindPlanRows(habit, year, monthIndex) {
+  const cat = habit.categoryKey;
   const times = habitTimes(habit);
-  return times.map((time, turn) => ({
+  const days = habitDays(habit, cat);
+  // Server dan aplikasi Android memindahkan hari yang tidak ada di sisa bulan ke tanggal terakhirnya;
+  // kotak seperti itu, dan tanggal kembar di bulan pendek, ditandai selesai supaya tidak berbunyi.
+  const skip = (slot, index) => {
+    if (cat === 'daily' || habit.day === undefined) return false;
+    const dates = days.map((day) => habitDayDate(cat, day, slot, year, monthIndex));
+    return !dates[index] || dates.indexOf(dates[index]) !== index;
+  };
+  return times.flatMap((time, turn) => days.map((day, index) => ({
     turn,
-    id: times.length > 1 ? `${habit.id}@${time}` : habit.id,
+    id: days.length > 1 ? `${habit.id}@${time}@${day}` : times.length > 1 ? `${habit.id}@${time}` : habit.id,
     name: habit.name,
-    cat: habit.categoryKey,
+    cat,
     time,
-    day: habitDay(habit, habit.categoryKey),
-    done: habit.slots.map((on, slot) => (on || habit.ticks?.[`${slot}|${time}`] ? 1 : 0)).join(''),
-  }));
+    day,
+    done: habit.slots.map((on, slot) => (on || skip(slot, index)
+      || habitDoneTimes(habit, { slot, date: habitDayDate(cat, day, slot, year, monthIndex) }).includes(time) ? 1 : 0)).join(''),
+  })));
 }
 
 function remindPlanText(data) { return JSON.stringify([data, APP_LANG]); }
@@ -375,7 +377,7 @@ function remindBeforeHide() {
 }
 
 /* ================= Centang dari notifikasi ================= */
-// check.habit = "<id>" atau "<id>@JJ:MM" (lihat remindPlanRows).
+// check.habit = "<id>", "<id>@JJ:MM", atau "<id>@JJ:MM@<hari>" (lihat remindPlanRows).
 // { habit, unfilled }: unfilled = bulannya belum diisi, jadi pengingat memakai daftar bulan lalu.
 function remindFindHabit(check) {
   const [year, month] = String(check.day).split('-').map(Number);
@@ -394,15 +396,15 @@ function remindTimeOf(habit, check) {
   const time = String(check.habit).split('@')[1];
   if (times.includes(time)) return time;
   // jamnya sudah diganti: anggap untuk jam pertama yang belum dicentang
-  const done = habitDoneTimes(habit, remindSlot(check));
+  const done = habitDoneTimes(habit, habitAt(check.cat, check.day));
   return times.find((t) => !done.includes(t)) || times[0];
 }
 
 function remindIsDone(habit, check) {
   if (!habit) return false;
   const time = remindTimeOf(habit, check);
-  const slot = remindSlot(check);
-  return time ? habitDoneTimes(habit, slot).includes(time) : Boolean(habit.slots[slot]);
+  const at = habitAt(check.cat, check.day);
+  return time ? habitDoneTimes(habit, at).includes(time) : habitIsDone(habit, at);
 }
 
 // Centang satu pengingat. Bulan yang belum diisi disalin dulu dari bulan lalu.
@@ -413,9 +415,8 @@ function remindMark(check) {
     habitFillFromPrev(year, month - 1);
     habit = remindFindHabit(check).habit;
   }
-  const slot = remindSlot(check);
-  if (!habit || habit.slots[slot] !== false || remindIsDone(habit, check)) return false;
-  habitSetDone(habit, slot, true, remindTimeOf(habit, check));
+  if (!habit || habit.slots[remindSlot(check)] !== false || remindIsDone(habit, check)) return false;
+  habitSetDone(habit, habitAt(check.cat, check.day), true, remindTimeOf(habit, check));
   return true;
 }
 

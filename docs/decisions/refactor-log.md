@@ -228,3 +228,18 @@ Bug yang perlu diingat:
 - `syncBase` sudah terisi sebelum data server datang, jadi tidak bisa dipakai untuk menandai perangkat yang pernah tersinkron. Pakai `syncRev`.
 - Supabase tidak menolak `redirect_to` yang belum terdaftar, tetapi diam-diam memakai Site URL. Login dari `.my.id` dan dari aplikasi berakhir di `.vercel.app`, tempat verifiernya tidak ada, lalu login diulang di sana. Diperbaiki dengan `oauthHandOver`.
 - Halaman utama dan halaman latar di aplikasi Android berbagi penyimpanan. Centang yang sudah dilupakan aplikasi tetapi belum sampai di server hilang bila halaman utama dimuat ulang saat itu juga.
+
+## ui165 — beberapa hari per kebiasaan, persentase sampai hari ini, contoh kebiasaan (2027-01-01)
+
+Permintaan pemilik: kebiasaan mingguan dan bulanan bisa memakai beberapa hari (kerja bakti Senin dan Rabu), riwayat Januari yang langsung 100% diperiksa, dan ada contoh kebiasaan per kategori saat belum punya kebiasaan.
+
+Baru: `habit-days.js`, `habit-templates.js`. Kolom `habit.days` dan `habit.dates` bersifat tambahan, tidak perlu migrasi. `api/`, Worker, dan aplikasi Android tidak diubah.
+
+Keputusan:
+- Tiap hari dicentang sendiri dan dihitung sendiri di statistik: Senin dan Rabu = dua kali seminggu.
+- Centang per tanggal disimpan di `dates`, bukan di `ticks`, karena versi lama aplikasi membuang isi `ticks` yang tidak dikenalnya.
+- `setHabitTimes` diganti `setHabitWhen` (jam dan hari sekaligus). Fungsi centang kini menerima `habitAt(kategori, iso)`, bukan nomor kotak.
+
+Bug yang diperbaiki:
+- `habitPace` hanya memasukkan kebiasaan hari ini ke pembagi bila sudah dicentang. Tanggal 1, satu dari enam kebiasaan dicentang tetap menjadi 100%. Sekarang semua yang terjadwal hari ini ikut dihitung.
+- Kebiasaan mingguan muncul dan diingatkan pada tanggal 29–31 walaupun harinya tidak ada di sisa bulan itu.

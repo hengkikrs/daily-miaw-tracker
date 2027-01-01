@@ -55,6 +55,7 @@ function habitPeriodStripHtml() {
         </label>
       </div>
       <div class="habit-period-months" role="group" aria-label="Pilih bulan">${months}</div>
+      <p class="habit-period-note">Persentase dihitung dari semua kebiasaan yang terjadwal sampai hari ini.</p>
     </section>`;
 }
 
@@ -72,8 +73,14 @@ function handleHabitPeriodAction(btn) {
 
 
 function calculateHabitProgress(habit, categoryKey, year, monthIndex) {
-  const totalSlots = slotCountFor(categoryKey, year, monthIndex);
-  const checkedSlots = habit.slots.slice(0, totalSlots).filter(Boolean).length;
+  // satu centang per hari terjadwal: kebiasaan Senin dan Rabu dihitung dua kali seminggu
+  let totalSlots = 0;
+  let checkedSlots = 0;
+  for (let slot = 0; slot < slotCountFor(categoryKey, year, monthIndex); slot += 1) {
+    const { done, all } = habitSlotCount(habit, categoryKey, slot, year, monthIndex);
+    checkedSlots += done;
+    totalSlots += all;
+  }
   const points = habitPoints(habit, categoryKey);
   const earnedPoints = checkedSlots * points;
   const possiblePoints = totalSlots * points;
@@ -132,24 +139,29 @@ function dailyPointSummary(dailyRates, year, monthIndex) {
   };
 }
 
-// Capaian kebiasaan "sampai hari ini". Tanggal yang belum tiba tidak dihitung gagal;
-// hari/minggu berjalan baru ikut dihitung bila sudah dicentang, dan kebiasaan yang
+// Capaian kebiasaan "sampai hari ini": yang sudah dicentang dibagi semua yang terjadwal sampai
+// hari ini, termasuk hari ini. Tanggal yang belum tiba tidak dihitung gagal, dan kebiasaan yang
 // baru dibuat di tengah bulan tidak dinilai untuk hari sebelum dibuat.
 function habitPace(year, monthIndex) {
   const now = new Date();
   const gap = (year * 12 + monthIndex) - (now.getFullYear() * 12 + now.getMonth());
   if (gap > 0) return { pct: 0, has: false };
-  const slotOf = (categoryKey, day) => (categoryKey === 'daily' ? day - 1 : categoryKey === 'monthly' ? 0 : Math.floor((day - 1) / 7));
+  const today = gap < 0 ? 31 : now.getDate();
   let got = 0;
   let max = 0;
   getAllHabits(ensureMonth(year, monthIndex)).forEach((habit) => {
-    const count = slotCountFor(habit.categoryKey, year, monthIndex);
-    const points = habitPoints(habit, habit.categoryKey);
-    const current = gap < 0 ? count : slotOf(habit.categoryKey, now.getDate());
+    const cat = habit.categoryKey;
+    const points = habitPoints(habit, cat);
     const born = new Date(Number(habit.createdAt) || 0);
-    const start = born.getFullYear() === year && born.getMonth() === monthIndex ? slotOf(habit.categoryKey, born.getDate()) : 0;
-    for (let i = 0; i < count && i <= current; i += 1) {
-      if (habit.slots[i]) { got += points; max += points; } else if (i >= start && i < current) max += points;
+    const start = born.getFullYear() === year && born.getMonth() === monthIndex ? born.getDate() : 1;
+    const count = slotCountFor(cat, year, monthIndex);
+    const current = gap < 0 ? count : habitAt(cat, localIso(now)).slot;
+    for (let slot = 0; slot < count && slot <= current; slot += 1) {
+      const done = habitSlotCount(habit, cat, slot, year, monthIndex).done * points;
+      const missed = habit.slots[slot] ? [] : habitDates(habit, cat, slot, year, monthIndex)
+        .filter((date) => date >= start && date <= today && !habitIsDone(habit, { slot, date }));
+      got += done;
+      max += done + missed.length * points;
     }
   });
   return { pct: max ? (got / max) * 100 : 0, has: max > 0 };
@@ -384,6 +396,8 @@ function renderHabitsTab(year, monthIndex) {
   const focusDayIndex = focusedDayIndex(year, monthIndex);
   const totalHabits = CATEGORY_ORDER.reduce((s, k) => s + ((monthData.categories || {})[k] || []).length, 0);
   const prev = totalHabits === 0 ? habitCopyPrevSource(year, monthIndex) : null;
+  const now = currentTrackingDate();
+  const past = year * 12 + monthIndex < now.year * 12 + now.monthIndex;
   const emptyState = totalHabits === 0
     ? `<section class="panel habit-empty"><div class="empty-state">
         ${art('cat-wave', 'habit-empty-cat')}
@@ -391,7 +405,9 @@ function renderHabitsTab(year, monthIndex) {
         ${prev
           ? `<p>Setiap bulan dimulai dengan lembar baru. Kamu punya ${prev.habits.length} kebiasaan di ${MONTHS[prev.monthIndex]} ${prev.year}. Mau dipakai lagi?</p>
         <button class="primary-button" type="button" data-action="habit-copy-prev">Salin dari ${MONTHS[prev.monthIndex]} ${prev.year}</button>`
-          : '<p>Tulis satu kebiasaan kecil di bawah ini. Setelah itu centang setiap kali kamu melakukannya.</p>'}
+          : past
+            ? '<p>Tulis satu kebiasaan kecil di bawah ini. Setelah itu centang setiap kali kamu melakukannya.</p>'
+            : '<p>Pilih dari contoh di bawah ini, atau tulis kebiasaanmu sendiri.</p>'}
       </div></section>`
     : '';
 
@@ -405,9 +421,10 @@ function renderHabitsTab(year, monthIndex) {
       ${habitTodayHtml(year, monthIndex)}
       ${habitTimesFormHtml(monthData, year, monthIndex)}
       ${emptyState}
+      ${totalHabits || past ? '' : habitTemplatesHtml(!prev)}
 
-      <details class="panel control-panel habit-add"${totalHabits || prev ? '' : ' open'}>
-        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Tambah kebiasaan</span></summary>
+      <details class="panel control-panel habit-add"${!totalHabits && !prev && past ? ' open' : ''}>
+        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>${totalHabits || past ? 'Tambah kebiasaan' : 'Tulis kebiasaan sendiri'}</span></summary>
         <form id="habitForm" class="habit-form">
           <label class="habit-name-field">
             <span>Nama kebiasaan</span>
@@ -423,6 +440,7 @@ function renderHabitsTab(year, monthIndex) {
           <button class="primary-button" type="submit">Simpan kebiasaan</button>
         </form>
       </details>
+      ${totalHabits && !past ? habitTemplatesHtml(false) : ''}
 
       ${remindPanelHtml()}
       ${habitPeriodStripHtml()}

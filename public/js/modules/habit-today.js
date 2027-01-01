@@ -14,35 +14,38 @@ function habitIsoParts(iso) {
   return { year, monthIndex: month - 1, day };
 }
 
-// Harian selalu; mingguan pada harinya; bulanan pada tanggalnya (tanggal 31 jatuh di hari terakhir bulan pendek).
+// Harian selalu; mingguan pada hari-harinya; bulanan pada tanggal-tanggalnya.
 function habitDueOn(habit, categoryKey, iso) {
-  if (categoryKey === 'daily') return true;
-  const { year, monthIndex, day } = habitIsoParts(iso);
-  if (habitIsWeekly(categoryKey)) return habitDay(habit, categoryKey) === new Date(year, monthIndex, day).getDay();
-  return Math.min(habitDay(habit, categoryKey), daysInMonth(year, monthIndex)) === day;
+  const { slot, date, year, monthIndex } = habitAt(categoryKey, iso);
+  return habitDates(habit, categoryKey, slot, year, monthIndex).includes(date);
 }
 
 function habitsForDay(iso) {
   const { year, monthIndex } = habitIsoParts(iso);
   const list = getAllHabits(ensureMonth(year, monthIndex))
     .map((habit) => {
-      const slot = remindSlot({ cat: habit.categoryKey, day: iso });
+      const cat = habit.categoryKey;
+      const at = habitAt(cat, iso);
       const times = habitTimes(habit);
-      const done = habitDoneTimes(habit, slot);
+      const ticked = habitDoneTimes(habit, at);
+      const due = habitDueOn(habit, cat, iso);
+      // yang tidak jatuh hari ini baru selesai bila semua harinya minggu/bulan ini selesai
+      const count = due ? { done: ticked.length, all: times.length } : habitSlotCount(habit, cat, at.slot, at.year, at.monthIndex);
       // urut menurut jam berikutnya yang belum dicentang
-      return { habit, cat: habit.categoryKey, slot, done: Boolean(habit.slots[slot]), next: times.find((t) => !done.includes(t)) || times[0] || '' };
+      return { habit, cat, due, count, done: due ? habitIsDone(habit, at) : Boolean(habit.slots[at.slot]), next: times.find((t) => !ticked.includes(t)) || times[0] || '' };
     })
     .sort((a, b) => (a.next || '99').localeCompare(b.next || '99'));
   return {
-    due: list.filter((x) => habitDueOn(x.habit, x.cat, iso)),
-    other: list.filter((x) => !habitDueOn(x.habit, x.cat, iso)),
+    due: list.filter((x) => x.due),
+    // minggu tanpa jadwal (sisa bulan tanggal 29–31) tidak perlu ditampilkan
+    other: list.filter((x) => !x.due && x.count.all),
   };
 }
 
 // Bentuk baris yang sama dengan kegiatan, untuk digabung di daftar "Hari ini".
 function habitDayRows(iso) {
-  return habitsForDay(iso).due.map(({ habit, cat, slot, done, next }) => ({
-    src: 'kebiasaan', id: `${cat}|${habit.id}`, iso, time: next, doses: habitTimes(habit).length > 1 ? { count: habitDoseCount(habit, slot), list: habitDosesHtml(habit, cat, iso, slot) } : null, title: habit.name, art: habitArt(habit.name, 'task-art'), sub: '', from: sdT(['Kebiasaan', 'Habit']), kind: 'task', done, prio: '',
+  return habitsForDay(iso).due.map(({ habit, cat, count, done, next }) => ({
+    src: 'kebiasaan', id: `${cat}|${habit.id}`, iso, time: next, doses: habitTimes(habit).length > 1 ? { count: habitDoseCount(count.done, count.all), list: habitDosesHtml(habit, cat, iso) } : null, title: habit.name, art: habitArt(habit.name, 'task-art'), sub: '', from: sdT(['Kebiasaan', 'Habit']), kind: 'task', done, prio: '',
   }));
 }
 
@@ -55,35 +58,36 @@ function habitTick(input) {
   const { year, monthIndex } = habitIsoParts(input.dataset.iso);
   const habit = (ensureMonth(year, monthIndex).categories[cat] || []).find((h) => h.id === id);
   if (!habit) return;
-  const { habitTick: key, time = '' } = input.dataset;
-  habitSetDone(habit, remindSlot({ cat, day: input.dataset.iso }), input.checked, time);
+  const { habitTick: key, iso, time = '' } = input.dataset;
+  habitSetDone(habit, habitAt(cat, iso), input.checked, time);
   saveState();
   renderShell();
   // halaman digambar ulang: kembalikan fokus supaya pengguna keyboard tidak terlempar ke atas
-  [...dom.content.querySelectorAll('[data-habit-tick]')].find((el) => el.dataset.habitTick === key && (el.dataset.time || '') === time)?.focus({ preventScroll: true });
+  [...dom.content.querySelectorAll('[data-habit-tick]')].find((el) => el.dataset.habitTick === key && el.dataset.iso === iso && (el.dataset.time || '') === time)?.focus({ preventScroll: true });
 }
 
 function habitScheduleText(habit, cat) {
   const time = habitTimesRead(habitTimes(habit));
   if (cat === 'daily') return time || sdT(['Belum ada jam', 'No time set']);
-  const day = habitDay(habit, cat);
-  const when = habitIsWeekly(cat)
-    ? sdT([`Tiap ${weekdayName(day)}`, `Every ${weekdayName(day)}`])
-    : sdT([`Tiap tanggal ${day}`, `Every month on day ${day}`]);
+  const when = habitDaysText(habit, cat);
   return time ? `${when}, ${time}` : when;
 }
 
-function habitTodayRowHtml({ habit, cat, slot, done }, iso, index) {
+function habitTodayRowHtml({ habit, cat, due, count, done }, iso, index) {
   const name = escapeHtml(habit.name);
-  const many = habitTimes(habit).length > 1;
+  // beberapa jam hari ini, atau beberapa hari minggu/bulan ini
+  const many = due || !habit.days ? habitTimes(habit).length > 1 : true;
+  const ticks = due || !habit.days ? habitDosesHtml : habitDateTicks;
+  const at = habitAt(cat, iso);
+  const shown = due || habit.days ? count : { done: habitDoneTimes(habit, at).length, all: habitTimes(habit).length };
   const body = `${habitArt(habit.name, 'habit-art')}
         <span><b>${name}</b><small>${escapeHtml(habitScheduleText(habit, cat))}</small></span>`;
   return `<li class="habit-today-row tone-${HABIT_ROW_TONES[index % HABIT_ROW_TONES.length]}${done ? ' done' : ''}${many ? ' has-doses' : ''}">
       ${many
-        ? `<div class="habit-today-main">${habitDoseCount(habit, slot)}${body}</div>`
+        ? `<div class="habit-today-main">${habitDoseCount(shown.done, shown.all)}${body}</div>`
         : `<label class="habit-today-main"><input class="habit-today-check" type="checkbox" ${habitTickAttr(cat, habit.id, iso)} ${done ? 'checked' : ''} />${body}</label>`}
       <button type="button" class="habit-edit-btn" data-action="edit-habit" data-category="${cat}" data-habit-id="${escapeHtml(habit.id)}" aria-label="${sdT(['Ubah', 'Edit'])}: ${name}">${uiIcon('edit')}</button>
-      ${many ? habitDosesHtml(habit, cat, iso, slot) : ''}
+      ${many ? ticks(habit, cat, iso) : ''}
     </li>`;
 }
 
@@ -152,7 +156,7 @@ function habitEditDialog() {
     <form class="doc-modal habit-edit-modal" id="habitEditForm" data-habit-edit="keep" tabindex="-1">
       <div class="doc-modal-head"><b id="habitEditTitle">${sdT(['Ubah kebiasaan', 'Edit habit'])}</b><button type="button" class="icon-action habit-edit-close" data-habit-edit="close" aria-label="${sdT(['Tutup', 'Close'])}">${uiIcon('close')}</button></div>
       <label class="doc-field"><span>${sdT(['Nama', 'Name'])}</span><input name="name" type="text" maxlength="80" value="${escapeHtml(habit.name)}" autocomplete="off" required /></label>
-      ${cat === 'daily' ? '' : `<label class="doc-field"><span>${habitDayLabel(cat)}</span><select name="day">${habitDayOptions(cat, habit.day === undefined ? habitTodayFor(cat) : habitDay(habit, cat))}</select></label>`}
+      ${cat === 'daily' ? '' : habitDaysField(cat, habit.day === undefined ? [habitTodayFor(cat)] : habitDays(habit, cat))}
       ${habitTimesField(habitTimes(habit))}
       <label class="doc-field"><span>${sdT(['Poin (1–100)', 'Points (1–100)'])}</span><input name="points" type="number" min="1" max="100" step="1" inputmode="numeric" value="${habitPoints(habit, cat)}" /><small>${sdT(['Makin besar poinnya, makin besar pengaruhnya ke persentase.', 'More points means a bigger effect on the percentage.'])}</small></label>
       <button type="submit" class="primary-button">${sdT(['Simpan', 'Save'])}</button>
@@ -169,9 +173,8 @@ function saveHabitEdit(form) {
   const data = new FormData(form);
   const name = String(data.get('name') || '').trim();
   const { year, monthIndex } = habitPeriod();
-  const today = taskTodayIso();
-  const slot = today.startsWith(`${year}-${String(monthIndex + 1).padStart(2, '0')}-`) ? remindSlot({ cat: habitEdit?.category, day: today }) : -1;
-  if (!habit || !name || !setHabitTimes(habit, data.getAll('time'), data.get('day'), slot)) return;
+  const days = habit && name ? habitFormDays(form, habitEdit.category) : null;
+  if (!days || !setHabitWhen(habit, habitEdit.category, { times: data.getAll('time'), days }, year, monthIndex)) return;
   habit.name = name.slice(0, 80);
   habit.points = normalizeHabitPoints(data.get('points')) || habit.points;
   saveState();
@@ -196,7 +199,12 @@ function habitScrollRestore(seen, period) {
     const focus = el.querySelector('th.is-focus-slot');
     const name = el.querySelector('th.habit-col');
     if (before !== undefined) el.scrollLeft = before;
-    else if (focus && name) el.scrollLeft = focus.offsetLeft - name.offsetWidth - focus.offsetWidth;
+    else if (focus && name) {
+      // kolom sebelumnya ikut tampil bila muat
+      const wide = focus.offsetWidth * 2 > el.clientWidth - name.offsetWidth;
+      el.scrollLeft = focus.offsetLeft; // kolom nama sudah menempel, jadi jaraknya bisa diukur
+      el.scrollLeft += focus.getBoundingClientRect().left - name.getBoundingClientRect().right - (wide ? 0 : focus.offsetWidth);
+    }
   });
   // form tambah yang sedang terbuka tetap terbuka, mis. saat data dari perangkat lain masuk
   const add = dom.content.querySelector('.habit-add');

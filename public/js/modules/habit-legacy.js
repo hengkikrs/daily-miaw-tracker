@@ -97,7 +97,7 @@ function renderHabitSection(categoryKey, monthData, year, monthIndex, dailyRates
 
       ${isDaily ? art('cat-sleep', 'habit-table-cat') : ''}
       <div class="grid-scroller" data-scroll-key="${categoryKey}">
-        <table class="habit-table${isDaily ? ' daily-table' : ''}">
+        <table class="habit-table${isDaily ? ' daily-table' : ''}${habits.some((habit) => habit.days) ? ' has-dates' : ''}">
           <thead>
             <tr>
               <th class="habit-col">Kebiasaan</th>
@@ -149,12 +149,11 @@ function renderEmptyHabitRow(slotCount) {
 }
 
 function renderHabitRow(habit, categoryKey, year, monthIndex, slotIndexes, focusDayIndex = 0, rowIndex = 0) {
-  const config = CATEGORY_CONFIG[categoryKey];
   const progressData = calculateHabitProgress(habit, categoryKey, year, monthIndex);
   const rowClass = `tone-${HABIT_ROW_TONES[rowIndex % HABIT_ROW_TONES.length]}${habit.active ? '' : ' is-paused'}`;
 
   return `
-    <tr class="${rowClass}" data-habit-id="${habit.id}" data-category="${categoryKey}">
+    <tr class="${rowClass}" data-habit-id="${escapeHtml(habit.id)}" data-category="${categoryKey}">
       <th class="habit-col" scope="row">
         <div class="habit-title">
           ${habitArt(habit.name, 'habit-art')}
@@ -168,17 +167,7 @@ function renderHabitRow(habit, categoryKey, year, monthIndex, slotIndexes, focus
       </td>
       ${slotIndexes.map((slotIndex) => `
         <td class="slot-cell ${slotIndex === focusDayIndex ? 'is-focus-slot' : ''}" data-slot-index="${slotIndex}">
-          <input
-            class="slot-check tone-${config.color}"
-            type="checkbox"
-            aria-label="${escapeHtml(habit.name)} ${escapeHtml(slotTitle(categoryKey, slotIndex, year, monthIndex))}"
-            data-action="toggle-slot"
-            data-category="${categoryKey}"
-            data-habit-id="${habit.id}"
-            data-slot="${slotIndex}"
-            ${habit.slots[slotIndex] ? 'checked' : ''}
-            ${habit.active ? '' : 'disabled'}
-          />
+          ${habitCellHtml(habit, categoryKey, slotIndex, year, monthIndex)}
         </td>
       `).join('')}
       <td class="progress-col">
@@ -189,7 +178,7 @@ function renderHabitRow(habit, categoryKey, year, monthIndex, slotIndexes, focus
         </div>
       </td>
       <td class="action-col">
-        <button class="small-button" type="button" data-action="edit-habit" data-category="${categoryKey}" data-habit-id="${habit.id}" aria-label="Ubah kebiasaan">${uiIcon('edit')} Ubah</button>
+        <button class="small-button" type="button" data-action="edit-habit" data-category="${categoryKey}" data-habit-id="${escapeHtml(habit.id)}" aria-label="Ubah kebiasaan">${uiIcon('edit')} Ubah</button>
       </td>
     </tr>
   `;
@@ -263,9 +252,11 @@ function addHabit(form) {
   const name = String(data.get('name') || '').trim();
   const points = normalizeHabitPoints(data.get('points')) || suggestHabitPoints(name, categoryKey);
 
-  const when = { times: cleanHabitTimes(data.getAll('time')), day: data.get('day') };
+  const when = { times: cleanHabitTimes(data.getAll('time')) };
 
   if (!CATEGORY_CONFIG[categoryKey] || !name) return;
+  when.days = habitFormDays(form, categoryKey);
+  if (!when.days) return;
   if (!when.times.length) {
     showToast(sdT(['Isi jam kebiasaannya dulu.', 'Set a time for the habit first.']));
     form.querySelector('input[name="time"]')?.focus();
@@ -289,7 +280,10 @@ function toggleSlot(input) {
   if (!habit || !Number.isInteger(slotIndex)) return;
 
   const scroller = input.closest('.grid-scroller');
-  habitSetDone(habit, slotIndex, input.checked);
+  // kotak mingguan & bulanan tanpa tanggal berlaku untuk seluruh kotaknya
+  const { year, monthIndex } = habitPeriod();
+  const date = Number(input.dataset.date) || (categoryKey === 'daily' ? slotIndex : slotIndex * 7) + 1;
+  habitSetDone(habit, habitAt(categoryKey, habitDateIso(year, monthIndex, date)), input.checked);
   saveState();
   rerenderWithScroll(scroller?.dataset.scrollKey, scroller?.scrollLeft || 0);
   showToast(input.checked ? 'Miaw-keren! Sudah dicentang.' : 'Centangnya dibatalkan.');
@@ -332,6 +326,7 @@ function resetMonthChecks() {
     monthData.categories[categoryKey].forEach((habit) => {
       habit.slots = habit.slots.map(() => false);
       delete habit.ticks;
+      delete habit.dates;
     });
   });
 

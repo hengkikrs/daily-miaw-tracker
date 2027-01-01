@@ -176,6 +176,77 @@ function normalizeHabitTimes(habit) {
   else delete habit.ticks;
 }
 
+/* Hari kebiasaan. Mingguan: 0 = Minggu … 6 = Sabtu; bulanan: tanggal 1–31; harian tidak memakainya.
+   habit.day selalu hari pertama; habit.days hanya ada bila harinya lebih dari satu (mis. Senin dan Rabu).
+   Kebiasaan berhari banyak dicentang per tanggal: habit.dates["<tanggal>"] = tanggal itu selesai,
+   habit.dates["<tanggal>|JJ:MM"] = satu jamnya selesai. Begitu semua tanggal dalam satu kotak
+   minggu/bulan selesai, slots[slot] menjadi true dan catatannya dibuang. */
+function cleanHabitDays(days, categoryKey) {
+  if (categoryKey === 'daily') return [];
+  const monthly = categoryKey === 'monthly';
+  const list = (Array.isArray(days) ? days : []).filter((d) => d !== null && d !== undefined && d !== '').map(Number)
+    .filter((d) => Number.isInteger(d) && (monthly ? d >= 1 && d <= 31 : d >= 0 && d <= 6));
+  // minggu dimulai dari Senin
+  return [...new Set(list)].sort((a, b) => (monthly ? a - b : ((a + 6) % 7) - ((b + 6) % 7)));
+}
+
+function habitDays(habit, categoryKey) {
+  if (habit.days) return habit.days;
+  const own = cleanHabitDays([habit.day], categoryKey);
+  return own.length ? own : [1];
+}
+
+// Tanggal jatuhnya satu hari pada kotak minggu/bulan itu. 0 = harinya tidak ada, mis. tidak ada
+// Senin di sisa bulan tanggal 29–31. Tanggal 31 jatuh di hari terakhir bulan pendek.
+function habitDayDate(categoryKey, day, slot, year, monthIndex) {
+  if (categoryKey === 'daily') return slot + 1;
+  const last = daysInMonth(year, monthIndex);
+  if (categoryKey === 'monthly') return Math.min(day, last);
+  const start = slot * 7 + 1;
+  const date = start + ((day - new Date(year, monthIndex, start).getDay() + 7) % 7);
+  return date <= last ? date : 0;
+}
+
+// Semua tanggal kebiasaan ini pada kotak itu, urut.
+function habitDates(habit, categoryKey, slot, year, monthIndex) {
+  // data lama tanpa hari: bebas kapan saja, batasnya akhir minggu/bulan
+  if (categoryKey !== 'daily' && habit.day === undefined) {
+    const last = daysInMonth(year, monthIndex);
+    return [categoryKey === 'monthly' ? last : Math.min(slot * 7 + 7, last)];
+  }
+  const dates = habitDays(habit, categoryKey).map((day) => habitDayDate(categoryKey, day, slot, year, monthIndex));
+  return [...new Set(dates)].filter(Boolean).sort((a, b) => a - b);
+}
+
+// Dijalankan juga setelah penggabungan antar perangkat, sama seperti normalizeHabitTimes.
+function normalizeHabitDays(habit, categoryKey, year, monthIndex) {
+  if (habit.days === undefined && habit.dates === undefined) return;
+  let days = cleanHabitDays(habit.days, categoryKey);
+  const own = cleanHabitDays([habit.day], categoryKey);
+  // hari yang diubah lewat versi lama aplikasi hanya tertulis di habit.day
+  if (days.length && own.length && !days.includes(own[0])) days = cleanHabitDays([...own, ...days.slice(1)], categoryKey);
+  if (days.length) [habit.day] = days;
+  if (days.length > 1) habit.days = days;
+  else delete habit.days;
+
+  const marks = habit.dates || {};
+  const times = habit.times || [];
+  const kept = {};
+  habit.slots.forEach((on, slot) => {
+    if (on) return;
+    const dates = habitDates(habit, categoryKey, slot, year, monthIndex);
+    const full = dates.filter((d) => marks[d] === true || (times.length > 1 && times.every((t) => marks[`${d}|${t}`] === true)));
+    if (dates.length && full.length === dates.length) { habit.slots[slot] = true; return; }
+    full.forEach((d) => { kept[d] = true; });
+    dates.filter((d) => !full.includes(d)).forEach((d) => {
+      times.forEach((t) => { if (marks[`${d}|${t}`] === true) kept[`${d}|${t}`] = true; });
+    });
+  });
+  if (habit.days) delete habit.ticks;
+  if (habit.days && Object.keys(kept).length) habit.dates = kept;
+  else delete habit.dates;
+}
+
 function normalizeMonth(monthData, year, monthIndex) {
   if (!monthData.categories) monthData.categories = {};
 
@@ -194,6 +265,7 @@ function normalizeMonth(monthData, year, monthIndex) {
       if (!Array.isArray(habit.slots)) habit.slots = [];
       habit.slots = Array.from({ length: expectedSlots }, (_, index) => Boolean(habit.slots[index]));
       normalizeHabitTimes(habit);
+      normalizeHabitDays(habit, categoryKey, year, monthIndex);
     });
   });
 }
@@ -209,7 +281,7 @@ function getAllHabits(monthData, includeInactive = false) {
 // --- ditambahkan dari app.js (STAGE 2): createHabit, createMonth ---
 
 
-// when = { times: ['JJ:MM', …] atau time: 'JJ:MM', day }: jam wajib diisi pengguna; day hanya untuk mingguan (0 = Minggu) & bulanan (tanggal).
+// when = { times: ['JJ:MM', …] atau time: 'JJ:MM', days: [hari, …] atau day }: jam wajib diisi pengguna; hari hanya untuk mingguan & bulanan.
 function createHabit(name, categoryKey, year, monthIndex, points = null, when = {}) {
   const habit = {
     id: uid(categoryKey.slice(0, 2)),
@@ -223,7 +295,9 @@ function createHabit(name, categoryKey, year, monthIndex, points = null, when = 
   const times = cleanHabitTimes(when.times || [when.time]);
   if (times.length) [habit.time] = times;
   if (times.length > 1) habit.times = times;
-  if (when.day !== undefined && when.day !== null && when.day !== '') habit.day = Number(when.day);
+  const days = cleanHabitDays(when.days || [when.day], categoryKey);
+  if (days.length) [habit.day] = days;
+  if (days.length > 1) habit.days = days;
   return habit;
 }
 

@@ -2303,9 +2303,6 @@
   "ui163_nama_jam_jeda_dan_hapus_ada_di_tombol_pensil": "Name, time, pause, and delete are behind the pencil button.",
   "ui163_ada_44_metode_misalnya_pomodoro_untuk_fokus_dan_pare": "There are 44 methods, such as Pomodoro for focus and Pareto for picking priorities.",
   "ui163_riwayat_centang_tiap_tanggal_di_bulan_ini": "Your ticks for each date this month.",
-  "ui163_dicentang_sekali_tiap_minggu": "Ticked once a week.",
-  "ui163_juga_dicentang_sekali_tiap_minggu": "Also ticked once a week.",
-  "ui163_dicentang_sekali_dalam_sebulan": "Ticked once a month.",
   "ui163_kebiasaan_mingguan_lain": "Other weekly habits",
   "ui163_mingguan_lain": "Other weekly",
   "ui163_buka_tabel": "Open table",
@@ -2320,5 +2317,12 @@
   "ui163_semua_centang_bulan_ini_dihapus": "All ticks for this month are cleared.",
   "ui163_tulis_pertanyaan": "Write a question…",
   "ui163_belum_ada_daftar_miaw_no": "No Miaw-no list yet.",
-  "ui163_buat_akun": "Create account"
+  "ui163_buat_akun": "Create account",
+  "ui165_dicentang_pada_hari": "Ticked on the days you pick.",
+  "ui165_juga_dicentang_pada_hari": "Also ticked on the days you pick.",
+  "ui165_dicentang_pada_tanggal": "Ticked on the dates you pick.",
+  "ui165_pilih_dari_contoh": "Pick from the samples below, or write your own habit.",
+  "ui165_tulis_kebiasaan_sendiri": "Write my own habit",
+  "ui165_persentase_dihitung": "The percentage counts every habit scheduled up to today.",
+  "ui165_cth_minum_air": "e.g. Drink water after waking up"
 }

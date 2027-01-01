@@ -83,7 +83,7 @@ label.habit-today-main { cursor: pointer; }
 .habit-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
 .habit-form > label { flex: 0 1 190px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .habit-form > .habit-name-field { flex: 1 1 240px; }
-.habit-form > .habit-day-field { flex: 0 1 132px; }
+.habit-form > .habit-days-field { flex: 1 1 100%; }
 .habit-form > [hidden] { display: none; }
 .habit-copy-panel { flex: 1 0 100%; }
 .habit-form label { font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text); }
@@ -222,8 +222,6 @@ label.habit-today-main { cursor: pointer; }
   .slot-check[class]:checked::after { left: 11px; top: 5px; }
   .habit-form > label,
   .habit-form > button { flex: 1 1 100%; }
-  .habit-form > .habit-often-field,
-  .habit-form > .habit-day-field { flex: 1 1 40%; }
   .habit-today { padding: 16px; }
   .habit-tools { padding: 16px; }
   .habit-tools > button { flex: 1 1 100%; justify-content: center; }
@@ -303,3 +301,60 @@ label.habit-today-main { cursor: pointer; }
 .remind-sheet summary { padding: 6px 0; color: var(--muted); cursor: pointer; }
 .alarm-cat { height: 74px; margin-bottom: -4px; }
 .alarm-cat .art { width: auto; height: 100%; }
+
+/* ---------- Beberapa hari dalam seminggu atau sebulan ---------- */
+.habit-days-field { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.habit-days-field[hidden] { display: none; }
+.habit-days-field legend { padding: 0; margin-bottom: 6px; color: var(--text); font-size: var(--fs-sm); font-weight: 600; }
+.habit-days-field legend small { margin-left: 4px; color: var(--muted); font-size: var(--fs-xs); font-weight: 400; }
+.habit-edit-modal .habit-days-field legend { color: var(--muted); font-size: var(--fs-xs); font-weight: 650; }
+.habit-days-field p { margin: 0; color: var(--muted); font-size: var(--fs-xs); }
+.habit-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 460px; }
+.habit-form .habit-days .habit-dose { display: block; }
+.habit-days .habit-dose span { min-height: 44px; }
+@media (max-width: 360px) { .habit-days { gap: 4px; } .habit-days .habit-dose span { font-size: var(--fs-xs); } }
+.habit-time { text-align: left; }
+/* tabel riwayat: satu kotak per tanggal */
+.habit-table.has-dates { table-layout: auto; }
+.has-dates .slot-cell { padding-inline: 8px; }
+.slot-dates { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: max-content; max-width: 162px; vertical-align: middle; }
+[data-category="monthly"] .slot-dates { max-width: 304px; }
+.slot-dates label { display: grid; justify-items: center; gap: 3px; cursor: pointer; }
+.slot-dates span { color: var(--muted); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.slot-none { color: var(--muted); }
+.habit-period-note { margin: 14px 0 0; color: var(--muted); font-size: var(--fs-sm); }
+
+/* ---------- Contoh kebiasaan per kategori ---------- */
+.habit-tpl { display: grid; gap: 14px; padding: 20px 22px; }
+.habit-tpl-head { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; }
+.habit-tpl-head h2 { margin: 0; font-size: clamp(1.2rem, 2.2vw, 1.45rem); }
+.habit-tpl-head .icon-action { width: 44px; height: 44px; }
+.habit-tpl-head p { grid-column: 1 / -1; margin: 0; color: var(--muted); }
+.habit-tpl-cats .goal-chip { min-height: 44px; }
+.habit-tpl-cats .goal-chip b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 4px; padding: 0 5px; border-radius: 99px; background: var(--teal-strong); color: var(--on-accent); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.habit-tpl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.habit-tpl-list li { display: grid; }
+.habit-tpl-item { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--panel-raised); cursor: pointer; }
+.habit-tpl-item { --ti: var(--teal-strong); }
+.habit-tpl-item:hover { border-color: var(--line-strong); }
+.habit-tpl-item:has(:checked) { border-color: var(--p-mint-line); background: var(--p-mint); }
+.habit-tpl-item .habit-art { flex: none; width: 30px; height: 30px; }
+.habit-tpl-item > span { min-width: 0; }
+.habit-tpl-item b { display: block; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+.habit-tpl-item small { display: block; margin-top: 2px; color: var(--text); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.habit-tpl-item.is-taken { border-style: dashed; background: transparent; cursor: default; }
+.habit-tpl-item.is-taken b, .habit-tpl-item.is-taken small { color: var(--muted); }
+.habit-tpl-item.is-taken .habit-today-check { opacity: 0.55; }
+/* `hidden` membuat wadah gulir sendiri, sehingga tombol tidak bisa menempel di bawah layar */
+body:has(.habit-tpl-foot), body:has(.habit-tpl-foot) .content { overflow-x: clip; }
+body:has(.habit-tpl-foot) .topbar { position: relative; } /* ikut bergulir seperti di halaman lain */
+.habit-tpl-foot { position: sticky; bottom: calc(var(--bar-h, 0px) + 12px); z-index: 3; }
+.habit-tpl-foot .primary-button { min-height: 50px; padding-inline: 22px; }
+.habit-tpl-foot .primary-button:disabled { border-color: transparent; background: var(--p-tan-2); color: var(--p-tan-ink); }
+.habit-tpl-closed .secondary-button { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; }
+@media (max-width: 760px) {
+  .habit-tpl { padding: 16px; }
+  .habit-tpl-cats { flex-wrap: nowrap; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; scrollbar-width: none; }
+  .habit-tpl-cats .goal-chip { flex: none; }
+  .habit-tpl-foot .primary-button, .habit-tpl-closed .secondary-button { width: 100%; justify-content: center; }
+}

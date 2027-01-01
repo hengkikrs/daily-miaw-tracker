@@ -2303,9 +2303,6 @@
   "ui163_nama_jam_jeda_dan_hapus_ada_di_tombol_pensil": "Nama, jam, jeda, dan hapus ada di tombol pensil.",
   "ui163_ada_44_metode_misalnya_pomodoro_untuk_fokus_dan_pare": "Ada 44 metode, misalnya Pomodoro untuk fokus dan Pareto untuk memilih prioritas.",
   "ui163_riwayat_centang_tiap_tanggal_di_bulan_ini": "Riwayat centang tiap tanggal di bulan ini.",
-  "ui163_dicentang_sekali_tiap_minggu": "Dicentang sekali tiap minggu.",
-  "ui163_juga_dicentang_sekali_tiap_minggu": "Juga dicentang sekali tiap minggu.",
-  "ui163_dicentang_sekali_dalam_sebulan": "Dicentang sekali dalam sebulan.",
   "ui163_kebiasaan_mingguan_lain": "Kebiasaan Mingguan Lain",
   "ui163_mingguan_lain": "Mingguan Lain",
   "ui163_buka_tabel": "Buka tabel",
@@ -2320,5 +2317,12 @@
   "ui163_semua_centang_bulan_ini_dihapus": "Semua centang bulan ini dihapus.",
   "ui163_tulis_pertanyaan": "Tulis pertanyaan…",
   "ui163_belum_ada_daftar_miaw_no": "Belum ada daftar Miaw-no.",
-  "ui163_buat_akun": "Buat akun"
+  "ui163_buat_akun": "Buat akun",
+  "ui165_dicentang_pada_hari": "Dicentang pada hari yang kamu pilih.",
+  "ui165_juga_dicentang_pada_hari": "Juga dicentang pada hari yang kamu pilih.",
+  "ui165_dicentang_pada_tanggal": "Dicentang pada tanggal yang kamu pilih.",
+  "ui165_pilih_dari_contoh": "Pilih dari contoh di bawah ini, atau tulis kebiasaanmu sendiri.",
+  "ui165_tulis_kebiasaan_sendiri": "Tulis kebiasaan sendiri",
+  "ui165_persentase_dihitung": "Persentase dihitung dari semua kebiasaan yang terjadwal sampai hari ini.",
+  "ui165_cth_minum_air": "cth. Minum air putih setelah bangun"
 }

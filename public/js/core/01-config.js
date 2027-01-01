@@ -38,21 +38,21 @@ const CATEGORY_CONFIG = {
     shortLabel: 'Mingguan',
     slotUnit: 'minggu',
     color: 'blue',
-    description: 'Dicentang sekali tiap minggu.',
+    description: 'Dicentang pada hari yang kamu pilih.',
   },
   specificWeekly: {
     label: 'Kebiasaan Mingguan Lain',
     shortLabel: 'Mingguan Lain',
     slotUnit: 'minggu',
     color: 'amber',
-    description: 'Juga dicentang sekali tiap minggu.',
+    description: 'Juga dicentang pada hari yang kamu pilih.',
   },
   monthly: {
     label: 'Kebiasaan Bulanan',
     shortLabel: 'Bulanan',
     slotUnit: 'bulan',
     color: 'rose',
-    description: 'Dicentang sekali dalam sebulan.',
+    description: 'Dicentang pada tanggal yang kamu pilih.',
   },
 };
 const DEFAULT_HABITS = {

@@ -1,15 +1,25 @@
 # Modul: Kebiasaan (`habits`)
 
-File: `js/modules/habit-model.js` (data dan hitungan), `habit-analytics.js` (`renderHabitsTab`), `habit-today.js` (daftar hari ini, dialog ubah), `habit-times.js` (beberapa jam sehari), `habit-legacy.js` (tabel tanggal), `habit-copy.js` (salin bulan), `reminders.js` (jam dan pengingat) · CSS: `css/habits.css`, `css/habit-copy.css`
+File: `js/core/05-storage.js` (bentuk data), `js/modules/habit-analytics.js` (hitungan, `renderHabitsTab`), `habit-today.js` (daftar hari ini, dialog ubah), `habit-times.js` (beberapa jam sehari, menulis centang), `habit-days.js` (beberapa hari seminggu atau sebulan), `habit-templates.js` (contoh kebiasaan per kategori), `habit-legacy.js` (tabel tanggal), `habit-copy-next.js` (salin bulan), `reminders.js` (jam dan pengingat) · CSS: `css/habits.css`, `css/habit-copy.css`
 
-## Susunan halaman (ui163)
+## Susunan halaman (ui165)
 1. **Hari ini** (`habitTodayHtml`): kebiasaan yang jatuh hari ini, urut jam, bisa dicentang langsung. Mingguan dan bulanan yang bukan jadwalnya hari ini ada di bawahnya. Kebiasaan dengan beberapa jam menampilkan satu tombol centang per jam dan hitungan seperti 2/9. Harinya baru dihitung selesai (persentase, streak) setelah semua jamnya tercentang.
 2. Daftar kebiasaan tanpa jam (`habitTimesFormHtml`), hanya bila ada.
-3. **Tambah kebiasaan** (`details.habit-add`), terbuka sendiri bila bulan ini masih kosong.
-4. Pengingat di HP, pilihan bulan, tabel tanggal, dan statistik.
+3. **Contoh kebiasaan** (`habitTemplatesHtml`): terbuka sendiri bila belum pernah punya kebiasaan; selain itu lewat tombol "Pilih dari contoh kebiasaan". Daftarnya ada di `HABIT_TEMPLATES`.
+4. **Tambah kebiasaan** (`details.habit-add`).
+5. Pengingat di HP, pilihan bulan, tabel tanggal, dan statistik.
 
 ## Centang
 Kotak centang di Kebiasaan, Kegiatan Harian, dan Beranda memakai atribut yang sama, `data-habit-tick="<kategori>|<id>"` dan `data-iso`, dibuat oleh `habitTickAttr()` dan ditangani `habitTick()`. Kebiasaan masuk ke daftar kegiatan sebagai baris `src: 'kebiasaan'` dari `habitDayRows(iso)`; tidak ada data yang disalin.
+
+## Beberapa hari (ui165)
+- Mingguan dan bulanan bisa punya beberapa hari: `habit.days` (`[1, 3]` = Senin dan Rabu, `[5, 20]` = tanggal 5 dan 20). `habit.day` selalu hari pertamanya.
+- Tiap hari dicentang sendiri dan disimpan di `habit.dates` sampai satu minggu/bulan itu lengkap. Setelah lengkap, `slots[slot]` menjadi `true` dan catatannya dibuang. Aturan lengkap: `normalizeHabitDays()`.
+- `habitDates()` adalah satu-satunya penentu tanggal terjadwal; dipakai daftar hari ini, tabel, statistik, dan jadwal pengingat.
+- Sisa bulan tanggal 29–31 yang tidak memuat hari terpilih tidak dihitung dan tidak diingatkan.
+
+## Persentase
+`habitPace()` = yang sudah dicentang dibagi semua yang terjadwal sampai hari ini, **termasuk hari ini**. Dipakai riwayat bulan, Beranda, Perkembangan, dan laporan. Sebelum ui165 kebiasaan hari ini baru dihitung bila sudah dicentang, sehingga satu centang di tanggal 1 langsung menjadi 100%.
 
 ## Ubah kebiasaan
 Satu dialog (`openHabitEdit`, `data-action="edit-habit"`) untuk nama, jam, hari, poin, jeda, dan hapus. Tombol pensilnya selalu terlihat, juga di HP.

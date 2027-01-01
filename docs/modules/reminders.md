@@ -24,13 +24,14 @@ Tiap kebiasaan punya jam. Saat jamnya tiba, notifikasi muncul di HP walau aplika
 - `habit.times` = `["05:30", "07:30", …]` bila kebiasaan punya beberapa jam sehari (urut, paling banyak 18). `habit.time` selalu jam pertamanya, jadi versi lama aplikasi tetap berjalan.
 - `habit.ticks` = `{ "<slot>|JJ:MM": true }`, jam yang sudah dicentang selama harinya belum lengkap. Begitu lengkap, `slots[slot]` menjadi `true` dan catatannya dibuang (`normalizeHabitTimes`). Ubah centang hanya lewat `habitSetDone()`.
 - Di jadwal yang dikirim ke server, tiap jam menjadi satu baris dengan id `<id>@JJ:MM` (`remindPlanRows`), sehingga punya notifikasi dan centang sendiri.
+- `habit.days` dan `habit.dates`: beberapa hari seminggu atau sebulan, lihat `docs/modules/habits.md`. Tiap hari menjadi satu baris dengan id `<id>@JJ:MM@<hari>`.
 - `habit.time` = `"JJ:MM"`, `habit.day` = 0–6 (0 = Minggu) untuk mingguan, 1–31 untuk bulanan. Harian tidak memakai `day`. Keduanya tambahan, kebiasaan lama tanpa jam tetap sah tetapi tidak diingatkan.
 - `state.remindOn` = ada perangkat yang memakai pengingat, jadi perangkat lain ikut mengirim perubahan jadwal.
 - `monthData.emptied` = bulan sengaja dikosongkan (beda dengan bulan baru yang belum diisi).
 - `miaw-tracker.reminders.v1` (per akun) = perangkat ini menyalakan pengingat.
 
 ## Aturan jadwal
-- Mingguan dihitung per 7 tanggal seperti di tabel. Minggu terakhir yang terpotong diingatkan pada tanggal penutup bulan.
+- Mingguan dihitung per 7 tanggal seperti di tabel. Server dan aplikasi Android menaruh hari yang tidak ada di sisa bulan (29–31) pada tanggal penutupnya; `remindPlanRows` menandai kotak seperti itu selesai, jadi tidak diingatkan.
 - Tanggal 29–31 di bulan pendek jatuh pada hari terakhir.
 - Bulan baru yang belum diisi memakai daftar bulan terakhir. Centang pertamanya menyalin seluruh daftar ke bulan itu (`habitFillFromPrev`).
 - Yang sudah dicentang tidak diingatkan. Pengingat yang terlambat lebih dari 3 jam dilewati.

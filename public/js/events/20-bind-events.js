@@ -193,6 +193,9 @@ function bindEvents() {
   const habitTimeBtn = event.target.closest('button[data-habit-time]');
   if (habitTimeBtn) { handleHabitTime(habitTimeBtn); return; }
 
+  const habitTplBtn = event.target.closest('button[data-habit-tpl]');
+  if (habitTplBtn) { handleHabitTemplate(habitTplBtn); return; }
+
   const habitEditEl = event.target.closest('[data-habit-edit]');
   if (habitEditEl && habitEditEl.dataset.habitEdit === 'close') { closeHabitEdit(); return; }
 
@@ -363,6 +366,7 @@ function bindEvents() {
     if (dailyKind) { dailyKind.form.dataset[dailyKind.name] = dailyKind.value; return; }
     if (event.target.matches('[data-habit-tick]')) { habitTick(event.target); return; }
     if (event.target.matches('[data-habit-time]')) { handleHabitTime(event.target); return; }
+    if (event.target.matches('[data-habit-tpl]')) { handleHabitTemplate(event.target); return; }
     const dailyRt = event.target.closest('[data-daily-rt]');
     if (dailyRt) { handleDailyAction(dailyRt); return; }
     const dailyTgl = event.target.closest('[data-daily-toggle]');

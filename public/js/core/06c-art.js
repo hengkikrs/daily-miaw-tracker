@@ -143,19 +143,19 @@ function art(name, cls) {
 // tidak disimpan ke data. Urutan penting: yang spesifik lebih dulu.
 const HABIT_ART_RULES = [
   [/minum|air\b|water|drink/i, 'i-water'],
-  [/shalat|sholat|salat|solat|tahajud|dhuha|doa|pray|masjid|sadaqah|sedekah/i, 'i-mosque'],
+  [/shalat|sholat|salat|solat|tahajud|dhuha|doa|pray|masjid|sadaqah|sedekah|puasa|ibadah|fasting|worship/i, 'i-mosque'],
   [/tidur|sleep|istirahat/i, 'i-moon'],
   [/bangun|pagi|wake|morning/i, 'i-sun'],
   [/angkat|beban|gym|push|dumb/i, 'i-dumbbell'],
   [/workout|olahraga|lari|jalan|joging|jogging|run|walk|exercise|senam|gerak|move/i, 'i-shoe'],
   [/baca|qur|buku|read|book|belajar|bahasa|study|learn|waqiah|mulk/i, 'i-book'],
-  [/pengeluaran|uang|budget|anggaran|tabung|keuangan|tagihan|money|bill|saving/i, 'i-coin'],
+  [/pengeluaran|\buang|budget|anggaran|tabung|keuangan|tagihan|money|bill|saving/i, 'i-coin'],
   [/evaluasi|jurnal|catat|rencana|review|journal|plan|tulis|write/i, 'i-note'],
   [/makan|meal|sayur|buah|food|protein|sarapan/i, 'i-food'],
   [/mandi|gigi|muka|shower|skincare/i, 'i-shower'],
-  [/rumah|domestik|bersih|rapi|tidy|clean|home/i, 'i-home'],
+  [/rumah|domestik|bersih|rapi|cuci|sapu|sampah|seprai|kerja bakti|tidy|clean|laundry|home/i, 'i-home'],
   [/kod|code|editing|video|kerja|work|digital/i, 'i-code'],
-  [/keluarga|teman|family|friend|napas|meditasi|breath/i, 'i-heart'],
+  [/keluarga|teman|orang tua|bersama anak|family|friend|parents|napas|meditasi|breath/i, 'i-heart'],
 ];
 
 function habitArt(name, cls) {
