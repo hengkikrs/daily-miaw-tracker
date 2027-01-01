@@ -292,3 +292,15 @@ Keputusan:
 - Hanya melihat. Menghapus atau mengubah akun tidak diminta.
 
 Tidak ada kunci penyimpanan baru. Database, Worker, aplikasi Android, dan fungsi `api/` lain tidak diubah.
+
+## ui170 — pengatur waktu kebiasaan (2027-01-02)
+
+Permintaan pemilik: Mulai dan Selesai di notifikasi dan di halaman Kebiasaan, detik yang berjalan, Selesai tidak bisa ditekan sebelum Mulai, dan rata-rata waktu tiap kebiasaan di tracker dan notifikasi. Lihat `docs/modules/habits.md` dan `docs/modules/reminders.md`.
+
+Baru: `js/modules/habit-timer.js`, kolom `habit.run` dan `habit.spent` (tambahan, tidak perlu migrasi), store IndexedDB `mulai` di `sw.js`, dan kolom `checks.secs` di D1 (`ALTER TABLE checks ADD COLUMN secs INTEGER`).
+
+Keputusan:
+- Centang biasa tetap bisa tanpa waktu, dan tidak ikut rata-rata.
+- Rata-rata dari semua bulan, bukan per bulan, supaya tidak kosong tiap tanggal 1.
+- Lama mengerjakan menempel di belakang token notifikasi, jadi `api/` tidak diubah dan urutan memasang Worker dan situs tidak penting.
+- Jendela alarm aplikasi Android versi 1 masih mencentang langsung tanpa waktu. Perubahannya butuh APK baru.

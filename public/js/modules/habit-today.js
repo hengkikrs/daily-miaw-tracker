@@ -60,9 +60,10 @@ function habitTick(input) {
   const habit = (ensureMonth(year, monthIndex).categories[cat] || []).find((h) => h.id === id);
   if (!habit) return;
   const { habitTick: key, iso, time = '' } = input.dataset;
-  habitSetDone(habit, habitAt(cat, iso), input.checked, time);
+  const spent = habitSetDone(habit, habitAt(cat, iso), input.checked, time);
   saveState();
   renderShell();
+  if (spent) showToast(habitSpentToast(habit, cat, spent));
   // halaman digambar ulang: kembalikan fokus supaya pengguna keyboard tidak terlempar ke atas
   [...dom.content.querySelectorAll('[data-habit-tick]')].find((el) => el.dataset.habitTick === key && el.dataset.iso === iso && (el.dataset.time || '') === time)?.focus({ preventScroll: true });
 }
@@ -81,14 +82,18 @@ function habitTodayRowHtml({ habit, cat, due, count, done }, iso, index) {
   const ticks = due || !habit.days ? habitDosesHtml : habitDateTicks;
   const at = habitAt(cat, iso);
   const shown = due || habit.days ? count : { done: habitDoneTimes(habit, at).length, all: habitTimes(habit).length };
+  const average = habitAverageText(habit, cat);
   const body = `${habitArt(habit.name, 'habit-art')}
-        <span><b>${name}</b><small>${escapeHtml(habitScheduleText(habit, cat))}</small></span>`;
-  return `<li class="habit-today-row tone-${HABIT_ROW_TONES[index % HABIT_ROW_TONES.length]}${done ? ' done' : ''}${many ? ' has-doses' : ''}">
+        <span><b id="habit-name-${escapeHtml(habit.id)}">${name}</b><small>${escapeHtml(habitScheduleText(habit, cat))}</small>${average ? `<small class="habit-average">${average}</small>` : ''}</span>`;
+  // kebiasaan berhari banyak dihitung pada harinya sendiri
+  const timer = due || !habit.days ? habitTimerTime(habit, cat, iso) : null;
+  return `<li class="habit-today-row tone-${HABIT_ROW_TONES[index % HABIT_ROW_TONES.length]}${done ? ' done' : ''}${many ? ' has-doses' : ''}${timer === null ? '' : ' has-timer'}">
       ${many
         ? `<div class="habit-today-main">${habitDoseCount(shown.done, shown.all)}${body}</div>`
         : `<label class="habit-today-main"><input class="habit-today-check" type="checkbox" ${habitTickAttr(cat, habit.id, iso)} ${done ? 'checked' : ''} />${body}</label>`}
       <button type="button" class="habit-edit-btn" data-action="edit-habit" data-category="${cat}" data-habit-id="${escapeHtml(habit.id)}" aria-label="${sdT(['Ubah', 'Edit'])}: ${name}">${uiIcon('edit')}</button>
       ${many ? ticks(habit, cat, iso) : ''}
+      ${timer === null ? '' : habitTimerHtml(habit, cat, iso, timer)}
     </li>`;
 }
 

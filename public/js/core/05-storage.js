@@ -287,6 +287,46 @@ function normalizeHabitDays(habit, categoryKey, year, monthIndex) {
   else delete habit.dates;
 }
 
+// Kotak (habit.slots) tempat satu tanggal dicatat.
+function habitSlotOfDate(categoryKey, date) {
+  if (categoryKey === 'daily') return date - 1;
+  return categoryKey === 'monthly' ? 0 : Math.floor((date - 1) / 7);
+}
+
+/* Lama mengerjakan (lihat habit-timer.js). Kuncinya "<tanggal>", atau "<tanggal>|JJ:MM" bila jamnya beberapa.
+   habit.spent[kunci] = detik dari Mulai sampai Selesai; centang tanpa Mulai tidak punya catatan ini.
+   habit.run[kunci] = waktu tombol Mulai ditekan (milidetik), selama belum selesai.
+   Catatan yang centangnya sudah tidak ada, dan Mulai yang lewat dari sehari, dibuang. Dijalankan juga
+   setelah penggabungan antar perangkat, sama seperti normalizeHabitTimes. */
+const HABIT_SPENT_KEY = /^([1-9]|[12]\d|3[01])(\|([01]\d|2[0-3]):[0-5]\d)?$/;
+const HABIT_SPENT_MAX = 24 * 3600; // detik
+
+function habitSpentOk(key, seconds) {
+  return HABIT_SPENT_KEY.test(key) && Number.isFinite(seconds) && seconds >= 1 && seconds <= HABIT_SPENT_MAX;
+}
+
+function habitKeyDone(habit, categoryKey, key) {
+  const [date, time] = key.split('|');
+  const slot = habitSlotOfDate(categoryKey, Number(date));
+  if (habit.slots[slot]) return true;
+  if (habit.days) return Boolean(habit.dates?.[date] || (time && habit.dates?.[key]));
+  return Boolean(time && habit.ticks?.[`${slot}|${time}`]);
+}
+
+function normalizeHabitSpent(habit, categoryKey, year, monthIndex) {
+  const keep = (field, ok) => {
+    if (habit[field] === undefined) return;
+    const kept = Object.entries(habit[field] || {})
+      .filter(([key, value]) => HABIT_SPENT_KEY.test(key) && Number(key.split('|')[0]) <= daysInMonth(year, monthIndex) && ok(key, value));
+    if (kept.length) habit[field] = Object.fromEntries(kept);
+    else delete habit[field];
+  };
+  const times = habit.times || [''];
+  keep('spent', (key, seconds) => habitSpentOk(key, seconds) && habitKeyDone(habit, categoryKey, key));
+  keep('run', (key, start) => Number.isFinite(start) && Date.now() - start < HABIT_SPENT_MAX * 1000
+    && times.includes(key.split('|')[1] || '') && !habitKeyDone(habit, categoryKey, key));
+}
+
 function normalizeMonth(monthData, year, monthIndex) {
   if (!monthData.categories) monthData.categories = {};
 
@@ -306,6 +346,7 @@ function normalizeMonth(monthData, year, monthIndex) {
       habit.slots = Array.from({ length: expectedSlots }, (_, index) => Boolean(habit.slots[index]));
       normalizeHabitTimes(habit);
       normalizeHabitDays(habit, categoryKey, year, monthIndex);
+      normalizeHabitSpent(habit, categoryKey, year, monthIndex);
     });
   });
 }

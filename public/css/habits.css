@@ -209,6 +209,23 @@ label.habit-today-main { cursor: pointer; }
 .remind-sheet .remind-done { display: inline-flex; align-items: center; gap: 6px; color: var(--p-mint-ink); font-weight: 600; }
 .remind-done .ui-ico { width: 20px; height: 20px; }
 
+/* ---------- Mulai, Selesai, dan rata-rata waktu ---------- */
+.habit-today-row.has-timer { flex-wrap: wrap; }
+.habit-today-row .habit-average { display: block; margin-top: 2px; }
+.habit-title .habit-average { grid-column: 2; margin-top: 4px; color: var(--muted); font-size: var(--fs-xs); font-weight: 400; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.habit-timer { flex: 1 0 100%; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8px; min-width: 0; padding: 0 12px 12px; }
+.habit-timer.is-running { grid-template-columns: max-content 1fr max-content; }
+.habit-timer button { display: flex; width: 100%; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 44px; border-radius: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.habit-timer .secondary-button { background: var(--panel-raised); }
+.habit-timer .ui-ico { flex: none; width: 17px; height: 17px; }
+.habit-timer button:disabled,
+.remind-pair button:disabled { border: 1.5px dashed var(--line-strong); background: transparent; color: var(--muted); cursor: not-allowed; }
+.habit-clock { min-width: 5ch; color: var(--text); font-size: var(--fs-xl); font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+.habit-today-row .habit-clock { display: inline-block; padding-inline: 4px; }
+.remind-sheet .habit-clock { font-size: 2.6rem; line-height: 1.2; }
+.remind-sheet .habit-average { margin: 0 0 6px; color: var(--text); }
+.remind-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+
 /* ---------- Mobile ---------- */
 @media (max-width: 760px) {
   .habit-period-panel { padding: 18px 16px; }

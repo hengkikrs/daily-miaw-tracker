@@ -18,6 +18,7 @@ const USERS_PER_RUN = 10;
 const LATE_LIMIT = 3 * HOUR; // pengingat yang terlambat lebih dari ini tidak berguna lagi
 const MAX_TRIES = 4;
 const MAX_DEVICES = 6;
+const MAX_SPENT = 24 * 3600; // lama mengerjakan paling panjang, dalam detik
 // Zona tanpa jam musim panas (jam dari UTC). Dihitung langsung karena membuat Intl.DateTimeFormat
 // saat Worker baru bangun bisa menghabiskan seluruh jatah CPU.
 const FIXED_ZONES = new Map([
@@ -87,13 +88,17 @@ async function fromOurServer(req) {
 }
 
 /* ================= Memeriksa kiriman aplikasi ================= */
+function cleanSpent(seconds) {
+  return Number.isInteger(seconds) && seconds >= 1 && seconds <= MAX_SPENT ? seconds : undefined;
+}
+
 function cleanHabit(h) {
   if (!h || typeof h !== 'object' || !CATEGORIES.includes(h.cat)) return null;
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(h.time)) return null;
   const id = String(h.id || '').slice(0, 60);
   const name = String(h.name || '').trim().slice(0, 80);
   if (!id || !name) return null;
-  return { id, name, cat: h.cat, time: h.time, day: Number.isInteger(h.day) ? h.day : 1, done: /^[01]{1,31}$/.test(h.done) ? h.done : '' };
+  return { id, name, cat: h.cat, time: h.time, day: Number.isInteger(h.day) ? h.day : 1, done: /^[01]{1,31}$/.test(h.done) ? h.done : '', avg: cleanSpent(h.avg) };
 }
 
 function cleanPlan(plan) {
@@ -306,7 +311,7 @@ async function queueDue(env, now) {
     while (turn && turn.at <= now) {
       for (const h of turn.habits) {
         const token = await makeToken(key, { u: user.id, h: h.id, n: h.name, c: h.cat, d: turn.day });
-        const body = JSON.stringify({ k: 'habit', id: h.id, name: h.name, cat: h.cat, time: h.time, day: turn.day, lang: user.lang, token });
+        const body = JSON.stringify({ k: 'habit', id: h.id, name: h.name, cat: h.cat, time: h.time, day: turn.day, lang: user.lang, avg: h.avg, token });
         targets.forEach((d) => rows.push([d.endpoint, `${h.id}|${turn.day}`, user.id, body, turn.at]));
       }
       turn = nextDue(plan, user.tz, turn.at);
@@ -372,7 +377,7 @@ async function doSync(env, user, body, now) {
     ...jobs,
     env.DB.prepare('SELECT * FROM users WHERE id = ?1').bind(user),
     env.DB.prepare('SELECT COUNT(*) AS n FROM devices WHERE user = ?1').bind(user),
-    env.DB.prepare('SELECT habit, day, name, cat FROM checks WHERE user = ?1 ORDER BY day LIMIT 300').bind(user),
+    env.DB.prepare('SELECT habit, day, name, cat, secs FROM checks WHERE user = ?1 ORDER BY day LIMIT 300').bind(user),
   ]);
   const old = read[jobs.length].results[0];
   const devices = read[jobs.length + 1].results[0].n;
@@ -418,8 +423,10 @@ async function doTest(env, user, body) {
 async function doCheck(env, body, now) {
   const data = await readToken(env, body.token);
   if (!data) return json(400, { error: 'bad_token' });
-  await env.DB.prepare(`INSERT OR IGNORE INTO checks (user, habit, day, name, cat, at)
-    SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE EXISTS (SELECT 1 FROM users WHERE id = ?1)`).bind(data.u, data.h, data.d, data.n, data.c, now).run();
+  // sw.js menempelkan lama mengerjakan (detik) di belakang token: "<isi>.<tanda>.<detik>"
+  const secs = cleanSpent(Number(String(body.token).split('.')[2])) || null;
+  await env.DB.prepare(`INSERT OR IGNORE INTO checks (user, habit, day, name, cat, at, secs)
+    SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 WHERE EXISTS (SELECT 1 FROM users WHERE id = ?1)`).bind(data.u, data.h, data.d, data.n, data.c, now, secs).run();
   return json(200, { ok: true });
 }
 

@@ -77,6 +77,7 @@ Handler aksi yang dipanggil dari dispatch (20 handler, 23 section):
 | `handleBackupAction`, `handleBackupFile` (`data-backup`, `#backupFile`) | `js/modules/backup.js` |
 | `handleReminder` (`data-remind`), `saveHabitTimes`, `habitFormCategory` | `js/modules/reminders.js` |
 | `handleHabitTime` (`data-habit-time`), `habitSetDone`, `setHabitWhen` | `js/modules/habit-times.js` |
+| `handleHabitTimer` (`data-habit-timer`), `habitStart`, `habitAverage`, `habitClockTick` (`data-habit-clock`) | `js/modules/habit-timer.js` |
 | `handleHabitTemplate` (`data-habit-tpl`) | `js/modules/habit-templates.js` |
 | `nativeAction` (`data-remind="app-…"`), `nativeBack`, `nativeResume` (dipanggil aplikasi Android) | `js/modules/android-app.js` |
 | `habitTick` (`data-habit-tick`), `openHabitEdit` (`data-action="edit-habit"`), `saveHabitEdit` | `js/modules/habit-today.js` |

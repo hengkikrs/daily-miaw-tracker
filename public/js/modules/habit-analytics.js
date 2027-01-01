@@ -401,6 +401,7 @@ function renderHabitsTab(year, monthIndex) {
   return `
     <div class="month-layout current-habits-view">
       ${totalHabits && !past ? habitNewMonthHtml({ year, monthIndex }) : ''}
+      ${year === now.year && monthIndex === now.monthIndex ? habitRunsHtml(taskTodayIso()) : ''}
       ${habitTodayHtml(year, monthIndex)}
       ${habitTimesFormHtml(monthData, year, monthIndex)}
       ${emptyState}

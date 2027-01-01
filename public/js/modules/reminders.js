@@ -1,7 +1,7 @@
 // Tracker Daily — reminders
 // Jam tiap kebiasaan dan pengingat di HP (Web Push).
 // Alur: aplikasi mengirim jadwal ke /api/push → server mengirim notifikasi pada jamnya →
-// tombol "Selesai" di notifikasi dicatat server → aplikasi mengambilnya dan mencentang.
+// tombol "Mulai" lalu "Selesai" di notifikasi dicatat server → aplikasi mengambilnya dan mencentang.
 // Bagian yang jalan saat aplikasi tertutup: public/sw.js. Penjelasan: docs/modules/reminders.md.
 // Teks berpasangan [Indonesia, Inggris], dipilih lewat sdT() (self-dev.js).
 // Classic script — urutan load: lihat <script> di public/index.html.
@@ -168,7 +168,7 @@ function remindPanelHtml() {
   const status = remindStatus();
   if (status === 'none') return '';
   const iosNote = remindIsIos()
-    ? `<p class="remind-note">${sdT(['Di iPhone, ketuk notifikasinya lalu ketuk Tandai selesai. Apple belum mengizinkan tombol langsung di notifikasi untuk aplikasi web.', 'On iPhone, tap the notification, then tap Mark as done. Apple does not allow buttons on notifications from web apps yet.'])}</p>`
+    ? `<p class="remind-note">${sdT(['Di iPhone, ketuk notifikasinya, lalu Mulai dan Selesai ada di aplikasi. Apple belum mengizinkan tombol langsung di notifikasi untuk aplikasi web.', 'On iPhone, tap the notification, then use Start and Done in the app. Apple does not allow buttons on notifications from web apps yet.'])}</p>`
     : '';
   if (status === 'on') {
     return `<section class="panel remind-panel is-on">
@@ -185,8 +185,8 @@ function remindPanelHtml() {
     </section>${nativeIsAndroid() ? nativeInstallHtml() : ''}`;
   }
   const intro = remindIsIos()
-    ? ['Saat jamnya tiba, notifikasi muncul di HP. Ketuk notifikasinya, lalu ketuk Tandai selesai.', 'When it is time, a notification appears on your phone. Tap it, then tap Mark as done.']
-    : ['Saat jamnya tiba, notifikasi muncul di HP. Ketuk Selesai di notifikasi itu dan kebiasaannya langsung tercentang, tanpa membuka aplikasi.', 'When it is time, a notification appears on your phone. Tap Done on it and the habit is ticked, without opening the app.'];
+    ? ['Saat jamnya tiba, notifikasi muncul di HP. Ketuk notifikasinya, lalu tekan Mulai dan Selesai di aplikasi.', 'When it is time, a notification appears on your phone. Tap it, then use Start and Done in the app.']
+    : ['Saat jamnya tiba, notifikasi muncul di HP. Ketuk Mulai saat mengerjakan, lalu Selesai, dan kebiasaannya tercentang tanpa membuka aplikasi. Detik yang berjalan terlihat di aplikasi.', 'When it is time, a notification appears on your phone. Tap Start when you begin, then Done, and the habit is ticked without opening the app. The running seconds show in the app.'];
   const body = {
     off: `<p>${sdT(intro)}</p>
       <button type="button" class="primary-button" data-remind="on" ${remindBusy ? 'disabled' : ''}>${uiIcon('bell')} ${remindBusy ? sdT(['Menyalakan…', 'Turning on…']) : sdT(['Nyalakan pengingat', 'Turn on reminders'])}</button>`,
@@ -267,16 +267,23 @@ function remindPlanRows(habit, year, monthIndex) {
     const dates = days.map((day) => habitDayDate(cat, day, slot, year, monthIndex));
     return !dates[index] || dates.indexOf(dates[index]) !== index;
   };
+  const average = habitAverage(habit, cat);
   return times.flatMap((time, turn) => days.map((day, index) => ({
     turn,
-    id: days.length > 1 ? `${habit.id}@${time}@${day}` : times.length > 1 ? `${habit.id}@${time}` : habit.id,
+    id: remindRowId(habit, cat, time, day),
     name: habit.name,
     cat,
     time,
     day,
+    ...(average ? { avg: average.seconds } : {}), // rata-rata lama mengerjakan, untuk ditulis di notifikasi
     done: habit.slots.map((on, slot) => (on || skip(slot, index)
       || habitDoneTimes(habit, { slot, date: habitDayDate(cat, day, slot, year, monthIndex) }).includes(time) ? 1 : 0)).join(''),
   })));
+}
+
+function remindRowId(habit, cat, time, day) {
+  if (habitDays(habit, cat).length > 1) return `${habit.id}@${time}@${day}`;
+  return habitTimes(habit).length > 1 ? `${habit.id}@${time}` : habit.id;
 }
 
 function remindPlanText(data) { return JSON.stringify([data, APP_LANG]); }
@@ -352,6 +359,7 @@ async function runRemindSync(userId) {
   const ack = syncHasLocalChanges() ? [] : remindAck;
   if (ack.length) body.ack = ack;
   remindPulledAt = Date.now();
+  remindPost({ type: 'runs' }); // hitungan yang dimulai dari notifikasi selagi aplikasi tertutup
   const out = await remindAsk(body);
   if (authSession?.user?.id !== userId) return;
   remindSent = planText;
@@ -364,6 +372,45 @@ async function runRemindSync(userId) {
   }
   if (out.checks.length) remindApply(out.checks, true);
   remindClearShown().catch((error) => console.warn(error));
+}
+
+/* ================= Hitungan waktu bersama service worker ================= */
+// Notifikasi digambar oleh sw.js, yang tidak bisa membaca data utama. Jadi kedua sisi saling mengabari
+// tiap kali hitungan dimulai, dibatalkan, atau selesai.
+async function remindPost(message) {
+  if (!remindDeviceOn() || !('serviceWorker' in navigator)) return;
+  const worker = await navigator.serviceWorker.getRegistration('/').catch(() => null);
+  worker?.active?.postMessage(message);
+}
+
+// Keadaan satu centang di aplikasi: sedang berjalan sejak kapan, selesai, atau belum mulai.
+function remindTellRun(habit, at, time) {
+  const key = habitRunKey(habit, at, time);
+  const date = at.cat === 'daily' || habit.days ? at.date : habitDates(habit, at.cat, at.slot, at.year, at.monthIndex)[0];
+  const day = habitDays(habit, at.cat).find((d) => habitDayDate(at.cat, d, at.slot, at.year, at.monthIndex) === date);
+  remindPost({
+    type: 'run',
+    id: remindRowId(habit, at.cat, time || habitTime(habit), day),
+    day: habitDateIso(at.year, at.monthIndex, date),
+    start: key ? habit.run[key] : 0,
+    done: time ? habitDoneTimes(habit, at).includes(time) : habitIsDone(habit, at),
+  });
+}
+
+// Mulai ditekan di notifikasi: teruskan hitungannya di sini, sejak saat itu.
+function remindStarted(check) {
+  if (check.user && check.user !== authSession?.user?.id) return;
+  const begun = remindBegin(check, check.start);
+  const { habit } = remindFindHabit(check);
+  if (begun) {
+    saveState();
+    if (syncCanRender()) renderShell();
+  }
+  const tag = { type: 'run', id: check.habit, day: check.day };
+  if (!habit) { remindPost({ ...tag, start: 0, done: true }); return; } // kebiasaannya sudah dihapus
+  const key = habitRunKey(habit, habitAt(check.cat, check.day), remindTimeOf(habit, check));
+  remindPost({ ...tag, start: key ? habit.run[key] : 0, done: remindIsDone(habit, check) });
+  if (begun) remindShowOpened();
 }
 
 // Kebiasaan yang dicentang di aplikasi: tutup notifikasinya yang masih tampil.
@@ -436,23 +483,32 @@ function remindIsDone(habit, check) {
   return time ? habitDoneTimes(habit, at).includes(time) : habitIsDone(habit, at);
 }
 
-// Centang satu pengingat. Bulan yang belum diisi disalin dulu dari bulan lalu.
-function remindMark(check) {
+// Kebiasaan yang masih bisa dicentang lewat pengingat. Bulan yang belum diisi disalin dulu dari bulan lalu.
+function remindOpenHabit(check) {
   let { habit, unfilled } = remindFindHabit(check);
   if (unfilled) {
     const [year, month] = check.day.split('-').map(Number);
     habitFillFromPrev(year, month - 1);
     habit = remindFindHabit(check).habit;
   }
-  if (!habit || habit.slots[remindSlot(check)] !== false || remindIsDone(habit, check)) return false;
-  habitSetDone(habit, habitAt(check.cat, check.day), true, remindTimeOf(habit, check));
+  return habit && habit.slots[remindSlot(check)] === false && !remindIsDone(habit, check) ? habit : null;
+}
+
+function remindBegin(check, start) {
+  const habit = remindOpenHabit(check);
+  return Boolean(habit) && habitStart(habit, habitAt(check.cat, check.day), remindTimeOf(habit, check), start);
+}
+
+// Centang satu pengingat. check.secs = lama mengerjakan menurut notifikasi atau jendela alarm.
+function remindMark(check) {
+  const habit = remindOpenHabit(check);
+  if (!habit) return false;
+  habitSetDone(habit, habitAt(check.cat, check.day), true, remindTimeOf(habit, check), check.secs || 0);
   return true;
 }
 
 function remindSlot(check) {
-  const day = Number(String(check.day).split('-')[2]);
-  if (check.cat === 'daily') return day - 1;
-  return check.cat === 'monthly' ? 0 : Math.floor((day - 1) / 7);
+  return habitSlotOfDate(check.cat, Number(String(check.day).split('-')[2]));
 }
 
 function remindApply(checks, fromServer) {
@@ -477,6 +533,9 @@ function remindApply(checks, fromServer) {
 function remindShowOpened() {
   if (!remindOpenItem || !isLoggedIn() || (canSyncRemote() && !remoteHydrated && !remoteSyncFailed)) return;
   const check = remindOpenItem;
+  // notifikasinya sudah berjalan: hitungannya diteruskan di sini
+  if (check.start && remindBegin(check, check.start)) saveState();
+  delete check.start;
   const found = remindFindHabit(check);
   if (!found.habit && !found.unfilled) { remindOpenItem = null; return; } // kebiasaannya sudah dihapus
   const habit = found.habit || { name: check.name, slots: [] };
@@ -484,6 +543,10 @@ function remindShowOpened() {
   const time = remindTimeOf(habit, check) || habitTime(habit);
   const [y, m, d] = check.day.split('-').map(Number);
   const date = new Date(y, m - 1, d).toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
+  const run = found.habit && habitRunKey(habit, habitAt(check.cat, check.day), remindTimeOf(habit, check));
+  const average = habitAverageText(habit, check.cat);
+  const button = (act, label, primary, off = false) => `<button type="button" class="${primary ? 'primary' : 'secondary'}-button" data-remind="${act}" ${off ? 'disabled' : ''}>${label}</button>`;
+  const finish = (off) => button('finish', `${uiIcon('check')} ${sdT(['Selesai', 'Done'])}`, true, off);
   document.getElementById('remindSheet')?.remove();
   const sheet = document.createElement('div');
   sheet.id = 'remindSheet';
@@ -493,13 +556,18 @@ function remindShowOpened() {
     ${habitArt(habit.name, 'habit-art')}
     <h2 id="remindSheetTitle">${escapeHtml(habit.name)}</h2>
     <p>${escapeHtml(date)}${time ? `, ${time}` : ''}</p>
+    ${average ? `<p class="habit-average">${average}</p>` : ''}
     ${done
-      ? `<p class="remind-done">${uiIcon('check')} ${sdT(['Sudah dicentang', 'Already ticked'])}</p><button type="button" class="primary-button" data-remind="close">${sdT(['Tutup', 'Close'])}</button>`
-      : `<button type="button" class="primary-button" data-remind="tick">${uiIcon('check')} ${sdT(['Tandai selesai', 'Mark as done'])}</button>
-        <button type="button" class="secondary-button" data-remind="close">${sdT(['Belum', 'Not yet'])}</button>`}
+      ? `<p class="remind-done">${uiIcon('check')} ${sdT(['Sudah dicentang', 'Already ticked'])}</p>${button('close', sdT(['Tutup', 'Close']), true)}`
+      : run
+        ? `${habitClockHtml(habit.run[run])}${finish(false)}${button('close', sdT(['Tutup, hitungan tetap jalan', 'Close, keep counting']), false)}`
+        : `<div class="remind-pair">${button('start', `${uiIcon('play')} ${sdT(['Mulai', 'Start'])}`, true)}${finish(true)}</div>
+        ${button('tick', sdT(['Centang tanpa waktu', 'Tick without a time']), false)}
+        ${button('close', sdT(['Belum', 'Not yet']), false)}`}
   </div>`;
   document.body.appendChild(sheet);
   sheet.querySelector('button').focus();
+  habitClockTick();
 }
 
 function remindCloseSheet() {
@@ -507,6 +575,7 @@ function remindCloseSheet() {
   document.getElementById('remindSheet')?.remove();
 }
 
+// Centang tanpa waktu.
 function remindTick() {
   const check = remindOpenItem;
   remindCloseSheet();
@@ -514,6 +583,24 @@ function remindTick() {
   saveState();
   renderShell();
   showToast('Miaw-keren! Sudah dicentang.');
+}
+
+// Mulai dan Selesai di layar yang terbuka dari notifikasi.
+function remindTimer(act) {
+  const check = remindOpenItem;
+  if (!check) return;
+  if (act === 'start') remindBegin(check, Date.now());
+  const { habit } = remindFindHabit(check);
+  if (!habit) { remindCloseSheet(); return; }
+  const [at, time] = [habitAt(check.cat, check.day), remindTimeOf(habit, check)];
+  const spent = act === 'finish' && habitRunKey(habit, at, time) ? habitSetDone(habit, at, true, time) : 0;
+  saveState();
+  renderShell();
+  remindTellRun(habit, at, time);
+  if (spent) {
+    remindCloseSheet();
+    showToast(habitSpentToast(habit, check.cat, spent));
+  } else remindShowOpened(); // gambar ulang: detiknya mulai berjalan, atau sudah diselesaikan di perangkat lain
 }
 
 /* ================= Tombol ================= */
@@ -605,13 +692,14 @@ function handleReminder(el) {
   if (act === 'test') remindTest();
   if (act === 'off') remindTurnOff();
   if (act === 'tick') remindTick();
+  if (act === 'start' || act === 'finish') remindTimer(act);
   if (act === 'close') remindCloseSheet();
 }
 
 /* ================= Awal ================= */
 function remindOpenFrom(data) {
   if (!data || !data.id || !/^\d{4}-\d{2}-\d{2}$/.test(data.day)) return;
-  remindOpenItem = { habit: String(data.id), day: data.day, cat: String(data.cat), name: String(data.name || '') };
+  remindOpenItem = { habit: String(data.id), day: data.day, cat: String(data.cat), name: String(data.name || ''), start: Number(data.start) || 0 };
   remindShowOpened();
 }
 
@@ -620,15 +708,16 @@ async function remindInit() {
   const params = new URLSearchParams(location.search);
   if (params.has('ingat')) {
     history.replaceState(null, '', location.pathname);
-    remindOpenFrom({ id: params.get('ingat'), day: params.get('tgl'), cat: params.get('kat'), name: params.get('nama') });
+    remindOpenFrom({ id: params.get('ingat'), day: params.get('tgl'), cat: params.get('kat'), name: params.get('nama'), start: params.get('mulai') });
   }
   if (!('serviceWorker' in navigator)) return;
   navigator.serviceWorker.addEventListener('message', (event) => {
     const data = event.data || {};
+    const check = { habit: data.id, day: data.day, cat: data.cat, name: data.name };
+    const ready = isLoggedIn() && (remoteHydrated || !canSyncRemote());
     if (data.type === 'open') remindOpenFrom(data);
-    if (data.type === 'check' && isLoggedIn() && (remoteHydrated || !canSyncRemote())) {
-      remindApply([{ habit: data.id, day: data.day, cat: data.cat, name: data.name }], false);
-    }
+    if (data.type === 'start' && ready) remindStarted({ ...check, start: data.start, user: data.user });
+    if (data.type === 'check' && ready) remindApply([{ ...check, secs: data.secs }], false);
   });
   try {
     const subscription = await remindSubscription();

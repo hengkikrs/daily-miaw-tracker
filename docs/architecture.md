@@ -101,6 +101,7 @@ Classic script berurutan + **buka pembungkus IIFE**; potong berdasarkan section 
 | `js/modules/admin.js` | 221 | Panel admin: daftar akun terdaftar (hanya melihat) |
 | `js/modules/habit-times.js` | 235 | Centang per tanggal dan jam, beberapa jam sehari |
 | `js/modules/habit-days.js` | 116 | Beberapa hari seminggu atau sebulan |
+| `js/modules/habit-timer.js` | 223 | Mulai, Selesai, detik berjalan, dan rata-rata waktu |
 | `js/modules/habit-templates.js` | 173 | Contoh kebiasaan per kategori |
 | `js/modules/reminders.js` | 611 | Jam kebiasaan & pengingat di HP |
 | `js/modules/android-app.js` | 309 | Sambungan ke aplikasi Android (folder `android/`) |

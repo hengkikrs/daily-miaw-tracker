@@ -195,6 +195,9 @@ function bindEvents() {
   const habitTimeBtn = event.target.closest('button[data-habit-time]');
   if (habitTimeBtn) { handleHabitTime(habitTimeBtn); return; }
 
+  const habitTimerBtn = event.target.closest('button[data-habit-timer]');
+  if (habitTimerBtn) { handleHabitTimer(habitTimerBtn); return; }
+
   const habitTplBtn = event.target.closest('button[data-habit-tpl]');
   if (habitTplBtn) { handleHabitTemplate(habitTplBtn); return; }
 

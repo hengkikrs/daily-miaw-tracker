@@ -32,15 +32,21 @@ function habitDoneTimes(habit, at) {
   return times.filter((time) => (habit.days ? habit.dates?.[`${at.date}|${time}`] : habit.ticks?.[`${at.slot}|${time}`]));
 }
 
+// Tanggal yang dicentang untuk tanggal ini; null bila minggu/bulan itu tidak punya jadwal.
+function habitSpot(habit, at) {
+  if (!habit.days) return at;
+  // harinya sudah diganti setelah pengingat dikirim: pakai hari pertama yang belum selesai
+  const dates = habitDates(habit, at.cat, at.slot, at.year, at.monthIndex);
+  if (!dates.length || dates.includes(at.date)) return dates.length ? at : null;
+  return { ...at, date: dates.find((date) => !habitIsDone(habit, { ...at, date })) || dates[0] };
+}
+
 // Satu-satunya jalan mengubah centang. time kosong = seluruh jam pada tanggal itu.
-function habitSetDone(habit, at, on, time = '') {
-  let spot = at;
-  if (habit.days) {
-    // harinya sudah diganti setelah pengingat dikirim: pakai hari pertama yang belum selesai
-    const dates = habitDates(habit, at.cat, at.slot, at.year, at.monthIndex);
-    if (!dates.length) return;
-    if (!dates.includes(at.date)) spot = { ...at, date: dates.find((date) => !habitIsDone(habit, { ...at, date })) || dates[0] };
-  }
+// spent = lama mengerjakan dalam detik. Tanpa spent, hitungan yang sedang berjalan untuk centang itu
+// yang dipakai; 0 = centang tanpa waktu. Mengembalikan detik yang tercatat.
+function habitSetDone(habit, at, on, time = '', spent = undefined) {
+  const spot = habitSpot(habit, at);
+  if (!spot) return 0;
   const times = habitTimes(habit);
   let done = on ? times : [];
   if (time && times.length > 1) {
@@ -49,6 +55,7 @@ function habitSetDone(habit, at, on, time = '') {
     done = times.filter((t) => now.has(t));
   }
   habitWriteDone(habit, spot, times.length > 1 ? done.length === times.length : on, done);
+  return habitSettle(habit, spot, times.length > 1 ? time : '', spent);
 }
 
 function habitWriteDone(habit, at, full, done = []) {
@@ -110,6 +117,7 @@ function setHabitWhen(habit, cat, when, year, monthIndex) {
       if (kept.length) habitWriteDone(habit, at, kept.length === times.length, kept);
     });
   });
+  habitMoveSpent(habit, old, { cat, year, monthIndex, today, timeNow, dayNow });
   return true;
 }
 

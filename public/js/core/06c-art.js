@@ -184,6 +184,7 @@ const UI_ICONS = {
   calendar: '<path d="M4 6h16v14H4V6ZM4 10h16M8 3v4M16 3v4"/>',
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
   check: '<path d="m5 12 4.5 4.5L19 7"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5L8 5.5Z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   phone: '<path d="M7 3h10v18H7V3ZM11 18h2"/>',
   flame: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2.5-6 1 1 1.5 2 2 3 1-2 1.5-5 1.5-8Z"/>',

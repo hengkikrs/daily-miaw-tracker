@@ -51,10 +51,10 @@ function refreshDay() {
 }
 
 // Kotak centang yang digambar kemarin akan mengisi tanggal kemarin: gambar ulang dulu, baru dicentang lagi.
-function tickIsStale(iso) {
+function tickIsStale(iso, message = null) {
   if (!dayChanged() || iso !== shownIso) return false;
   renderShell();
-  showToast('Hari sudah berganti. Centang sekali lagi untuk hari ini.');
+  showToast(message ? sdT(message) : 'Hari sudah berganti. Centang sekali lagi untuk hari ini.');
   return true;
 }
 
@@ -64,6 +64,7 @@ function renderShell() {
   renderShellInner();
   renderTabHelp();
   pomoTick();
+  habitClockTick();
   if (typeof APP_LANG !== 'undefined' && APP_LANG === 'en') translateDom();
 }
 

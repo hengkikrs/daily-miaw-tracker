@@ -36,7 +36,8 @@ CREATE TABLE IF NOT EXISTS outbox (
 CREATE INDEX IF NOT EXISTS outbox_hold ON outbox(hold);
 CREATE INDEX IF NOT EXISTS outbox_user ON outbox(user);
 
--- Centang dari notifikasi yang belum diambil aplikasi.
+-- Centang dari notifikasi yang belum diambil aplikasi. secs = lama mengerjakan; kosong bila tanpa Mulai.
+-- Basis data yang dibuat sebelum 2 Januari 2027: ALTER TABLE checks ADD COLUMN secs INTEGER;
 CREATE TABLE IF NOT EXISTS checks (
   user TEXT NOT NULL,
   habit TEXT NOT NULL,
@@ -44,5 +45,6 @@ CREATE TABLE IF NOT EXISTS checks (
   name TEXT NOT NULL,
   cat TEXT NOT NULL,
   at INTEGER NOT NULL,
+  secs INTEGER,
   PRIMARY KEY (user, habit, day)
 );

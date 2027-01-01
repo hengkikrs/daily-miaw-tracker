@@ -160,6 +160,7 @@ function renderHabitRow(habit, categoryKey, year, monthIndex, slotIndexes, focus
           <strong>${escapeHtml(habit.name)}</strong>
           ${habit.active ? '' : '<span class="habit-meta">Dijeda</span>'}
           ${habitTimeChip(habit, categoryKey)}
+          ${habitAverageHtml(habit, categoryKey)}
         </div>
       </th>
       <td class="points-col">
@@ -284,10 +285,10 @@ function toggleSlot(input) {
   // kotak mingguan & bulanan tanpa tanggal berlaku untuk seluruh kotaknya
   const { year, monthIndex } = habitPeriod();
   const date = Number(input.dataset.date) || (categoryKey === 'daily' ? slotIndex : slotIndex * 7) + 1;
-  habitSetDone(habit, habitAt(categoryKey, habitDateIso(year, monthIndex, date)), input.checked);
+  const spent = habitSetDone(habit, habitAt(categoryKey, habitDateIso(year, monthIndex, date)), input.checked);
   saveState();
   rerenderWithScroll(scroller?.dataset.scrollKey, scroller?.scrollLeft || 0);
-  showToast(input.checked ? 'Miaw-keren! Sudah dicentang.' : 'Centangnya dibatalkan.');
+  showToast(spent ? habitSpentToast(habit, categoryKey, spent) : input.checked ? 'Miaw-keren! Sudah dicentang.' : 'Centangnya dibatalkan.');
 }
 
 function toggleActive(categoryKey, habitId) {
@@ -328,6 +329,7 @@ function resetMonthChecks() {
       habit.slots = habit.slots.map(() => false);
       delete habit.ticks;
       delete habit.dates;
+      delete habit.spent;
     });
   });
 
