@@ -1,5 +1,5 @@
 // MiawAI chat proxy. Model gratis dijalankan Worker Cloudflare (cloudflare/miawai-worker.js).
-// POST { model, messages:[{role,content}] } -> { reply, model }.
+// POST { model, messages:[{role,content}] } -> { reply, model }. Perlu login: token sesi Supabase di Authorization.
 // Bukti untuk Worker adalah token OIDC yang dikirim Vercel ke setiap function, jadi tidak ada
 // kunci yang perlu disimpan. Model di luar daftar tidak pernah diteruskan.
 
@@ -35,6 +35,37 @@ function upstreamError(res, status, detail) {
   return json(res, 502, { error: 'upstream_error', codes: codes ? codes.replace(/"/g, '') : String(status) });
 }
 
+// Jatah per akun, dihitung per instance fungsi. Jatah harian seluruh situs dijaga Cloudflare.
+const PER_MINUTE = 12;
+const PER_DAY = 150;
+const DAY = 24 * 60 * 60 * 1000;
+const RATE = new Map();
+
+function overLimit(user) {
+  const now = Date.now();
+  if (RATE.size > 5000) RATE.clear();
+  const hits = (RATE.get(user) || []).filter((t) => now - t < DAY);
+  if (hits.length >= PER_DAY || hits.filter((t) => now - t < 60000).length >= PER_MINUTE) return true;
+  hits.push(now);
+  RATE.set(user, hits);
+  return false;
+}
+
+// Id pemilik sesi. Kosong bila belum login atau sesinya sudah tidak berlaku.
+async function userIdOf(req) {
+  const base = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (!token) return '';
+  if (!base || !key) throw new Error('unconfigured');
+  const r = await fetch(base + '/auth/v1/user', {
+    headers: { apikey: key, Authorization: 'Bearer ' + token },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (r.status >= 500 || r.status === 429) throw new Error('auth ' + r.status);
+  return r.ok ? String((await r.json()).id || '') : '';
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'method_not_allowed' });
 
@@ -60,13 +91,11 @@ export default async function handler(req, res) {
     return json(res, 400, { error: 'no_user_message' });
   }
 
-  const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'local';
-  const now = Date.now();
-  globalThis.__miawRate = globalThis.__miawRate || new Map();
-  const hits = (globalThis.__miawRate.get(ip) || []).filter((t) => now - t < 60000);
-  if (hits.length >= 12) return json(res, 429, { error: 'too_many_requests' });
-  hits.push(now);
-  globalThis.__miawRate.set(ip, hits);
+  let user = '';
+  try { user = await userIdOf(req); } catch (err) { return upstreamError(res, 502, 'sesi: ' + (err && err.message)); }
+  // Kalimatnya untuk tab lama yang belum mengirim bukti login; versi baru punya kalimat sendiri.
+  if (!user) return json(res, 401, { error: 'Muat ulang halaman ini dan pastikan kamu sudah masuk, lalu coba lagi.' });
+  if (overLimit(user)) return json(res, 429, { error: 'too_many_requests' });
 
   try {
     const upstream = await fetch(WORKER_URL, {

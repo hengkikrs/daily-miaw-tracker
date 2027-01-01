@@ -1,5 +1,6 @@
-// Login dengan username, sepenuhnya di server.
-// POST { username, password } -> 200 sesi Supabase | 401 { error: 'invalid_login' } | 429 | 502
+// Username: login dengannya, dan memeriksa apakah sudah dipakai. Sepenuhnya di server.
+// POST { username, password }    -> 200 sesi Supabase | 401 { error: 'invalid_login' } | 429 | 502
+// POST { username, check: true } -> 200 { available } | 429 | 502; nama milik akun yang login tidak dihitung
 // Email akun hanya sampai ke browser sebagai bagian dari sesi, yaitu setelah password-nya benar.
 // Username yang tidak ada dan password yang salah dijawab sama persis.
 
@@ -31,7 +32,7 @@ async function readJson(req) {
 }
 
 // Akun paling lama lebih dulu, supaya akun baru bernama sama tidak bisa menggeser pemilik lamanya.
-async function emailsFor(username, base, key) {
+async function ownersOf(username, base, key) {
   const found = [];
   for (let page = 1; page <= 10; page += 1) {
     const r = await fetch(`${base}/auth/v1/admin/users?page=${page}&per_page=1000`, {
@@ -45,10 +46,24 @@ async function emailsFor(username, base, key) {
       && String((u.user_metadata && u.user_metadata.username) || '').toLowerCase() === username));
     if (users.length < 1000) break;
   }
-  return found
-    .sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')))
-    .slice(0, SAME_NAME_MAX)
-    .map((u) => u.email);
+  return found.sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')));
+}
+
+async function callerId(req, base, key) {
+  const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (!token) return '';
+  const r = await fetch(`${base}/auth/v1/user`, {
+    headers: { apikey: key, Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(8000),
+  });
+  return r.ok ? String((await r.json()).id || '') : '';
+}
+
+// Pendaftaran yang tidak pernah diselesaikan (email belum terbukti) tidak menahan nama.
+async function checkName(req, res, username, base, key) {
+  const me = await callerId(req, base, key);
+  const owners = await ownersOf(username, base, key);
+  return json(res, 200, { available: !owners.some((u) => u.id !== me && (u.email_confirmed_at || u.confirmed_at)) });
 }
 
 export default async function handler(req, res) {
@@ -57,12 +72,13 @@ export default async function handler(req, res) {
   const payload = await readJson(req);
   const username = String(payload.username || '').trim().toLowerCase();
   const password = typeof payload.password === 'string' ? payload.password : '';
-  if (!/^[a-z0-9._-]{1,30}$/.test(username) || !password || password.length > 200) {
-    return json(res, 401, { error: 'invalid_login' });
-  }
+  const check = payload.check === true;
+  const named = /^[a-z0-9._-]{1,30}$/.test(username);
+  if (check && !named) return json(res, 400, { error: 'invalid_username' });
+  if (!check && (!named || !password || password.length > 200)) return json(res, 401, { error: 'invalid_login' });
 
   const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'local';
-  if (tooMany(`ip:${ip}`, 20, MINUTE) || tooMany(`user:${username}`, 20, 10 * MINUTE)) {
+  if (tooMany(`ip:${ip}`, 20, MINUTE) || (!check && tooMany(`user:${username}`, 20, 10 * MINUTE))) {
     return json(res, 429, { error: 'too_many_requests' });
   }
 
@@ -71,7 +87,9 @@ export default async function handler(req, res) {
   if (!base || !key) return json(res, 500, { error: 'unconfigured' });
 
   try {
-    for (const email of await emailsFor(username, base, key)) {
+    if (check) return await checkName(req, res, username, base, key);
+    const owners = await ownersOf(username, base, key);
+    for (const { email } of owners.slice(0, SAME_NAME_MAX)) {
       const r = await fetch(`${base}/auth/v1/token?grant_type=password`, {
         method: 'POST',
         headers: { apikey: key, 'Content-Type': 'application/json' },
