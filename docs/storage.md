@@ -70,7 +70,12 @@ scopedKey(key) = authSession?.user?.id ? `${key}:${authSession.user.id}` : key
 | `sendPendingBeforeHide()` | Saat tab ditutup: `PATCH … &state->__stores->>savedAt=eq.<versi>` + `keepalive`, jadi server menolak bila datanya sudah berubah |
 | `hydrateRemoteState()` | Muatan pertama setelah buka/masuk |
 
-Perangkat tanpa catatan versi (baru, atau dari versi lama aplikasi) mengikuti data server, sama seperti perilaku sebelumnya. Bila penyimpanan browser penuh, catatan versi dibuang dan yang dikirim hanya hasil gabungan utuh.
+Perangkat tanpa catatan versi (baru, atau dari versi lama aplikasi) mengikuti data server, sama seperti perilaku sebelumnya.
+
+### Penyimpanan browser penuh (ui167)
+- Semua store dibaca lewat `storeRead()` dan ditulis lewat `storeSave()` (perubahan pengguna) atau `storePut()` (hasil sinkronisasi), jangan langsung ke `localStorage`.
+- Tulisan yang ditolak: catatan versi dilepas dulu, dicoba lagi, lalu dipegang di memori (`storeHeld`). Isinya tetap tampil dan tetap terkirim ke akun, dan pengguna selalu diberi tahu. `storeFlush()` memindahkannya ke browser begitu ada ruang.
+- Bila catatan versi tidak muat padahal ada perubahan yang belum terkirim, `sync-base.v1.rev` berisi `belum-terkirim`. Saat dibuka lagi semua isi digabung, tidak ada yang dianggap dihapus.
 
 Keluar akun: perubahan tertunda dikirim dulu. Bila gagal, data akun **tidak** dihapus dari perangkat dan digabung saat masuk lagi.
 

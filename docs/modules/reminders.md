@@ -28,11 +28,13 @@ Tiap kebiasaan punya jam. Saat jamnya tiba, notifikasi muncul di HP walau aplika
 - `habit.time` = `"JJ:MM"`, `habit.day` = 0–6 (0 = Minggu) untuk mingguan, 1–31 untuk bulanan. Harian tidak memakai `day`. Keduanya tambahan, kebiasaan lama tanpa jam tetap sah tetapi tidak diingatkan.
 - `state.remindOn` = ada perangkat yang memakai pengingat, jadi perangkat lain ikut mengirim perubahan jadwal.
 - `monthData.emptied` = bulan sengaja dikosongkan (beda dengan bulan baru yang belum diisi).
+- `monthData.copyAsk` = `true` bila kebiasaan baru ditambahkan di bulan kosong dan pengguna belum memilih nasib daftar bulan lalu, `false` sesudah memilih (salin atau "Tidak usah"). Tambahan, tidak perlu migrasi.
 - `miaw-tracker.reminders.v1` (per akun) = perangkat ini menyalakan pengingat.
 
 ## Aturan jadwal
 - Mingguan dihitung per 7 tanggal seperti di tabel. Server dan aplikasi Android menaruh hari yang tidak ada di sisa bulan (29–31) pada tanggal penutupnya; `remindPlanRows` menandai kotak seperti itu selesai, jadi tidak diingatkan.
 - Tanggal 29–31 di bulan pendek jatuh pada hari terakhir.
+- Selama `copyAsk` bernilai `true`, kebiasaan bulan lalu yang belum ada di bulan ini tetap diingatkan (`remindLeftBehind`).
 - Bulan baru yang belum diisi memakai daftar bulan terakhir. Centang pertamanya menyalin seluruh daftar ke bulan itu (`habitFillFromPrev`).
 - Yang sudah dicentang tidak diingatkan. Pengingat yang terlambat lebih dari 3 jam dilewati.
 

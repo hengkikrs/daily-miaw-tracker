@@ -484,7 +484,6 @@
   "urutkan": "Sort",
   "urutkan_catatan": "Sort notes",
   "username": "Username",
-  "username_tidak_ditemukan_coba_login_dengan_email": "Username not found. Try signing in with your email.",
   "warna": "Color",
   "website_habit_goals": "Website · Habit · Goals",
   "ya_hapus": "Yes, delete",
@@ -1449,7 +1448,6 @@
   "confirm_password": "Confirm Password",
   "sort": "Sort",
   "sort_notes": "Sort notes",
-  "username_not_found_try_signing_in_with_your_email": "Username not found. Try signing in with your email.",
   "color": "Color",
   "yes_delete": "Yes, delete",
   "or": "or",
@@ -2323,5 +2321,9 @@
   "ui165_dicentang_pada_tanggal": "Ticked on the dates you pick.",
   "ui165_pilih_dari_contoh": "Pick from the samples below, or write your own habit.",
   "ui165_tulis_kebiasaan_sendiri": "Write my own habit",
-  "ui165_cth_minum_air": "e.g. Drink water after waking up"
+  "ui165_cth_minum_air": "e.g. Drink water after waking up",
+  "ui167_username_atau_password_salah": "Wrong username or password. Try signing in with your email.",
+  "ui167_masuk_username_tidak_bisa": "Username sign-in isn’t available right now. Try signing in with your email.",
+  "ui167_hari_sudah_berganti": "It’s a new day. Tick it once more for today.",
+  "ui167_penuh_dan_offline": "Browser storage is full and the server can’t be reached. Keep this page open for now."
 }

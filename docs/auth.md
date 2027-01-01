@@ -28,7 +28,8 @@ logout → logoutAuth() (L7238) → clearAuthSession() → applyUserScope() (sco
 | `startOtpCountdown` / `otpRemainingSeconds` | L710 / L591 | Cooldown kirim ulang OTP (`OTP_RESEND_SECONDS = 60`) |
 | `renderAuthScreen` / `renderAuthPanel` | L1182 / L1275 | Dua mode: layar penuh (belum login) dan panel akun di topbar |
 | `loginWithPassword` / `signupWithPassword` / `resendSignupOtp` / `verifyAuthOtp` | L7061 / L7098 / L7155 / L7185 | Alur password + OTP Supabase |
-| `resolveLoginEmail` | L7047 | username → email: cache lokal `miaw-tracker.username-map.v1`, lalu `GET /api/lookup-user?u=` |
+| `savedUsernameEmail` / `usernameSession` | ui167 | Login dengan username: email dari cache lokal `miaw-tracker.username-map.v1` bila didaftarkan di perangkat ini, selain itu `POST /api/login-username` mencocokkan password di server dan menjawab sesi |
+| `clearPrivateMemory` | ui167 | Membuang obrolan MiawAI, hasil AI, pencarian, dan isian di memori. Dipanggil `applyUserScope`, `logoutAuth`, `confirmAccountDeletion`; variabel halaman baru yang berisi data pengguna harus ditambahkan di sini |
 | `logoutAuth` | L7238 | Keluar + reset scope |
 | `updateAccountProfile` / `changeAccountPassword` / `confirmAccountDeletion` | L7263 / L7295 / L7333 | Profil, ganti password, dan penjadwalan hapus akun (24 jam) via `POST /api/schedule-deletion` |
 
@@ -44,7 +45,8 @@ Helper validasi password (murni, tanpa state): `evaluatePassword` (L1136), `allP
 ## Server-side (`api/`) — jangan ubah tanpa approval
 | Endpoint | Fungsi |
 |---|---|
-| `api/lookup-user.js` | `GET /api/lookup-user?u=<username>` → `{email}`; rate-limited; service key tidak pernah ke browser |
+| `api/login-username.js` | `POST {username, password}` → sesi Supabase, atau `401 invalid_login` yang sama persis untuk username tidak ada, password salah, dan email belum diverifikasi; rate-limited. Username tidak unik, jadi akun bernama sama dicoba dari yang paling lama |
+| `api/lookup-user.js` | Sengaja mati sejak ui167 (selalu `404 not_found`): dulu menjawab email pemilik username kepada siapa pun. Jangan dihidupkan lagi |
 | `api/miawai-chat.js` | Proxy chat AI (whitelist model; system prompt scope tracker) → Worker `cloudflare/miawai-worker.js` |
 | `api/push.js` | Pengingat kebiasaan: `sync`/`test`/`off` perlu token login, `check` memakai token bertanda tangan → Worker `cloudflare/pengingat-worker.js` |
 | `api/schedule-deletion.js` | `POST {userId}` menandai `deletion_requested_at`; purge akun kedaluwarsa (24 jam) via admin delete |

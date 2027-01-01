@@ -249,3 +249,15 @@ Bug yang diperbaiki:
 Permintaan pemilik: satu centang di Januari menambah 8%, padahal seharusnya dibagi kebiasaan satu bulan itu. `habitPace` (sampai hari ini, ui165 dan sebelumnya) dihapus; semua halaman memakai `calculateMonthStats().average`. Satu dari 372 centang kini 0,3%.
 
 Akibat yang disengaja: persentase bulan berjalan selalu kecil di awal bulan, dan kebiasaan yang dibuat di tengah bulan tetap dibagi sebulan penuh, sama seperti hitungan centang di tabel.
+
+## ui167 — lima bug parah (2027-01-02)
+
+Permintaan pemilik: perbaiki lima bug parah dari pemeriksaan 1 Januari 2027.
+
+1. **Email bocor lewat username.** `api/lookup-user.js` menjawab email pemilik username kepada siapa pun. Login dengan username kini dicocokkan di server oleh `api/login-username.js`, dan alamat lama selalu menjawab 404.
+2. **Hari tidak berganti selagi halaman terbuka.** `followToday()` dan `refreshDay()` di `09-router.js` memindahkan semua acuan "hari ini" saat halaman dilihat lagi atau tengah malam lewat. `tickIsStale()` mencegah centang masuk ke tanggal kemarin. Tombol "Pakai lagi" di luar halaman Kebiasaan selalu untuk bulan berjalan.
+3. **Satu kebiasaan baru di bulan kosong mematikan pengingat lama dan tawaran menyalin.** Keduanya kini bertahan sampai pengguna memilih (`monthData.copyAsk`, `habitLeftBehind()`).
+4. **Penyimpanan penuh menghilangkan perubahan tanpa pesan.** Lihat "Penyimpanan browser penuh" di `docs/storage.md`.
+5. **Obrolan MiawAI dan hasil AI terlihat oleh akun berikutnya.** `clearPrivateMemory()` di `03-state.js`; jawaban yang terlambat datang diabaikan.
+
+Kunci dan kolom baru bersifat tambahan, tidak perlu migrasi. Database, Worker, dan aplikasi Android tidak diubah.

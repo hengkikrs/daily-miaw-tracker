@@ -484,7 +484,6 @@
   "urutkan": "Urutkan",
   "urutkan_catatan": "Urutkan catatan",
   "username": "Username",
-  "username_tidak_ditemukan_coba_login_dengan_email": "Username tidak ditemukan. Coba login dengan email.",
   "warna": "Warna",
   "website_habit_goals": "Website · Habit · Goals",
   "ya_hapus": "Ya, hapus",
@@ -1449,7 +1448,6 @@
   "confirm_password": "Ulangi Password",
   "sort": "Urutkan",
   "sort_notes": "Urutkan catatan",
-  "username_not_found_try_signing_in_with_your_email": "Username tidak ditemukan. Coba login dengan email.",
   "color": "Warna",
   "yes_delete": "Ya, hapus",
   "or": "atau",
@@ -2323,5 +2321,9 @@
   "ui165_dicentang_pada_tanggal": "Dicentang pada tanggal yang kamu pilih.",
   "ui165_pilih_dari_contoh": "Pilih dari contoh di bawah ini, atau tulis kebiasaanmu sendiri.",
   "ui165_tulis_kebiasaan_sendiri": "Tulis kebiasaan sendiri",
-  "ui165_cth_minum_air": "cth. Minum air putih setelah bangun"
+  "ui165_cth_minum_air": "cth. Minum air putih setelah bangun",
+  "ui167_username_atau_password_salah": "Username atau password salah. Coba masuk dengan email.",
+  "ui167_masuk_username_tidak_bisa": "Masuk dengan username sedang tidak bisa. Coba masuk dengan email.",
+  "ui167_hari_sudah_berganti": "Hari sudah berganti. Centang sekali lagi untuk hari ini.",
+  "ui167_penuh_dan_offline": "Penyimpanan browser penuh dan belum tersambung ke server. Jangan tutup halaman ini dulu."
 }

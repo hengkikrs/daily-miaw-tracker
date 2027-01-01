@@ -8,7 +8,7 @@ Nama produk: **Miaw Tracker** (`🐴 Miaw Tracker - Analitik Kebiasaan`).
 - HTML statis `public/index.html` (`<script>` classic di akhir `<body>`, tanpa inline handler; urutan = kontrak load).
 - CSS: `public/styles.css` + `public/theme.css` (token semua tema) + `public/css/*.css` (ilustrasi, halaman depan, kebiasaan, dashboard & daftar).
 - Server lokal: `server.js` (HTTP statis native, tanpa dependency).
-- Serverless: `api/lookup-user.js`, `api/miawai-chat.js`, `api/push.js`, `api/schedule-deletion.js` (kunci rahasia hanya di server). MiawAI diteruskan ke Worker Cloudflare `cloudflare/miawai-worker.js`, pengingat kebiasaan ke `cloudflare/pengingat-worker.js`.
+- Serverless: `api/login-username.js`, `api/lookup-user.js` (sengaja mati), `api/miawai-chat.js`, `api/push.js`, `api/schedule-deletion.js` (kunci rahasia hanya di server). MiawAI diteruskan ke Worker Cloudflare `cloudflare/miawai-worker.js`, pengingat kebiasaan ke `cloudflare/pengingat-worker.js`.
 - Backend: Supabase (Auth + tabel `tracker_daily_states`) — bersifat **opsional**: bila `supabaseUrl`/`supabaseKey` kosong maka `remoteEnabled=false` dan aplikasi berjalan penuh secara offline via localStorage.
 - Deploy: Vercel static + functions, `framework: null`, build custom tanpa bundler.
 
