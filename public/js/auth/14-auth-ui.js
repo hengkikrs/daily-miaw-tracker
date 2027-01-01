@@ -578,18 +578,30 @@ function renderAccountTab() {
   `;
 }
 
-async function resolveLoginEmail(identifier) {
-  if (identifier.includes('@')) return identifier;
-  // Username → email: cari di cookie lokal, lalu endpoint lookup server-side.
+// Username yang didaftarkan di perangkat ini langsung diketahui email-nya.
+function savedUsernameEmail(username) {
   try {
     const map = JSON.parse(localStorage.getItem('miaw-tracker.username-map.v1') || '{}');
-    if (map[identifier]) return map[identifier];
-  } catch { /* abaikan map rusak */ }
-  const res = await fetch(`/api/lookup-user?u=${encodeURIComponent(identifier)}`, { cache: 'no-store' });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error('lookup_failed');
-  const data = await res.json().catch(() => null);
-  return data?.email || null;
+    return map[username] || '';
+  } catch { return ''; } // abaikan map rusak
+}
+
+// Username lain dicocokkan di server (api/login-username.js): email pemiliknya tidak pernah
+// dikirim ke browser sebelum password-nya terbukti benar.
+async function usernameSession(username, password) {
+  const res = await fetch('/api/login-username', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password }),
+    cache: 'no-store',
+  }).catch((error) => { console.warn(error); return null; });
+  const session = res?.ok ? await res.json().catch(() => null) : null;
+  if (session?.access_token) return session;
+  const error = new Error(`login-username ${res ? res.status : 'offline'}`);
+  error.notice = res?.status === 401
+    ? 'Username atau password salah. Coba masuk dengan email.'
+    : 'Masuk dengan username sedang tidak bisa. Coba masuk dengan email.';
+  throw error;
 }
 
 async function loginWithPassword(form) {
@@ -602,19 +614,16 @@ async function loginWithPassword(form) {
   renderAuthScreen();
 
   try {
-    const email = await resolveLoginEmail(identifier);
-    if (!email) {
-      showToast('Username tidak ditemukan. Coba login dengan email.');
-      return;
-    }
-
-    const session = await authFetch('/auth/v1/token?grant_type=password', {
-      method: 'POST',
-      body: JSON.stringify({
-        email,
-        password,
-      }),
-    });
+    const email = identifier.includes('@') ? identifier : savedUsernameEmail(identifier);
+    const session = email
+      ? await authFetch('/auth/v1/token?grant_type=password', {
+        method: 'POST',
+        body: JSON.stringify({
+          email,
+          password,
+        }),
+      })
+      : await usernameSession(identifier, password);
 
     completeLogin(session);
     renderShell();
@@ -623,7 +632,7 @@ async function loginWithPassword(form) {
     maybeStartOnboarding();
   } catch (error) {
     console.warn(error);
-    showToast('Email atau password salah, atau akun belum diverifikasi.');
+    showToast(error.notice || 'Email atau password salah, atau akun belum diverifikasi.');
   } finally {
     authIsBusy = false;
     if (!isLoggedIn()) renderAuthScreen();
