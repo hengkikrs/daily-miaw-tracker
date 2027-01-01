@@ -12,6 +12,7 @@ const ADMIN_VIA = { google: 'Google', email: 'Email' };
 
 let adminFor = '';        // id akun yang sudah ditanyakan ke server
 let adminYes = false;     // jawaban server untuk akun itu
+let adminGoogle = false;  // akun admin, tetapi sesinya dibuka dengan password
 let adminList = null;     // null: belum dimuat
 let adminMore = false;
 let adminBusy = false;
@@ -24,6 +25,7 @@ let adminJob = null;      // permintaan yang jawabannya masih ditunggu
 function adminForget() {
   adminFor = '';
   adminYes = false;
+  adminGoogle = false;
   adminList = null;
   adminMore = false;
   adminBusy = false;
@@ -46,7 +48,7 @@ async function adminAsk(query) {
 function adminEntryHtml() {
   if (!canSyncRemote()) return '';
   if (adminFor !== authSession.user.id) adminCheck(authSession.user.id);
-  return adminYes ? adminEntryPanel() : '<span id="adminSlot" hidden></span>';
+  return adminYes || adminGoogle ? adminEntryPanel() : '<span id="adminSlot" hidden></span>';
 }
 
 function adminEntryPanel() {
@@ -57,7 +59,9 @@ function adminEntryPanel() {
             <p>${sdT(['Lihat semua akun yang terdaftar. Menu ini hanya muncul untuk admin.', 'See every registered account. Only admins see this menu.'])}</p>
           </div>
         </div>
-        <button class="primary-button" type="button" data-admin="open">${sdT(['Lihat Akun Terdaftar', 'View Registered Accounts'])}</button>
+        ${adminYes
+    ? `<button class="primary-button" type="button" data-admin="open">${sdT(['Lihat Akun Terdaftar', 'View Registered Accounts'])}</button>`
+    : `<p class="admin-hint">${sdT(['Supaya aman, panel ini hanya terbuka kalau kamu masuk lewat Google. Keluar dulu, lalu pilih Google di halaman masuk.', 'For safety, this panel only opens when you sign in with Google. Sign out, then choose Google on the sign-in page.'])}</p>`}
       </section>`;
 }
 
@@ -65,18 +69,20 @@ function adminEntryPanel() {
 async function adminCheck(userId) {
   adminFor = userId;
   let yes = null;
+  let google = false;
   try {
     const { status, data } = await adminAsk('?check=1');
-    if (status === 200) yes = data?.admin === true;
+    if (status === 200) { yes = data?.admin === true; google = data?.needGoogle === true; }
   } catch (error) {
     console.warn(error);
   }
   if (adminFor !== userId) return;
   if (yes === null) { adminFor = ''; return; }
   adminYes = yes;
+  adminGoogle = google;
   // Hanya tempatnya yang diisi, supaya isian profil yang sedang diketik tidak hilang.
   const slot = document.getElementById('adminSlot');
-  if (yes && slot) slot.outerHTML = adminEntryPanel();
+  if ((yes || google) && slot) slot.outerHTML = adminEntryPanel();
 }
 
 /* ---------- Memuat daftar ---------- */

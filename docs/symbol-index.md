@@ -83,9 +83,9 @@
 
 `bindEvents`@7 · `goalBtn`@171 · `progBtn`@174 · `habitPeriodBtn`@177 · `projBtn`@180 · `noteBtn`@183 · `docBtn`@186 · `helpBtn`@189 · `remindBtn`@192 · `habitTimeBtn`@195 · `habitTimerBtn`@198 · `habitTplBtn`@201 · `habitEditEl`@204 · `sdBtn`@207 · `backupBtn`@210 · `adminBtn`@213 · `lapBtn`@216
 
-## public/js/modules/admin.js (222 baris, 29 deklarasi top-level, 21 deklarasi bersarang)
+## public/js/modules/admin.js (228 baris, 30 deklarasi top-level, 22 deklarasi bersarang)
 
-`ADMIN_STEP`@9 · `ADMIN_WEEK_MS`@10 · `ADMIN_VIA`@11 · `adminFor`@13 · `adminYes`@14 · `adminList`@15 · `adminMore`@16 · `adminBusy`@17 · `adminError`@18 · `adminQuery`@19 · `adminShown`@20 · `adminJob`@21 · `adminForget`@24 · `adminAsk`@36 · `token`@37 · `adminEntryHtml`@46 · `adminEntryPanel`@52 · `adminCheck`@65 · `yes`@67 · `slot`@78 · `adminLoad`@83 · `job`@84 · `error`@89 · `adminErrorText`@111 · `renderAdminPage`@119 · `adminPaint`@140 · `stats`@141 · `rows`@142 · `adminStatsHtml`@147 · `list`@148 · `since`@149 · `show`@150 · `total`@151 · `adminFiltered`@157 · `q`@158 · `adminRowsHtml`@163 · `retry`@164 · `found`@167 · `head`@169 · `rest`@170 · `count`@171 · `adminRowHtml`@178 · `via`@179 · `main`@180 · `adminStatusHtml`@190 · `adminDate`@196 · `at`@197 · `handleAdminAction`@203 · `action`@204 · `handleAdminSearch`@217
+`ADMIN_STEP`@9 · `ADMIN_WEEK_MS`@10 · `ADMIN_VIA`@11 · `adminFor`@13 · `adminYes`@14 · `adminGoogle`@15 · `adminList`@16 · `adminMore`@17 · `adminBusy`@18 · `adminError`@19 · `adminQuery`@20 · `adminShown`@21 · `adminJob`@22 · `adminForget`@25 · `adminAsk`@38 · `token`@39 · `adminEntryHtml`@48 · `adminEntryPanel`@54 · `adminCheck`@69 · `yes`@71 · `google`@72 · `slot`@84 · `adminLoad`@89 · `job`@90 · `error`@95 · `adminErrorText`@117 · `renderAdminPage`@125 · `adminPaint`@146 · `stats`@147 · `rows`@148 · `adminStatsHtml`@153 · `list`@154 · `since`@155 · `show`@156 · `total`@157 · `adminFiltered`@163 · `q`@164 · `adminRowsHtml`@169 · `retry`@170 · `found`@173 · `head`@175 · `rest`@176 · `count`@177 · `adminRowHtml`@184 · `via`@185 · `main`@186 · `adminStatusHtml`@196 · `adminDate`@202 · `at`@203 · `handleAdminAction`@209 · `action`@210 · `handleAdminSearch`@223
 
 ## public/js/modules/android-app.js (311 baris, 32 deklarasi top-level, 25 deklarasi bersarang)
 
@@ -201,4 +201,4 @@
 
 ---
 
-Total: 1159 deklarasi top-level + 1545 deklarasi bersarang = 2704 entri terindeks.
+Total: 1160 deklarasi top-level + 1546 deklarasi bersarang = 2706 entri terindeks.
