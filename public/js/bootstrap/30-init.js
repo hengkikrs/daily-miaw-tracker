@@ -37,5 +37,6 @@ let lapAiModel = 'gemma-4-26b';
 let lapAiText = '';
 let lapAiMeta = null;
 let lapAiBusy = false;
+let lapAiJob = null; // permintaan yang jawabannya masih ditunggu
 let lapNotice = '';
 init();

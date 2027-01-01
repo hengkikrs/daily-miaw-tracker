@@ -274,6 +274,8 @@ function lapAiDigest(model) {
 
 async function lapRunAi() {
   if (lapAiBusy) return;
+  const job = {};
+  lapAiJob = job;
   lapAiBusy = true;
   lapNotice = '';
   renderShell();
@@ -285,6 +287,7 @@ async function lapRunAi() {
       body: JSON.stringify({ model: lapAiModel, messages: [{ role: 'user', content: lapAiDigest(model) }] }),
     });
     const data = await res.json().catch(() => null);
+    if (lapAiJob !== job) return; // akun sudah berganti
     if (!res.ok || !data || !data.reply) {
       lapAiText = '';
       const code = String((data && data.error) || '');
@@ -300,6 +303,7 @@ async function lapRunAi() {
       lapNotice = 'Analisis AI siap dan ikut disertakan pada PDF/DOC.';
     }
   } catch (e) {
+    if (lapAiJob !== job) return;
     lapNotice = 'Gagal terhubung ke MiawAI. Periksa koneksi lalu coba lagi.';
   }
   lapAiBusy = false;

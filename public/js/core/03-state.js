@@ -11,8 +11,48 @@ function scopedKey(key) {
   return authSession?.user?.id ? `${key}:${authSession.user.id}` : key;
 }
 
+// Obrolan, hasil AI, pencarian, dan isian yang belum disimpan hanya ada di memori halaman, jadi
+// harus dibuang setiap kali akun keluar atau berganti. Jawaban yang masih ditunggu ikut diabaikan.
+function clearPrivateMemory() {
+  miawMessages = [];
+  miawFiles = [];
+  miawDraft = '';
+  miawBusy = false;
+  lapAiJob = null;
+  lapAiText = '';
+  lapAiMeta = null;
+  lapAiBusy = false;
+  lapNotice = '';
+  gsQuery = '';
+  docResetUi();
+  noteSearch = '';
+  noteTagFilter = null;
+  projSearch = '';
+  projFormId = null;
+  projFormSelId = null;
+  projFormDraft = { name: '', description: '', category: '', start: '', deadline: '', goalId: '', err: '' };
+  goalsAddDraft = { title: '', description: '', deadline: '' };
+  goalsEditId = null;
+  taskAddDraft = taskAddDefaults();
+  dailyAdding = false;
+  dailyDraft = null;
+  dailyEditingRoutineId = null;
+  dailyEditingTaskId = null;
+  jadwalEditingId = null;
+  habitEdit = null;
+  habitTplPicked = new Set();
+  habitCopyOpen = false;
+  habitCopySelection = null;
+  sdQuery = '';
+  sdNeed = '';
+  acctPwDraft = { pw: '', confirm: '' };
+  accountPage = 'main';
+  accountDeleteOpen = false;
+}
+
 // Ganti lingkup storage ke user yang baru login: reload data milik akun ini (dummy baru otomatis di-seed)
 function applyUserScope() {
+  clearPrivateMemory();
   state = loadState();
   loadSyncBase();
   if (state.selectedView === 'kalender') { state.selectedView = 'jadwal'; }

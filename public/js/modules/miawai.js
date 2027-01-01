@@ -167,6 +167,7 @@ async function miawSend(text) {
   miawFiles = [];
   miawDraft = '';
   const parts = miawFileParts(files);
+  const chat = miawMessages; // diganti daftar baru bila obrolan dihapus atau akun berganti
   miawMessages.push({ role: 'user', content, parts, files: files.map((f) => f.name) });
   miawMessages.push({ role: 'assistant', content: '' });
   miawBusy = true;
@@ -181,17 +182,20 @@ async function miawSend(text) {
       cache: 'no-store',
     });
     const data = await res.json().catch(() => null);
+    if (miawMessages !== chat) return;
     if (!res.ok || !data || typeof data.reply !== 'string') {
       miawFail(miawErrorText(res.status, data && data.error));
     } else {
       miawMessages[miawMessages.length - 1].content = data.reply;
     }
   } catch (e) {
-    miawFail('Gagal terhubung ke MiawAI. Periksa koneksi lalu coba lagi.');
+    if (miawMessages === chat) miawFail('Gagal terhubung ke MiawAI. Periksa koneksi lalu coba lagi.');
   } finally {
-    miawBusy = false;
-    renderShell();
-    miawScrollBottom();
+    if (miawMessages === chat) {
+      miawBusy = false;
+      renderShell();
+      miawScrollBottom();
+    }
   }
 }
 

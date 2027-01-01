@@ -329,7 +329,7 @@ function bindEvents() {
       return;
     }
     /* --- MiawAI --- */
-    if (action === 'miaw-new') { miawMessages = []; miawFiles = []; miawDraft = ''; renderShell(); return; }
+    if (action === 'miaw-new') { miawMessages = []; miawFiles = []; miawDraft = ''; miawBusy = false; renderShell(); return; }
     if (action === 'miaw-attach') { dom.content.querySelector('#miawFile')?.click(); return; }
     if (action === 'miaw-send') {
       const inp = dom.content.querySelector('#miawInput');

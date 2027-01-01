@@ -887,6 +887,7 @@ async function logoutAuth() {
   const leavingUid = authSession?.user?.id || '';
   clearAuthSession();
   if (!unsent) removeUserDataFor(leavingUid);
+  clearPrivateMemory();
   state = createFreshState();
   activeYear = runtimeYear;
   activeView = 'dashboard';
@@ -1042,8 +1043,7 @@ async function confirmAccountDeletion() {
   activeMonth = new Date().getMonth();
   ensureYear(activeYear);
   storePut(STORAGE_KEY, state);
-  accountDeleteOpen = false;
-  accountPage = 'main';
+  clearPrivateMemory();
   authIsBusy = false;
   renderShell();
   showToast('Akun dihapus. Identitas dimusnahkan otomatis dalam 24 jam.');
