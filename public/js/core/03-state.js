@@ -48,6 +48,7 @@ function clearPrivateMemory() {
   acctPwDraft = { pw: '', confirm: '' };
   accountPage = 'main';
   accountDeleteOpen = false;
+  adminForget();
 }
 
 // Ganti lingkup storage ke user yang baru login: reload data milik akun ini (dummy baru otomatis di-seed)

@@ -147,6 +147,31 @@ button.dash-chip:hover { filter: brightness(0.97); }
   .account-panel form > .primary-button { justify-self: start; width: auto; min-width: 190px; }
 }
 
+/* ---------- Panel admin (sub-halaman Akun) ---------- */
+.admin-page > * { min-width: 0; }
+#adminRows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.admin-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 0; }
+.task-search.admin-search { max-width: none; min-height: 44px; margin: 0; }
+.admin-search input { width: 100%; }
+#adminRows .doc-filterrow { margin-bottom: 0; }
+.admin-reload { margin-left: auto; }
+.admin-next { justify-self: center; }
+.admin-note { display: grid; gap: 12px; justify-items: start; }
+.admin-note p, .admin-hint { margin: 0; color: var(--muted); font-size: var(--fs-sm); line-height: 1.5; }
+.admin-table .doc-cell-t :is(b, span, small) { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.admin-table tr.doc-row, .admin-table tr.doc-row:hover { background: var(--panel); cursor: default; }
+.admin-when { white-space: nowrap; }
+.admin-tag.warn { background: var(--p-butter-2); color: var(--p-butter-ink); }
+.admin-tag.bad { background: var(--p-rose-2); color: var(--p-rose-ink); }
+@media (max-width: 760px) {
+  .doc-table.admin-table td { align-items: baseline; }
+  .doc-table.admin-table td::before { width: 96px; }
+  .doc-table.admin-table td:first-child { padding-right: 14px; }
+  /* kolom terakhir di sini adalah status, bukan tombol menu seperti di Dokumen */
+  .doc-table.admin-table td:last-child { position: static; justify-content: flex-start; padding: 7px 14px 12px; }
+  .doc-table.admin-table td:last-child::before { display: block; }
+}
+
 /* ---------- Topbar di layar sempit ---------- */
 @media (max-width: 760px) {
   .title-group h1::after { display: none; }

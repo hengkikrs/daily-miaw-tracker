@@ -505,6 +505,7 @@ function refreshAcctPwUi(pw) {
 
 function renderAccountTab() {
   if (accountPage === 'password') return renderAccountPasswordPage();
+  if (accountPage === 'admin') return renderAdminPage();
 
   const meta = authSession?.user?.user_metadata || {};
   const fullName = meta.display_name || meta.full_name || '';
@@ -578,6 +579,8 @@ function renderAccountTab() {
           }).join('')}
         </div>
       </section>
+
+      ${adminEntryHtml()}
 
       <section class="panel account-panel">
         <div class="section-heading">

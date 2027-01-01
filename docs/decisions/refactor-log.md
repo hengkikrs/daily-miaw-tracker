@@ -279,3 +279,16 @@ Permintaan pemilik: perbaiki 16 bug sisa dari pemeriksaan 1 Januari 2027 dan tay
 - **24. Pulihkan cadangan.** Tanda kutip pada isian lembar tidak hilang; isi catatan disaring.
 
 Tidak ada kunci penyimpanan baru. Database, Worker, dan aplikasi Android tidak diubah.
+
+## ui169 — panel admin (2027-01-02)
+
+Permintaan pemilik: panel admin yang bisa melihat akun yang terdaftar. Lihat `docs/modules/admin.md`.
+
+Baru: `api/admin-accounts.js`, `js/modules/admin.js`, dan pengaturan Vercel `ADMIN_EMAILS`.
+
+Keputusan:
+- Admin ditentukan di server dari `ADMIN_EMAILS`, bukan dari `user_metadata` (bisa diubah pemilik akun) dan bukan dari kode (repo ini publik).
+- Panelnya sub-halaman tab Akun, bukan route baru, supaya tidak ikut tersimpan sebagai halaman terakhir dan tersinkron ke perangkat lain.
+- Hanya melihat. Menghapus atau mengubah akun tidak diminta.
+
+Tidak ada kunci penyimpanan baru. Database, Worker, aplikasi Android, dan fungsi `api/` lain tidak diubah.

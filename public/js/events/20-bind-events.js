@@ -207,6 +207,9 @@ function bindEvents() {
   const backupBtn = event.target.closest('[data-backup]');
   if (backupBtn && handleBackupAction(backupBtn)) return;
 
+  const adminBtn = event.target.closest('[data-admin]');
+  if (adminBtn) { handleAdminAction(adminBtn); return; }
+
   const lapBtn = event.target.closest('[data-lap-mode],[data-lap-sec],[data-lap-all],[data-lap-ai],[data-lap-dl]');
   if (lapBtn && handleLaporanAction(lapBtn)) return;
 
@@ -453,6 +456,7 @@ function bindEvents() {
     if (noteEl) handleNoteInput(noteEl);
     const docEl = event.target.closest('[data-doc-search]');
     if (docEl) handleDocSearch(docEl.value);
+    if (event.target.matches('[data-admin-search]')) handleAdminSearch(event.target.value);
   });
 
   dom.content.addEventListener('submit', (event) => {

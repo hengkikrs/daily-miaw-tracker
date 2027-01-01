@@ -73,6 +73,7 @@ Handler aksi yang dipanggil dari dispatch (20 handler, 23 section):
 | `handleMiawFiles` | `js/modules/miawai.js` |
 | `handleSelfDevAction` (termasuk timer lewat `handlePomoAction`), `handleSelfDevSubmit`, `handleSelfDevInput`, `handleSelfDevChange` (`data-sd*`) | `js/modules/self-dev.js` |
 | `handleTabHelp` (`data-help`) | `js/modules/tab-help.js` |
+| `handleAdminAction` (`data-admin`), `handleAdminSearch` (`data-admin-search`) | `js/modules/admin.js` |
 | `handleBackupAction`, `handleBackupFile` (`data-backup`, `#backupFile`) | `js/modules/backup.js` |
 | `handleReminder` (`data-remind`), `saveHabitTimes`, `habitFormCategory` | `js/modules/reminders.js` |
 | `handleHabitTime` (`data-habit-time`), `habitSetDone`, `setHabitWhen` | `js/modules/habit-times.js` |

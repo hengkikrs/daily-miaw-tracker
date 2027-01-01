@@ -11,6 +11,7 @@ Tab Akun: profil, ganti password, halaman password, dan hapus akun (data langsun
 ## Entry points
 - `renderAccountPasswordPage`
 - `renderAccountTab`
+- `renderAdminPage` (`accountPage === 'admin'`, lihat `docs/modules/admin.md`)
 
 ## Important functions
 ### Handler aksi / render

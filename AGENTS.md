@@ -14,7 +14,7 @@ Lokasi: `/opt/tracker-daily` · Branch utama: `main` · Remote: `github.com/heng
 - HTML statis `public/index.html`; `<script>` **classic** di akhir `<body>` (bukan `type="module"`); tidak ada inline handler.
 - CSS, urutan muat: `styles.css` (struktur) → `theme.css` (token & gaya umum) → `css/art.css` (ilustrasi) → `css/views.css` (dashboard & halaman daftar) → `css/self-dev.css` (Pengembangan Diri, bantuan tab) → `css/landing.css` (halaman depan & masuk) → `css/habits.css` → `css/habit-copy.css`.
 - Ilustrasi & ikon: `js/core/06c-art.js` → `art(nama, kelas)`, `habitArt(namaKebiasaan)`, `uiIcon(nama)`. Pakai ini, bukan emoji, untuk ikon antarmuka.
-- Server lokal: `server.js` (HTTP native). Serverless: `api/login-username.js`, `api/lookup-user.js` (sengaja mati), `api/miawai-chat.js`, `api/push.js`, `api/schedule-deletion.js`. Worker Cloudflare: `cloudflare/miawai-worker.js`, `cloudflare/pengingat-worker.js`.
+- Server lokal: `server.js` (HTTP native). Serverless: `api/admin-accounts.js`, `api/login-username.js`, `api/lookup-user.js` (sengaja mati), `api/miawai-chat.js`, `api/push.js`, `api/schedule-deletion.js`. Worker Cloudflare: `cloudflare/miawai-worker.js`, `cloudflare/pengingat-worker.js`.
 - Supabase (Auth + tabel `tracker_daily_states`) — opsional; bila `remoteEnabled=false` aplikasi jalan penuh offline.
 - Deploy: Vercel static + functions. `scripts/build-vercel-static.js` menyalin `public/` **rekursif** → subfolder `public/js/**` otomatis ikut.
 
@@ -23,7 +23,7 @@ Lokasi: `/opt/tracker-daily` · Branch utama: `main` · Remote: `github.com/heng
 public/      index.html, app.js, styles.css, theme.css, css/*, art/*, runtime-config.js (generated), cat-logo.svg
              js/…        ← tujuan pemecahan modul (lihat docs/architecture.md)
              sw.js (service worker pengingat), manifest.webmanifest, icons/*
-api/         login-username.js, lookup-user.js, miawai-chat.js, push.js, schedule-deletion.js
+api/         admin-accounts.js, login-username.js, lookup-user.js, miawai-chat.js, push.js, schedule-deletion.js
 cloudflare/  miawai-worker.js, pengingat-worker.js (+ schema D1 & konfigurasi)
 android/     aplikasi Android dengan jendela alarm (lihat docs/modules/android.md)
 scripts/     write-config.js, build-vercel-static.js, sync-vercel-env.js

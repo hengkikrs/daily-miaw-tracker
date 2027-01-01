@@ -34,7 +34,7 @@ logout → logoutAuth() (L7238) → clearAuthSession() → applyUserScope() (sco
 | `usernameFree` | ui168 | Memeriksa username sebelum daftar atau ganti profil (`POST /api/login-username {check:true}`). Saat daftar, kegagalan memeriksa tidak menghalangi; di profil menghalangi |
 | `authVerified` / `saveSignupProfile` | ui168 | Kode OTP hanya sah sekali. Bila menyimpan password gagal sesudahnya, tombol Verifikasi mengulang langkah itu saja |
 | `savedUsernameEmail` / `usernameSession` | ui167 | Login dengan username: email dari cache lokal `miaw-tracker.username-map.v1` bila didaftarkan di perangkat ini, selain itu `POST /api/login-username` mencocokkan password di server dan menjawab sesi |
-| `clearPrivateMemory` | ui167 | Membuang obrolan MiawAI, hasil AI, pencarian, dan isian di memori. Dipanggil `applyUserScope`, `logoutAuth`, `confirmAccountDeletion`; variabel halaman baru yang berisi data pengguna harus ditambahkan di sini |
+| `clearPrivateMemory` | ui167 | Membuang obrolan MiawAI, hasil AI, daftar akun panel admin (`adminForget`), pencarian, dan isian di memori. Dipanggil `applyUserScope`, `logoutAuth`, `confirmAccountDeletion`; variabel halaman baru yang berisi data pengguna harus ditambahkan di sini |
 | `logoutAuth` | L7238 | Keluar + reset scope |
 | `updateAccountProfile` / `changeAccountPassword` / `confirmAccountDeletion` | L7263 / L7295 / L7333 | Profil (kolom yang dikosongkan tersimpan kosong), ganti password, dan hapus akun via `POST /api/schedule-deletion` (`deleteAccount`, `cancelAccountDeletion`) |
 
@@ -51,6 +51,7 @@ Helper validasi password (murni, tanpa state): `evaluatePassword` (L1136), `allP
 ## Server-side (`api/`) — jangan ubah tanpa approval
 | Endpoint | Fungsi |
 |---|---|
+| `api/admin-accounts.js` | `GET` → `{accounts, more}` untuk panel admin; `401` tanpa sesi, `403` bila bukan admin. `GET ?check=1` → `{admin}`. Admin = email terverifikasi yang tertulis di `ADMIN_EMAILS` (pengaturan Vercel, dipisah koma; kosong = tidak ada admin; berlaku sesudah tayang ulang). Jangan memakai `user_metadata` untuk menentukan admin, dan jangan menulis email di repo ini karena reponya publik. Lihat `docs/modules/admin.md` |
 | `api/login-username.js` | `POST {username, password}` → sesi Supabase, atau `401 invalid_login` yang sama persis untuk username tidak ada, password salah, dan email belum diverifikasi; rate-limited. Akun lama bisa bernama sama, jadi dicoba dari yang paling lama. `POST {username, check:true}` → `{available}`; pendaftaran yang emailnya belum terbukti tidak menahan nama. Supabase sendiri belum menolak nama kembar (perlu tabel dengan kolom unik) |
 | `api/lookup-user.js` | Sengaja mati sejak ui167 (selalu `404 not_found`): dulu menjawab email pemilik username kepada siapa pun. Jangan dihidupkan lagi |
 | `api/miawai-chat.js` | Perlu token login; 12 per menit dan 150 per hari per akun, dihitung per instance. Proxy chat AI (whitelist model; system prompt scope tracker) → Worker `cloudflare/miawai-worker.js` |

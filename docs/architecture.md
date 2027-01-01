@@ -98,6 +98,7 @@ Classic script berurutan + **buka pembungkus IIFE**; potong berdasarkan section 
 | `js/modules/self-dev.js` | 1258 | Tab Pengembangan Diri: lembar, alat, timer, penerapan hasil |
 | `js/modules/tab-help.js` | 60 | Penjelasan singkat tiap tab (tombol ?) |
 | `js/modules/backup.js` | 74 | Cadangan data: unduh & pulihkan |
+| `js/modules/admin.js` | 221 | Panel admin: daftar akun terdaftar (hanya melihat) |
 | `js/modules/habit-times.js` | 235 | Centang per tanggal dan jam, beberapa jam sehari |
 | `js/modules/habit-days.js` | 116 | Beberapa hari seminggu atau sebulan |
 | `js/modules/habit-templates.js` | 173 | Contoh kebiasaan per kategori |
