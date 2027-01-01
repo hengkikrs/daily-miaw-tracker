@@ -16,6 +16,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.Chronometer;
 import android.widget.ImageView;
 import android.widget.TextView;
 import java.time.LocalDate;
@@ -25,7 +26,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-/** Jendela alarm: kebiasaan yang waktunya tiba, dengan tombol centang. */
+/** Jendela alarm: kebiasaan yang waktunya tiba. Selesai baru bisa ditekan setelah Mulai, lalu detiknya berjalan. */
 public final class AlarmActivity extends Activity {
     private static final long TAHAN_SENTUHAN = 700; // supaya ketikan di aplikasi lain tidak menekan tombol tanpa sengaja
     private static final long LAMA_TERANG = 60_000;
@@ -36,6 +37,8 @@ public final class AlarmActivity extends Activity {
 
     private final Handler nanti = new Handler(Looper.getMainLooper());
     private final List<Janji> isi = new ArrayList<>();
+    /** Yang dimulai di jendela ini; tetap tampil di sini selama jendelanya terbuka. */
+    private final List<Janji> jalan = new ArrayList<>();
     private final List<Janji> tercentang = new ArrayList<>();
     private long tampilSejak;
     private boolean diam;
@@ -52,8 +55,7 @@ public final class AlarmActivity extends Activity {
         }
         setContentView(R.layout.alarm);
         setFinishOnTouchOutside(false);
-        findViewById(R.id.selesai).setOnClickListener(v -> centang(new ArrayList<>(isi)));
-        findViewById(R.id.tunda).setOnClickListener(v -> { Alarm.tunda(this, new ArrayList<>(isi)); finish(); });
+        findViewById(R.id.tunda).setOnClickListener(v -> { Alarm.tunda(this, belumMulai()); finish(); });
         findViewById(R.id.tutup).setOnClickListener(v -> tutup());
         mulai(getIntent());
     }
@@ -71,6 +73,7 @@ public final class AlarmActivity extends Activity {
         tampilSejak = SystemClock.uptimeMillis();
         diam = false;
         tercentang.clear();
+        jalan.clear();
         nanti.removeCallbacksAndMessages(null);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         nanti.postDelayed(() -> getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON), LAMA_TERANG);
@@ -86,17 +89,22 @@ public final class AlarmActivity extends Activity {
     static boolean terlihat() { return terlihat; }
 
     private void gambar() {
+        Catatan catatan = new Catatan(this);
+        List<Janji> berjalan = catatan.daftar(Catatan.JALAN);
+        berjalan.removeIf(j -> !Catatan.memuat(jalan, j)); // yang selesai lewat notifikasi atau di situs ikut hilang
+        jalan.clear();
+        jalan.addAll(berjalan);
         isi.clear();
-        isi.addAll(new Catatan(this).daftar(Catatan.TAMPIL));
+        isi.addAll(catatan.daftar(Catatan.TAMPIL));
+        isi.addAll(Catatan.tanpa(jalan, isi));
         if (isi.isEmpty()) { finish(); return; }
         isi.sort((a, b) -> (b.tanggal + b.jam).compareTo(a.tanggal + a.jam));
 
         Janji terbaru = isi.get(0);
-        boolean satu = isi.size() == 1;
         this.<TextView>findViewById(R.id.jam).setText(terbaru.jam);
         Locale bahasa = getResources().getConfiguration().getLocales().get(0);
         this.<TextView>findViewById(R.id.tanggal).setText(LocalDate.parse(terbaru.tanggal).format(DateTimeFormatter.ofPattern(getString(R.string.pola_tanggal), bahasa)));
-        this.<Button>findViewById(R.id.selesai).setText(satu ? R.string.selesai : R.string.selesai_semua);
+        findViewById(R.id.tunda).setEnabled(!belumMulai().isEmpty());
 
         ViewGroup daftar = findViewById(R.id.daftar);
         daftar.removeAllViews();
@@ -107,34 +115,54 @@ public final class AlarmActivity extends Activity {
             baris.<TextView>findViewById(R.id.nama).setText(j.nama);
             TextView keterangan = baris.findViewById(R.id.keterangan);
             boolean bedaJam = !j.jam.equals(terbaru.jam) || !j.tanggal.equals(terbaru.tanggal);
-            keterangan.setText(j.jam);
-            keterangan.setVisibility(bedaJam ? View.VISIBLE : View.GONE);
-            View kotak = baris.findViewById(R.id.kotak);
-            kotak.setVisibility(satu ? View.GONE : View.VISIBLE);
-            if (!satu) {
-                baris.setContentDescription(getString(R.string.centang, j.nama));
-                baris.setOnClickListener(v -> centang(Collections.singletonList(j)));
-            }
+            String teks = Alarm.gabung(bedaJam ? j.jam : "", Alarm.rataRata(this, j.rata));
+            keterangan.setText(teks);
+            keterangan.setVisibility(teks.isEmpty() ? View.GONE : View.VISIBLE);
+            hitungan(baris, j);
             daftar.addView(baris);
         }
     }
 
-    private void centang(List<Janji> yang) {
-        List<Janji> baru = Catatan.tanpa(yang, tercentang);
-        if (baru.isEmpty()) return;
-        tercentang.addAll(baru);
-        Alarm.selesai(this, baru);
+    private List<Janji> belumMulai() { return Catatan.tanpa(isi, jalan); }
+
+    /** Tombol satu kebiasaan: Mulai dan Selesai yang terkunci, atau detik yang berjalan dan Selesai. */
+    private void hitungan(View baris, Janji j) {
+        boolean berjalan = Catatan.memuat(jalan, j);
+        Button mulai = baris.findViewById(R.id.mulai);
+        Button selesai = baris.findViewById(R.id.selesai);
+        Chronometer detik = baris.findViewById(R.id.detik);
+        mulai.setVisibility(berjalan ? View.GONE : View.VISIBLE);
+        detik.setVisibility(berjalan ? View.VISIBLE : View.GONE);
+        selesai.setEnabled(berjalan);
+        selesai.setContentDescription(getString(R.string.centang, j.nama));
+        mulai.setOnClickListener(v -> {
+            jalan.add(j);
+            Alarm.mulai(this, Collections.singletonList(j)); // menggambar ulang jendela ini
+        });
+        selesai.setOnClickListener(v -> centang(j));
+        if (!berjalan) return;
+        long sejak = jalan.stream().filter(x -> x.kunci().equals(j.kunci())).mapToLong(x -> x.mulai).findFirst().orElse(System.currentTimeMillis());
+        detik.setBase(SystemClock.elapsedRealtime() - (System.currentTimeMillis() - sejak)); // Chronometer memakai jam sejak HP menyala
+        detik.start();
+    }
+
+    private void centang(Janji j) {
+        if (Catatan.memuat(tercentang, j) || !Catatan.memuat(jalan, j)) return;
+        tercentang.add(j);
+        Alarm.selesai(this, Collections.singletonList(j));
         getWindow().getDecorView().performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-        ViewGroup daftar = findViewById(R.id.daftar);
-        for (Janji j : baru) {
-            View baris = daftar.findViewWithTag(j.kunci());
-            baris.setSelected(true);
-            baris.setClickable(false);
-            baris.findViewById(R.id.kotak).setVisibility(View.VISIBLE);
-        }
-        if (tercentang.size() < isi.size()) return;
-        this.<Button>findViewById(R.id.selesai).setText(R.string.tercatat);
-        nanti.postDelayed(this::finish, JEDA_TUTUP);
+        View baris = this.<ViewGroup>findViewById(R.id.daftar).findViewWithTag(j.kunci());
+        baris.setSelected(true);
+        baris.<Chronometer>findViewById(R.id.detik).stop();
+        Button selesai = baris.findViewById(R.id.selesai);
+        selesai.setText(R.string.tercatat);
+        selesai.setEnabled(false);
+        // tandanya sempat terbaca, lalu barisnya hilang; jendelanya menutup sendiri bila sudah kosong
+        nanti.postDelayed(() -> {
+            tercentang.clear();
+            jalan.removeIf(x -> x.kunci().equals(j.kunci()));
+            gambar();
+        }, JEDA_TUTUP);
     }
 
     private void tutup() {

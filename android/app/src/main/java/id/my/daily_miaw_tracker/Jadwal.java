@@ -26,6 +26,7 @@ final class Jadwal {
         String jam;
         String selesai; // satu angka per kotak tanggal/minggu, '1' = sudah dicentang
         int hari;
+        int rata;
     }
 
     private final TreeMap<String, List<Baris>> bulan = new TreeMap<>();
@@ -47,6 +48,7 @@ final class Jadwal {
                     b.jam = o.getString("time");
                     b.selesai = o.getString("done");
                     b.hari = o.getInt("day");
+                    b.rata = o.optInt("avg");
                     if (b.jam.matches("([01]\\d|2[0-3]):[0-5]\\d")) daftar.add(b);
                 }
                 jadwal.bulan.put(kunci, daftar);
@@ -88,7 +90,7 @@ final class Jadwal {
         for (Baris b : daftar) {
             int kotak = kotak(b.kategori, b.hari, tgl);
             if (kotak < 0 || (bulanIni && dicentang(b, kotak))) continue;
-            hasil.add(new Janji(b.id, b.nama, b.kategori, tgl.toString(), b.jam, "", 0));
+            hasil.add(new Janji(b.id, b.nama, b.kategori, tgl.toString(), b.jam, b.rata));
         }
         return hasil;
     }

@@ -1,0 +1,65 @@
+# Membangun dan menguji aplikasi Android. Penjelasan: docs/modules/android.md.
+#  - cabang android-*: bangun versi uji dan jalankan di emulator.
+# Tidak pernah berjalan untuk pull request, supaya kode orang lain tidak bisa memakai rahasia repo.
+name: Aplikasi Android
+
+on:
+  push:
+    branches: ['android-*']
+    paths: ['android/**', 'public/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE: 8.14.3
+  GRADLE_SHA256: bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531
+
+jobs:
+  uji:
+    name: Bangun dan uji di emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Siapkan Gradle dan Java
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gradle.zip" "https://services.gradle.org/distributions/gradle-$GRADLE-bin.zip"
+          echo "$GRADLE_SHA256  $RUNNER_TEMP/gradle.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-$GRADLE/bin" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+      - name: Bangun dan periksa
+        working-directory: android
+        run: gradle --no-daemon assembleDebug assembleRelease lintRelease
+      - name: Siapkan emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          ALAT="$ANDROID_HOME/cmdline-tools/latest/bin"
+          GAMBAR='system-images;android-34;google_apis;x86_64'
+          (yes || true) | "$ALAT/sdkmanager" --install platform-tools emulator "$GAMBAR" > /dev/null
+          echo no | "$ALAT/avdmanager" create avd -n uji -k "$GAMBAR" -d pixel_5
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Uji alarm dan notifikasi
+        run: |
+          "$ANDROID_HOME/emulator/emulator" -avd uji -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 -timezone Asia/Jakarta > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          adb shell input keyevent 82
+          sleep 15
+          python3 android/uji/jalankan.py android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/hasil" | tee "$RUNNER_TEMP/uji.txt"
+          exit "${PIPESTATUS[0]}"
+      - name: Simpan gambar dan catatan uji
+        if: always()
+        run: mkdir -p "$RUNNER_TEMP/hasil" && cp "$RUNNER_TEMP"/uji.txt "$RUNNER_TEMP"/emulator.log "$RUNNER_TEMP/hasil/" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hasil-uji
+          path: ${{ runner.temp }}/hasil
+          retention-days: 7

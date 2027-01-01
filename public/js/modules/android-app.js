@@ -6,7 +6,7 @@
 // Classic script — urutan load: lihat <script> di public/index.html.
 'use strict';
 
-const ANDROID_APP_VERSION = 1; // versionCode APK di public/unduh; naikkan bersama android/app/build.gradle
+const ANDROID_APP_VERSION = 2; // versionCode APK di public/unduh; naikkan bersama android/app/build.gradle
 const ANDROID_APK = '/unduh/miaw-tracker.apk';
 const ANDROID_PACKAGE = 'id.my.daily_miaw_tracker';
 const NATIVE_ASKED_KEY = 'miaw-tracker.alarm-asked.v1'; // ajakan menyalakan alarm sudah pernah tampil

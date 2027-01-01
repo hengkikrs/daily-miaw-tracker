@@ -1,7 +1,7 @@
 # Aplikasi Android dan jendela alarm
 
 ## Purpose
-Browser di HP tidak boleh membuka jendela di atas aplikasi lain. Aplikasi Android membungkus situs (WebView) dan menambah alarm: saat jam sebuah kebiasaan tiba, jendela dengan bunyi, getar, dan tombol centang muncul di layar, juga saat HP terkunci.
+Browser di HP tidak boleh membuka jendela di atas aplikasi lain. Aplikasi Android membungkus situs (WebView) dan menambah alarm: saat jam sebuah kebiasaan tiba, jendela dengan bunyi, getar, serta tombol Mulai dan Selesai muncul di layar, juga saat HP terkunci.
 
 ## Main files
 | File | Isi |
@@ -21,7 +21,7 @@ Browser di HP tidak boleh membuka jendela di atas aplikasi lain. Aplikasi Androi
 1. Pengguna mengetuk **Nyalakan alarm** → `MiawAndroid.pasang(akun, jadwal)`. Jadwalnya `remindPlan().plan`, bentuk yang sama dengan yang dikirim ke server pengingat. Kebiasaan dengan beberapa jam menjadi beberapa baris (`<id>@JJ:MM`).
 2. `Alarm.jadwalkan` memasang satu `AlarmManager.setAlarmClock` untuk jatuh tempo terdekat. HP menyala ulang, jam diubah, atau aplikasi diperbarui: `AlarmReceiver` memasangnya lagi.
 3. `Alarm.periksa` mencari semua yang jatuh tempo sejak pemeriksaan terakhir, lalu `bunyikan`: notifikasi berbunyi (berulang, 1 menit) dan `AlarmActivity`.
-4. **Selesai** dicatat di HP, lalu `SinkronJob` membuka situs di latar. Situs mengambilnya lewat `nativePull()` → `remindApply()` → sinkron biasa. Aplikasi baru melupakannya setelah `terima()`, dan situs baru memanggil `terima()` setelah centangnya sampai di server (`nativeForget`).
+4. **Mulai** mencatat jam mulainya dan menampilkan notifikasi dengan detik berjalan (`setUsesChronometer`). **Selesai** terkunci sebelum Mulai ditekan. Selesai dicatat di HP bersama lamanya (`secs`), lalu `SinkronJob` membuka situs di latar. Situs mengambilnya lewat `nativePull()` → `remindApply()` → sinkron biasa. Aplikasi baru melupakannya setelah `terima()`, dan situs baru memanggil `terima()` setelah centangnya sampai di server (`nativeForget`).
 5. **10 menit lagi** memasang alarm ulang. **Tutup** menyisakan notifikasi senyap yang masih bisa dicentang.
 
 `SinkronJob` juga berjalan tiap 6 jam, supaya jam yang diubah dari komputer sampai ke HP.
