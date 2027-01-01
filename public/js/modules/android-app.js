@@ -80,6 +80,7 @@ function nativeResume() {
   }
   nativePull();
   if (document.getElementById('nativeSheet')) nativeDrawSheet();
+  refreshDay();
   if (isLoggedIn() && activeView === 'habits' && syncCanRender()) renderShell();
 }
 

@@ -29,4 +29,4 @@ const supabaseConfig = {
   clientId: String(runtimeConfig.supabaseClientId || ''),
 };
 const remoteEnabled = Boolean(supabaseConfig.url && supabaseConfig.key && supabaseConfig.table);
-const runtimeYear = new Date().getFullYear();
+let runtimeYear = new Date().getFullYear(); // ikut berganti lewat followToday() di 09-router.js

@@ -345,6 +345,7 @@ function handlePageHidden() {
 
 // Kembali ke tab ini atau internet tersambung lagi: ambil perubahan perangkat lain.
 function handlePageActive() {
+  refreshDay();
   if (!canSyncRemote() || document.visibilityState === 'hidden') return;
   if (remoteSyncFailed || Date.now() - remoteSyncedAt > REMOTE_REFRESH_MS || syncHasLocalChanges()) syncWithRemote();
   remindPull();

@@ -820,6 +820,7 @@ function handleDailyAction(btn) {
   }
   if (btn.matches('[data-daily-rt]')) {
     // checkbox: toggle selesai-hari-ini rutinitas
+    if (tickIsStale(btn.dataset.iso)) return true;
     const r = dailyRoutineById(btn.dataset.dailyRt);
     const on = btn.checked;
     if (r) { if (on) dailyEndFocusOf('rutin', r.id); dailySetRoutineDone(r, btn.dataset.iso || dailyTodayIso(), on); renderShell(); }

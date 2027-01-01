@@ -278,7 +278,8 @@ function bindEvents() {
     if (action === 'reset-month') resetMonthChecks();
     if (action === 'habit-copy-open') { habitCopyToggleOpen(); return; }
     if (action === 'habit-copy-prev') {
-      const period = activeView === 'habits' ? habitPeriod() : { year: activeYear, monthIndex: activeMonth };
+      // di luar halaman Kebiasaan tawarannya selalu untuk bulan berjalan
+      const period = activeView === 'habits' ? habitPeriod() : habitIsoParts(taskTodayIso());
       habitCopyFromPrev(period.year, period.monthIndex);
       return;
     }
@@ -597,4 +598,6 @@ function bindEvents() {
   window.addEventListener('pagehide', sendPendingBeforeHide);
   window.addEventListener('focus', handlePageActive);
   window.addEventListener('online', handlePageActive);
+  // layar yang dibiarkan menyala melewati tengah malam, atau komputer yang baru bangun dari tidur
+  setInterval(refreshDay, 30000);
 }

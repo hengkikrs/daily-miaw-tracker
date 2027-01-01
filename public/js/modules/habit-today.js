@@ -54,6 +54,7 @@ function habitTickAttr(cat, id, iso) {
 }
 
 function habitTick(input) {
+  if (tickIsStale(input.dataset.iso)) return;
   const [cat, id] = input.dataset.habitTick.split('|');
   const { year, monthIndex } = habitIsoParts(input.dataset.iso);
   const habit = (ensureMonth(year, monthIndex).categories[cat] || []).find((h) => h.id === id);

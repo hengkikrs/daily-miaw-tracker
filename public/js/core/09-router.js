@@ -21,6 +21,43 @@ const PAGE_META = {
   reports: ['page.reports', 'page.reports-sub'],
 };
 
+/* ================= Hari berganti selagi halaman terbuka ================= */
+// Tab dan aplikasi HP bisa terbuka berhari-hari, jadi "hari ini" tidak boleh hanya dihitung saat dimuat.
+let shownIso = ''; // tanggal yang dipakai tampilan terakhir
+
+function dayChanged() {
+  return Boolean(shownIso) && shownIso !== taskTodayIso();
+}
+
+// Dipanggil sebelum menggambar: pindahkan semua acuan "hari ini" ke tanggal sekarang.
+function followToday() {
+  if (dayChanged()) {
+    const was = habitIsoParts(shownIso);
+    const today = habitIsoParts(taskTodayIso());
+    runtimeYear = today.year;
+    if (activeYear === was.year && activeMonth === was.monthIndex) {
+      activeYear = today.year;
+      activeMonth = today.monthIndex;
+    }
+    if (jadwalSelIso === shownIso) jadwalSelIso = taskTodayIso();
+    if (taskAddDraft.date === shownIso && !taskAddDraft.title) taskAddDraft.date = taskTodayIso();
+  }
+  shownIso = taskTodayIso();
+}
+
+// Halaman kembali dilihat, atau tengah malam lewat saat masih terbuka.
+function refreshDay() {
+  if (isLoggedIn() && document.visibilityState !== 'hidden' && dayChanged() && syncCanRender()) renderShell();
+}
+
+// Kotak centang yang digambar kemarin akan mengisi tanggal kemarin: gambar ulang dulu, baru dicentang lagi.
+function tickIsStale(iso) {
+  if (!dayChanged() || iso !== shownIso) return false;
+  renderShell();
+  showToast('Hari sudah berganti. Centang sekali lagi untuk hari ini.');
+  return true;
+}
+
 // Pembungkus: setiap render ulang shell (login, logout, pindah view, menu Akun)
 // langsung diterjemahkan saat bahasa EN aktif, tanpa bergantung MutationObserver.
 function renderShell() {
@@ -31,6 +68,7 @@ function renderShell() {
 }
 
 function renderShellInner() {
+  followToday();
   renderI18nStatic();
   if (!isLoggedIn() || authRecovery) {
     dom.content.innerHTML = '';
