@@ -43,10 +43,13 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export ANDROID_AVD_HOME="$HOME/.android/avd" && mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
           ALAT="$ANDROID_HOME/cmdline-tools/latest/bin"
           GAMBAR='system-images;android-34;google_apis;x86_64'
           (yes || true) | "$ALAT/sdkmanager" --install platform-tools emulator "$GAMBAR" > /dev/null
           echo no | "$ALAT/avdmanager" create avd -n uji -k "$GAMBAR" -d pixel_5
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -qx uji
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Uji alarm dan notifikasi
         run: |
@@ -67,7 +70,7 @@ jobs:
       - name: Simpan gambar dan catatan uji
         if: always()
         run: mkdir -p "$RUNNER_TEMP/hasil" && cp "$RUNNER_TEMP"/uji.txt "$RUNNER_TEMP"/emulator.log "$RUNNER_TEMP/hasil/" || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: hasil-uji
@@ -97,7 +100,7 @@ jobs:
           KUNCI: ${{ secrets.MIAW_KEYSTORE_BASE64 }}
           SANDI: ${{ secrets.MIAW_KEYSTORE_PASS }}
         run: bash android/uji/tanda-tangan.sh android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/siap"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: steps.tanda.outputs.siap == 'ya'
         with:
           name: miaw-tracker
