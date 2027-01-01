@@ -18,6 +18,7 @@ PAKET = 'id.my.daily_miaw_tracker'
 APK, HASIL = sys.argv[1], Path(sys.argv[2])
 HASIL.mkdir(parents=True, exist_ok=True)
 gagal = []
+awal = time.time()
 
 
 def adb(*perintah, wajib=True):
@@ -32,7 +33,7 @@ def sh(perintah, wajib=False):
 
 
 def cek(nama, benar, rincian=''):
-    print(('LULUS  ' if benar else 'GAGAL  ') + nama + (f'  [{rincian}]' if rincian else ''), flush=True)
+    print(f'{time.time() - awal:4.0f}  ' + ('LULUS  ' if benar else 'GAGAL  ') + nama + (f'  [{rincian}]' if rincian else ''), flush=True)
     if not benar:
         gagal.append(nama)
 
@@ -43,12 +44,29 @@ def gambar(nama):
 
 
 def layar():
-    """Isi layar. Detik yang berjalan kadang membuat uiautomator menolak, jadi dicoba beberapa kali."""
-    for _ in range(8):
+    """Isi layar. uiautomator menolak selama layar terus berubah (detik berjalan), jadi dicoba lagi."""
+    for _ in range(3):
         if 'dumped to' in sh('uiautomator dump /sdcard/layar.xml 2>&1'):
             return list(ET.fromstring(sh('cat /sdcard/layar.xml')).iter('node'))
-    print('  layar tidak terbaca', flush=True)
+    print(f'{time.time() - awal:4.0f}  layar tidak terbaca', flush=True)
     return []
+
+
+def jendela_alarm():
+    """Tombol di jendela alarm menurut Android sendiri: {id: (tampil, bisa ditekan)}. Tidak terganggu detik yang berjalan."""
+    hasil = {}
+    for jenis, sifat, kunci in re.findall(r'(\S+)\{\w+ (\S+) \S+ \S+ #\w+ app:id/(\w+)', sh(f'dumpsys activity {PAKET}/.AlarmActivity')):
+        hasil[kunci] = (sifat[0] == 'V', sifat[2] == 'E')
+    return hasil
+
+
+def catatan_notifikasi():
+    return sh('dumpsys notification --noredact')
+
+
+def loncat(tujuan):
+    """Majukan jam HP ke 4 detik sebelum alarm, supaya tidak perlu menunggu. Android menyusun ulang alarmnya sendiri."""
+    sh(f'date {tujuan - timedelta(seconds=4):%m%d%H%M%Y.%S}')
 
 
 def cari(teks, simpul=None):
@@ -124,9 +142,12 @@ try:
     for skala in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
         sh(f'settings put global {skala} 0')
 
+    adb('root', wajib=False)
+    adb('wait-for-device')
+    sh('settings put global auto_time 0')
     kini = datetime.strptime(sh('date "+%Y-%m-%d %H:%M:%S"').strip(), '%Y-%m-%d %H:%M:%S')
-    satu = (kini + timedelta(seconds=150)).replace(second=0)
-    dua = satu + timedelta(minutes=5)
+    satu = (kini + timedelta(seconds=600)).replace(second=0)
+    dua = satu + timedelta(minutes=10)
     print(f'jam HP {kini}, alarm {satu:%H:%M} dan {dua:%H:%M}', flush=True)
     sh(f"am start -n {PAKET}/.MainActivity -d 'http://10.0.2.2:4001/?jam={satu:%H:%M},{dua:%H:%M}'")
     akhir = time.time() + 90
@@ -138,29 +159,28 @@ try:
     sh('input keyevent KEYCODE_HOME')
 
     # ---- Jendela alarm ----
-    print('menunggu alarm pertama', flush=True)
-    mulai = tunggu('Mulai', 200)
-    time.sleep(1)
+    loncat(satu)
+    mulai = tunggu('Mulai', 60)
     gambar('2-jendela-sebelum-mulai')
     isi = layar()
     teks = [n.get('text') for n in isi if n.get('text')]
     print('  tulisan:', teks, flush=True)
     selesai = cari('Selesai', isi)
     cek('jendela alarm muncul dengan Mulai dan Selesai', mulai is not None and selesai is not None)
-    cek('Selesai terkunci sebelum Mulai', selesai is not None and selesai.get('enabled') == 'false')
+    if mulai is None or selesai is None:
+        print(sh('dumpsys activity activities | grep -E "ResumedActivity|topResumed"'), sh(f'dumpsys alarm | grep -A3 {PAKET} | head -20'))
+        raise SystemExit('jendela alarm tidak muncul')
+    cek('Selesai terkunci sebelum Mulai', selesai.get('enabled') == 'false' and jendela_alarm().get('selesai') == (True, False))
     cek('rata-rata tertulis di jendela', any('11 mnt 15 dtk' in t for t in teks))
-    titik_selesai = tengah(selesai)
-    ketuk(titik_selesai)
-    time.sleep(2)
-    cek('mengetuk Selesai yang terkunci tidak berpengaruh', cari('Mulai') is not None and not kebiasaan('Olahraga').get('spent'))
-    ketuk(tengah(cari('Mulai')))
+    ketuk(tengah(selesai))
+    time.sleep(1)
+    cek('mengetuk Selesai yang terkunci tidak berpengaruh', jendela_alarm().get('mulai') == (True, True) and not kebiasaan('Olahraga').get('spent'))
+    ketuk(tengah(mulai))
     time.sleep(3)
     gambar('3-jendela-berjalan')
-    isi = layar()
-    a = detik_tampil(isi)
-    selesai = cari('Selesai', isi)
-    cek('Selesai bisa ditekan setelah Mulai', selesai is not None and selesai.get('enabled') == 'true')
-    cek('Mulai berganti menjadi detik', bool(a) and cari('Mulai', isi) is None, a)
+    tombol = jendela_alarm()
+    cek('Selesai bisa ditekan setelah Mulai', tombol.get('selesai') == (True, True), str(tombol.get('selesai')))
+    cek('Mulai berganti menjadi detik', tombol.get('detik', (False,))[0] and not tombol.get('mulai', (True,))[0], str({k: tombol.get(k) for k in ('mulai', 'detik')}))
 
     # ---- Notifikasi dengan detik ----
     sh('input keyevent KEYCODE_HOME')
@@ -174,7 +194,8 @@ try:
     c = detik_tampil(layar())
     gambar('5-notifikasi-beberapa-detik-kemudian')
     cek('detik berjalan di notifikasi', bool(b) and bool(c) and ke_detik(c) > ke_detik(b), f'{b} lalu {c}')
-    catatan = sh('dumpsys notification --noredact')
+    catatan = catatan_notifikasi()
+    cek('notifikasinya memakai detik yang berjalan sendiri', 'android.showChronometer=Boolean (true)' in catatan)
     (HASIL / 'notifikasi.txt').write_text('\n'.join(x for x in catatan.splitlines() if re.search(r'NotificationRecord|showChronometer|android.title=|android.text=|actions=|flags=', x)))
     selesai = cari('Selesai')
     cek('notifikasi punya tombol Selesai', selesai is not None)
@@ -182,17 +203,17 @@ try:
         ketuk(tengah(selesai))
     h = tunggu_centang('Olahraga', 90)
     lama = next(iter((h.get('spent') or {}).values()), 0)
-    cek('centang dan lamanya tersimpan di akun', any(h.get('slots', [])) and 5 <= lama <= 240, f'{lama} detik')
+    cek('centang dan lamanya tersimpan di akun', any(h.get('slots', [])) and 5 <= lama <= 200, f'{lama} detik')
     time.sleep(1)
-    cek('notifikasi hilang setelah Selesai', 'showChronometer=Boolean (true)' not in sh('dumpsys notification --noredact'))
+    cek('notifikasi hilang setelah Selesai', 'showChronometer=Boolean (true)' not in catatan_notifikasi())
     sh('cmd statusbar collapse')
 
     # ---- Tanpa jendela: hanya notifikasi ----
     sh(f'appops set {PAKET} SYSTEM_ALERT_WINDOW deny')
-    print('menunggu alarm kedua', flush=True)
-    akhir = time.time() + 400
-    while time.time() < akhir and 'Membaca buku' not in sh('dumpsys notification --noredact'):
-        time.sleep(2)
+    loncat(dua)
+    akhir = time.time() + 60
+    while time.time() < akhir and 'Membaca buku' not in catatan_notifikasi():
+        time.sleep(1)
     time.sleep(1)
     gambar('6-notifikasi-baru-berbunyi')
     sh('cmd statusbar expand-notifications')

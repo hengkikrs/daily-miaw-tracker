@@ -59,7 +59,7 @@ jobs:
           timeout 300 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           "$ADB" shell input keyevent 82
           sleep 15
-          python3 android/uji/jalankan.py android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/hasil" 2>&1 | tee "$RUNNER_TEMP/uji.txt"
+          timeout 900 python3 android/uji/jalankan.py android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/hasil" 2>&1 | tee "$RUNNER_TEMP/uji.txt"
           exit "${PIPESTATUS[0]}"
       - name: Ringkasan uji
         if: always()
