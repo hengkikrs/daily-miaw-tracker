@@ -50,7 +50,7 @@ let goalsConfirmDel = false; // konfirmasi hapus goal 2 langkah (tanpa window.co
 
 function loadGoals() {
   try {
-    const raw = JSON.parse(localStorage.getItem(scopedKey(GOALS_STORE_KEY)) || 'null');
+    const raw = JSON.parse(storeRead(GOALS_STORE_KEY) || 'null');
     if (Array.isArray(raw)) return raw;
   } catch { /* seed ulang */ }
   if (!demoSeedEnabled()) return [];
@@ -108,10 +108,7 @@ function loadGoals() {
   return seed;
 }
 
-function saveGoals(list) {
-  try { localStorage.setItem(scopedKey(GOALS_STORE_KEY), JSON.stringify(list)); } catch { /* ignore */ }
-  if (typeof queueRemoteSave === 'function') queueRemoteSave();
-}
+function saveGoals(list) { storeSave(GOALS_STORE_KEY, list); }
 
 // Sumber kebenaran tunggal untuk progres goal (dipakai Goals, Dashboard, Progress, Laporan).
 function goalProgress(g) {

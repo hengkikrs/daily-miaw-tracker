@@ -69,7 +69,7 @@ function dailyRoutineApplies(r, iso) {
 function loadDailyTasks() {
   let list = null;
   try {
-    const raw = JSON.parse(localStorage.getItem(scopedKey(DAILY_TASK_STORE_KEY)) || 'null');
+    const raw = JSON.parse(storeRead(DAILY_TASK_STORE_KEY) || 'null');
     if (Array.isArray(raw)) list = raw;
   } catch { /* seed */ }
   if (!Array.isArray(list) && !demoSeedEnabled()) list = [];
@@ -84,14 +84,14 @@ function loadDailyTasks() {
   // skor streak/riwayat rutinitas dibangun dari log harian
   if (!list.__dailyLog) {
     try {
-      const raw = JSON.parse(localStorage.getItem(scopedKey(`${DAILY_TASK_STORE_KEY}.log`)) || '{}');
+      const raw = JSON.parse(storeRead(`${DAILY_TASK_STORE_KEY}.log`) || '{}');
       list.__dailyLog = (raw && typeof raw === 'object') ? raw : {};
     } catch { list.__dailyLog = {}; }
   }
   // daftar rutinitas kustom (bila pengguna pernah menambah/mengubah/menghapus).
   // Disimpan di kunci terpisah karena saveDailyTasks() menulis hasil filter() — properti array tidak ikut tersimpan.
   try {
-    const rawR = JSON.parse(localStorage.getItem(scopedKey(`${DAILY_TASK_STORE_KEY}.routines`)) || 'null');
+    const rawR = JSON.parse(storeRead(`${DAILY_TASK_STORE_KEY}.routines`) || 'null');
     if (Array.isArray(rawR)) { list.__routines = rawR; list.__hasRoutines = true; }
   } catch { /* abaikan */ }
   return list;
@@ -101,12 +101,9 @@ function saveDailyTasks(list) {
   const plain = list.filter((x) => x && x.id);
   const log = list.__dailyLog || {};
   const routines = Array.isArray(list.__routines) ? list.__routines : null;
-  try {
-    localStorage.setItem(scopedKey(DAILY_TASK_STORE_KEY), JSON.stringify(plain));
-    localStorage.setItem(scopedKey(`${DAILY_TASK_STORE_KEY}.log`), JSON.stringify(log));
-    if (routines) localStorage.setItem(scopedKey(`${DAILY_TASK_STORE_KEY}.routines`), JSON.stringify(routines));
-  } catch { /* ignore */ }
-  if (typeof queueRemoteSave === 'function') queueRemoteSave();
+  storeSave(DAILY_TASK_STORE_KEY, plain);
+  storeSave(`${DAILY_TASK_STORE_KEY}.log`, log);
+  if (routines) storeSave(`${DAILY_TASK_STORE_KEY}.routines`, routines);
 }
 
 function dailyRoutineDoneKey(r, iso) { return `${iso}:${r.id}`; }

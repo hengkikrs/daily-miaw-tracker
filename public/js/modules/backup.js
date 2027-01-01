@@ -81,7 +81,7 @@ function restoreBackup(raw) {
   const data = backupClean(raw);
   const local = syncSnapshot();
   const merged = syncMerge(undefined, syncShared(local), syncShared(data));
-  const complete = applyStoresPayload(merged.__stores);
+  applyStoresPayload(merged.__stores);
   const next = { ...merged };
   delete next.__stores;
   SYNC_VIEW_KEYS.forEach((k) => { if (local[k] !== undefined) next[k] = local[k]; });
@@ -89,5 +89,5 @@ function restoreBackup(raw) {
   ensureYear(activeYear);
   saveState();
   renderShell();
-  showToast(complete ? 'Cadangan dipulihkan.' : 'Penyimpanan browser penuh, sebagian cadangan belum masuk.');
+  showToast(storeHeld.size ? 'Penyimpanan browser penuh, sebagian cadangan belum masuk.' : 'Cadangan dipulihkan.');
 }

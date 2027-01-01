@@ -23,7 +23,7 @@ function jadwalCatColor(cat) {
 
 function loadJadwalEvents() {
   try {
-    const raw = JSON.parse(localStorage.getItem(scopedKey(JADWAL_STORE_KEY)) || 'null');
+    const raw = JSON.parse(storeRead(JADWAL_STORE_KEY) || 'null');
     if (Array.isArray(raw)) return raw;
   } catch { /* seed ulang */ }
   if (!demoSeedEnabled()) return [];
@@ -42,10 +42,7 @@ function loadJadwalEvents() {
   return seed;
 }
 
-function saveJadwalEvents(list) {
-  try { localStorage.setItem(scopedKey(JADWAL_STORE_KEY), JSON.stringify(list)); } catch { /* ignore */ }
-  if (typeof queueRemoteSave === 'function') queueRemoteSave();
-}
+function saveJadwalEvents(list) { storeSave(JADWAL_STORE_KEY, list); }
 
 function jadwalItems(iso) {
   const items = loadJadwalEvents()

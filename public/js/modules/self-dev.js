@@ -39,14 +39,7 @@ function loadSelfDev() {
   return Array.isArray(list) ? list.filter((s) => s && s.id && sdMethod(s.method)) : [];
 }
 
-function saveSelfDev(list) {
-  try {
-    localStorage.setItem(scopedKey(SELFDEV_STORE_KEY), JSON.stringify(list));
-  } catch {
-    showToast(sdT(['Penyimpanan browser penuh, perubahan terakhir belum tersimpan.', 'Browser storage is full, the last change was not saved.']));
-  }
-  queueRemoteSave();
-}
+function saveSelfDev(list) { storeSave(SELFDEV_STORE_KEY, list); }
 
 function sdMethod(id) { return SD_METHODS.find((m) => m.id === id) || null; }
 function sdCatOf(m) { return SD_CATS.find((c) => c.id === m.cat) || SD_CATS[0]; }
@@ -977,7 +970,7 @@ function pomoLoad() {
   return p && POMO_LEN[p.phase] ? p : { phase: 'focus', endAt: 0, left: 0, round: 0, label: '' };
 }
 function pomoSave(p) {
-  try { localStorage.setItem(scopedKey(POMO_STORE_KEY), JSON.stringify(p)); } catch { /* timer tetap jalan di halaman ini */ }
+  storePut(POMO_STORE_KEY, p); // bila penuh, timer tetap jalan di halaman ini
 }
 function pomoLength(phase) {
   const s = sdFind('sd-pomodoro');

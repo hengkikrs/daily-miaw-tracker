@@ -302,8 +302,7 @@ const USER_TEXT_SKIP = new Set(['activity', 'transactions', 'accounts', 'budgets
 let userTextCache = { sig: null, index: new Map() };
 
 function userTextIndex() {
-  const keys = [GOALS_STORE_KEY, PROJ_STORE_KEY, DAILY_TASK_STORE_KEY, JADWAL_STORE_KEY, NOTES_STORE_KEY, SELFDEV_STORE_KEY, STORAGE_KEY].map(scopedKey);
-  const raws = keys.map((key) => localStorage.getItem(key) || '');
+  const raws = [GOALS_STORE_KEY, PROJ_STORE_KEY, DAILY_TASK_STORE_KEY, JADWAL_STORE_KEY, NOTES_STORE_KEY, SELFDEV_STORE_KEY, STORAGE_KEY].map((key) => storeRead(key) || '');
   if (userTextCache.sig && raws.every((raw, i) => raw === userTextCache.sig[i])) return userTextCache.index;
   const dict = dictEn();
   const index = new Map();

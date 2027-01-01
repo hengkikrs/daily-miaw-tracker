@@ -60,7 +60,10 @@ function applyUserScope() {
 
 function removeUserDataFor(uid) {
   if (!uid) return;
-  DATA_STORE_KEYS.forEach((k) => localStorage.removeItem(`${k}:${uid}`));
+  DATA_STORE_KEYS.forEach((k) => {
+    localStorage.removeItem(`${k}:${uid}`);
+    storeHeld.delete(`${k}:${uid}`);
+  });
 }
 
 // Satu kali: data lama (kunci tanpa suffix) diadopsi oleh akun yang sedang login pertama kali,

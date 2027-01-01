@@ -4,6 +4,60 @@
 'use strict';
 
 
+/* ================= Penyimpanan browser penuh ================= */
+// Browser memberi sekitar 5 MB, dan berkas di Dokumen cepat menghabiskannya. Tulisan yang ditolak
+// dipegang di memori: tetap tampil, tetap terkirim ke akun, dan penggunanya selalu diberi tahu.
+const storeHeld = new Map(); // kunci lengkap → teks JSON yang belum muat di browser
+let storeWarnTimer = null;
+
+function storeRead(key) {
+  const full = scopedKey(key);
+  return storeHeld.has(full) ? storeHeld.get(full) : localStorage.getItem(full);
+}
+
+// Mengembalikan false bila nilainya baru ada di memori.
+function storePut(key, value) {
+  const full = scopedKey(key);
+  const text = JSON.stringify(value);
+  try {
+    localStorage.setItem(full, text);
+  } catch {
+    // lepas dulu catatan versi (hanya cadangan), lalu coba sekali lagi
+    releaseSyncBase();
+    try {
+      localStorage.setItem(full, text);
+    } catch (error) {
+      console.warn(error);
+      storeHeld.set(full, text);
+      return false;
+    }
+  }
+  storeHeld.delete(full);
+  return true;
+}
+
+// Untuk perubahan dari pengguna: simpan, beri tahu bila penuh, lalu antre ke server.
+function storeSave(key, value) {
+  if (!storePut(key, value)) storeWarnFull();
+  queueRemoteSave();
+}
+
+// Ditunda sebentar supaya menggantikan pesan "tersimpan" yang dipasang pemanggilnya.
+function storeWarnFull() {
+  clearTimeout(storeWarnTimer);
+  storeWarnTimer = setTimeout(() => showToast('Penyimpanan browser penuh. Hapus dokumen berukuran besar supaya data bisa tersimpan.'), 0);
+}
+
+// Ruang baru saja dibebaskan: pindahkan yang masih di memori ke browser.
+function storeFlush() {
+  storeHeld.forEach((text, full) => {
+    try {
+      localStorage.setItem(full, text);
+      storeHeld.delete(full);
+    } catch { /* masih penuh */ }
+  });
+}
+
 function createFreshState() {
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -16,7 +70,7 @@ function createFreshState() {
 
 function loadState() {
   try {
-    const parsed = JSON.parse(localStorage.getItem(scopedKey(STORAGE_KEY)));
+    const parsed = JSON.parse(storeRead(STORAGE_KEY));
     if (parsed && parsed.schemaVersion === SCHEMA_VERSION && parsed.years) {
       return parsed;
     }
@@ -34,27 +88,18 @@ function saveState() {
   state.selectedView = activeView;
   state.selectedMonth = activeMonth;
   state.openNavGroups = [...openNavGroups];
-  try {
-    localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(state));
+  if (storePut(STORAGE_KEY, state)) {
+    storeFlush();
     // tandai data ini turunan versi server yang mana (tab lain bisa memegang versi berbeda)
-    if (syncRev) localStorage.setItem(scopedKey(SYNC_REV_KEY), String(syncRev));
-  } catch {
-    // penuh: lepas dulu catatan versi (hanya cadangan), lalu coba sekali lagi
-    dropSyncBase();
-    try {
-      localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(state));
-    } catch (error) {
-      console.warn(error);
-      showToast('Penyimpanan browser penuh. Hapus dokumen berukuran besar supaya data bisa tersimpan.');
-    }
-  }
+    try { if (syncRev && syncKept) localStorage.setItem(scopedKey(SYNC_REV_KEY), String(syncRev)); } catch { dropSyncBase(); }
+  } else storeWarnFull();
   queueRemoteSave();
 }
 
 // ===== Sinkron penuh: gabungkan store terpisah (jadwal/goals/projects/notes/daily) ke snapshot =====
 function readStoreJson(key, fallback) {
   try {
-    const raw = localStorage.getItem(scopedKey(key));
+    const raw = storeRead(key);
     if (raw == null) return fallback;
     const parsed = JSON.parse(raw);
     return parsed === null ? fallback : parsed;
@@ -78,25 +123,20 @@ function buildStoresPayload() {
   };
 }
 
-// Mengembalikan false bila ada store yang gagal ditulis (penyimpanan penuh).
+// Yang tidak muat di browser tetap dipegang di memori (storePut), jadi hasilnya selalu utuh.
 function applyStoresPayload(stores) {
-  if (!stores || typeof stores !== 'object') return true;
-  let complete = true;
-  const write = (key, val) => {
-    try { localStorage.setItem(scopedKey(key), JSON.stringify(val)); } catch { complete = false; }
-  };
-  if (Array.isArray(stores.jadwal)) write(JADWAL_STORE_KEY, stores.jadwal);
-  if (Array.isArray(stores.goals)) write(GOALS_STORE_KEY, stores.goals);
-  if (Array.isArray(stores.projects)) write(PROJ_STORE_KEY, stores.projects);
-  if (Array.isArray(stores.notes)) write(NOTES_STORE_KEY, stores.notes);
-  if (Array.isArray(stores.selfDev)) write(SELFDEV_STORE_KEY, stores.selfDev);
+  if (!stores || typeof stores !== 'object') return;
+  if (Array.isArray(stores.jadwal)) storePut(JADWAL_STORE_KEY, stores.jadwal);
+  if (Array.isArray(stores.goals)) storePut(GOALS_STORE_KEY, stores.goals);
+  if (Array.isArray(stores.projects)) storePut(PROJ_STORE_KEY, stores.projects);
+  if (Array.isArray(stores.notes)) storePut(NOTES_STORE_KEY, stores.notes);
+  if (Array.isArray(stores.selfDev)) storePut(SELFDEV_STORE_KEY, stores.selfDev);
   if (Array.isArray(stores.dailyTasks)) {
-    write(DAILY_TASK_STORE_KEY, stores.dailyTasks);
-    write(`${DAILY_TASK_STORE_KEY}.log`, stores.dailyLog && typeof stores.dailyLog === 'object' ? stores.dailyLog : {});
+    storePut(DAILY_TASK_STORE_KEY, stores.dailyTasks);
+    storePut(`${DAILY_TASK_STORE_KEY}.log`, stores.dailyLog && typeof stores.dailyLog === 'object' ? stores.dailyLog : {});
     // daftar rutinitas kustom (hanya bila memang ada di snapshot → [] tetap tersimpan)
-    if (Array.isArray(stores.dailyRoutines)) write(`${DAILY_TASK_STORE_KEY}.routines`, stores.dailyRoutines);
+    if (Array.isArray(stores.dailyRoutines)) storePut(`${DAILY_TASK_STORE_KEY}.routines`, stores.dailyRoutines);
   }
-  return complete;
 }
 
 function cloneStateSnapshot() {

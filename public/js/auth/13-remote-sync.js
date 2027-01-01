@@ -174,7 +174,11 @@ function syncWithRemote() {
     .catch((error) => {
       console.warn(error);
       if (authSession?.user?.id !== userId) return;
-      if (!remoteSyncFailed) showToast('Belum tersambung ke server. Data tersimpan di perangkat ini dan dikirim nanti.');
+      if (!remoteSyncFailed) {
+        showToast(storeHeld.size
+          ? 'Penyimpanan browser penuh dan belum tersambung ke server. Jangan tutup halaman ini dulu.'
+          : 'Belum tersambung ke server. Data tersimpan di perangkat ini dan dikirim nanti.');
+      }
       remoteSyncFailed = true;
       clearTimeout(syncTimer);
       syncTimer = setTimeout(() => syncWithRemote(), REMOTE_RETRY_MS);
@@ -206,15 +210,7 @@ async function runRemoteSync(userId) {
   if (authSession?.user?.id !== userId) return; // akun berganti selagi menunggu
 
   if (changed && isValidRemoteState(row?.state)) {
-    const remoteState = row.state;
-    const { merged, complete } = applyRemoteState(remoteState, { firstLoad, knownDevice });
-    remoteHydrated = true;
-    if (!complete) {
-      // Penyimpanan browser penuh: data di perangkat ini terpotong, jadi yang boleh
-      // dikirim hanya hasil gabungan yang utuh.
-      if (!syncEqual(merged, syncShared(remoteState))) await saveRemoteState(merged);
-      return;
-    }
+    applyRemoteState(row.state, { firstLoad, knownDevice });
     changed = false;
   }
   remoteHydrated = true;
@@ -222,18 +218,16 @@ async function runRemoteSync(userId) {
   if (changed || syncHasLocalChanges()) await saveRemoteState();
 }
 
-// Gabungkan data server ke perangkat ini. complete=false bila sebagian hasilnya
-// tidak muat di penyimpanan browser.
+// Gabungkan data server ke perangkat ini. Yang tidak muat di browser tetap utuh di memori (storePut).
 function applyRemoteState(remoteState, { firstLoad, knownDevice }) {
   const local = syncSnapshot();
   const merged = syncMerge(syncBase, syncShared(local), syncShared(remoteState));
   const incoming = !syncEqual(merged, syncShared(local));
   const viewFrom = firstLoad && !knownDevice ? remoteState : local;
 
-  let complete = true;
   isApplyingRemoteState = true;
   try {
-    complete = applyStoresPayload(merged.__stores);
+    applyStoresPayload(merged.__stores);
     const next = { ...merged };
     delete next.__stores;
     SYNC_VIEW_KEYS.forEach((k) => { if (viewFrom[k] !== undefined) next[k] = viewFrom[k]; });
@@ -249,12 +243,12 @@ function applyRemoteState(remoteState, { firstLoad, knownDevice }) {
     isApplyingRemoteState = false;
   }
 
-  syncRev = complete ? remoteState.__stores?.savedAt || null : null;
-  syncBase = syncShrink(syncShared(complete ? remoteState : syncSnapshot()));
-  if (complete && syncRev) persistSyncBase();
+  syncRev = remoteState.__stores?.savedAt || null;
+  syncBase = syncShrink(syncShared(remoteState));
+  if (syncRev) persistSyncBase();
   else {
     dropSyncBase();
-    try { localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(state)); } catch (error) { console.warn(error); }
+    storePut(STORAGE_KEY, state);
   }
 
   if (firstLoad || incoming) {
@@ -262,7 +256,7 @@ function applyRemoteState(remoteState, { firstLoad, knownDevice }) {
     if (firstLoad) showToast('Data kamu sudah dimuat.');
     else showToast('Data terbaru dari perangkat lain dimuat.');
   }
-  return { merged, complete };
+  if (firstLoad && storeHeld.size) storeWarnFull();
 }
 
 // Jangan menggambar ulang selagi pengguna mengetik atau mengisi form;
@@ -278,6 +272,7 @@ function syncCanRender() {
 
 function queueRemoteSave() {
   if (!canSyncRemote() || isApplyingRemoteState) return;
+  syncMarkUnsent();
   if (remoteSyncRunning) {
     remoteSyncAgain = true;
     return;
@@ -292,24 +287,21 @@ function remotePayload(snapshot) {
   return JSON.stringify({ client_id: getRemoteClientId(), user_id: authSession.user.id, state: snapshot });
 }
 
-// merged: hasil gabungan utuh yang tidak muat di browser (lihat runRemoteSync).
-async function saveRemoteState(merged = null) {
+async function saveRemoteState() {
   if (!canSyncRemote()) return;
 
   const userId = authSession.user.id;
   const snapshot = syncSnapshot();
-  const sent = merged ? { ...snapshot, ...merged, __stores: { ...snapshot.__stores, ...merged.__stores } } : snapshot;
 
   await supabaseFetch(remoteTablePath('on_conflict=client_id'), {
     method: 'POST',
     headers: {
       Prefer: 'resolution=merge-duplicates,return=minimal',
     },
-    body: remotePayload(sent),
+    body: remotePayload(snapshot),
   });
 
   if (authSession?.user?.id !== userId) return;
-  if (merged) return; // versi tetap tak dikenal: sinkronisasi berikutnya menggabungkan ulang
   syncBase = syncShrink(syncShared(snapshot));
   syncRev = snapshot.__stores.savedAt;
   persistSyncBase();
@@ -360,4 +352,5 @@ function resetRemoteSync() {
   remoteSyncedAt = 0;
   syncBase = null;
   syncRev = null;
+  syncKept = false;
 }

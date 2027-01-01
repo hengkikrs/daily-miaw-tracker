@@ -14,6 +14,9 @@ const SYNC_VIEW_KEYS = ['selectedYear', 'selectedView', 'selectedMonth', 'openNa
 
 let syncBase = null; // bentuk ringkas data yang terakhir disepakati dengan server
 let syncRev = null;  // penanda versi server (state.__stores.savedAt) untuk syncBase
+let syncKept = false; // syncBase juga tersimpan di browser
+// Isi SYNC_REV_KEY bila catatan versinya tidak muat padahal ada perubahan yang belum terkirim.
+const SYNC_UNSENT = 'belum-terkirim';
 
 function syncIsObject(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -179,12 +182,16 @@ function syncHasLocalChanges() {
 function loadSyncBase() {
   syncBase = null;
   syncRev = null;
+  syncKept = false;
   if (scopedKey(SYNC_BASE_KEY) === SYNC_BASE_KEY) return;
   try {
+    const rev = localStorage.getItem(scopedKey(SYNC_REV_KEY));
+    if (rev === SYNC_UNSENT) { syncBase = {}; return; } // tanpa acuan: gabungkan semuanya, jangan ada yang dibuang
     const saved = JSON.parse(localStorage.getItem(scopedKey(SYNC_BASE_KEY)));
-    if (saved && syncIsObject(saved.data) && saved.rev && String(saved.rev) === localStorage.getItem(scopedKey(SYNC_REV_KEY))) {
+    if (saved && syncIsObject(saved.data) && saved.rev && String(saved.rev) === rev) {
       syncBase = saved.data;
       syncRev = saved.rev;
+      syncKept = true;
     }
   } catch { /* catatan rusak: anggap tidak ada */ }
 }
@@ -192,15 +199,32 @@ function loadSyncBase() {
 function dropSyncBase() {
   localStorage.removeItem(scopedKey(SYNC_BASE_KEY));
   localStorage.removeItem(scopedKey(SYNC_REV_KEY));
+  syncKept = false;
+}
+
+// Beri ruang untuk data. Tanda SYNC_UNSENT dari syncMarkUnsent tidak ikut dibuang.
+function releaseSyncBase() {
+  localStorage.removeItem(scopedKey(SYNC_BASE_KEY));
+  if (syncKept) localStorage.removeItem(scopedKey(SYNC_REV_KEY));
+  syncKept = false;
+}
+
+// Catatan versi tidak muat (penyimpanan penuh): tandai perubahan yang belum terkirim, supaya
+// saat aplikasi dibuka lagi perubahan itu digabung dan tidak tertimpa isi server.
+// Bila datanya sendiri belum muat, salinan di browser basi dan server yang diikuti.
+function syncMarkUnsent() {
+  if (syncKept || storeHeld.size || !syncHasLocalChanges()) return;
+  try { localStorage.setItem(scopedKey(SYNC_REV_KEY), SYNC_UNSENT); } catch { /* benar-benar penuh */ }
 }
 
 // Simpan catatan versi bersama data yang mewakilinya. Bila salah satunya gagal
 // (penyimpanan penuh), catatan dibuang supaya data lama tidak dikira perubahan baru.
 function persistSyncBase() {
+  if (!storePut(STORAGE_KEY, state) || storeHeld.size) { dropSyncBase(); return; }
   try {
-    localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(state));
     localStorage.setItem(scopedKey(SYNC_BASE_KEY), JSON.stringify({ rev: syncRev, data: syncBase }));
     localStorage.setItem(scopedKey(SYNC_REV_KEY), String(syncRev));
+    syncKept = true;
   } catch {
     dropSyncBase();
   }

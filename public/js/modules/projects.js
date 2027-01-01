@@ -151,7 +151,7 @@ function loadProjects() {
 
   let raw = null;
   try {
-    raw = JSON.parse(localStorage.getItem(scopedKey(PROJ_STORE_KEY)) || 'null');
+    raw = JSON.parse(storeRead(PROJ_STORE_KEY) || 'null');
   } catch { raw = null; }
 
   if (Array.isArray(raw)) {
@@ -169,7 +169,7 @@ function loadProjects() {
           if (guess) { p.goalId = guess.id; changed = true; }
         }
       });
-      if (changed) localStorage.setItem(scopedKey(PROJ_STORE_KEY), JSON.stringify(raw));
+      if (changed) storePut(PROJ_STORE_KEY, raw);
     } catch { /* biarkan data tersimpan tanpa penautan */ }
     return raw;
   }
@@ -181,10 +181,7 @@ function loadProjects() {
 
 function goalTitleOf(id) { const g = loadGoals().find((x) => x.id === id); return g ? g.title : ''; }
 
-function saveProjects(list) {
-  try { localStorage.setItem(scopedKey(PROJ_STORE_KEY), JSON.stringify(list)); } catch { /* ignore */ }
-  if (typeof queueRemoteSave === 'function') queueRemoteSave();
-}
+function saveProjects(list) { storeSave(PROJ_STORE_KEY, list); }
 
 function projTasks(name) {
   return loadTasks().filter((t) => (t.project || '').trim().toLowerCase() === name.trim().toLowerCase());

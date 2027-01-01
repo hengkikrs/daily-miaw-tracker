@@ -58,7 +58,7 @@ function noteSeedList() {
 
 function loadNotes() {
   try {
-    const raw = localStorage.getItem(scopedKey(NOTES_STORE_KEY));
+    const raw = storeRead(NOTES_STORE_KEY);
     if (!raw) {
       if (!demoSeedEnabled()) return [];
       const seeded = noteSeedList(); saveNotes(seeded); return seeded;
@@ -68,10 +68,7 @@ function loadNotes() {
   } catch { return []; }
 }
 
-function saveNotes(list) {
-  try { localStorage.setItem(scopedKey(NOTES_STORE_KEY), JSON.stringify(list)); } catch { /* ignore */ }
-  if (typeof queueRemoteSave === 'function') queueRemoteSave();
-}
+function saveNotes(list) { storeSave(NOTES_STORE_KEY, list); }
 
 function sanitizeNoteHtml(html) {
   const doc = new DOMParser().parseFromString('<div id="r">' + String(html || '') + '</div>', 'text/html');

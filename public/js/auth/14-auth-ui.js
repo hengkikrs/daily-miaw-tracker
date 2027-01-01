@@ -1041,7 +1041,7 @@ async function confirmAccountDeletion() {
   activeView = 'dashboard';
   activeMonth = new Date().getMonth();
   ensureYear(activeYear);
-  localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(state));
+  storePut(STORAGE_KEY, state);
   accountDeleteOpen = false;
   accountPage = 'main';
   authIsBusy = false;
