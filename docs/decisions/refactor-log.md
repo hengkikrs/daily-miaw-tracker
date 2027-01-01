@@ -304,3 +304,9 @@ Keputusan:
 - Rata-rata dari semua bulan, bukan per bulan, supaya tidak kosong tiap tanggal 1.
 - Lama mengerjakan menempel di belakang token notifikasi, jadi `api/` tidak diubah dan urutan memasang Worker dan situs tidak penting.
 - Jendela alarm aplikasi Android versi 1 masih mencentang langsung tanpa waktu. Perubahannya butuh APK baru.
+
+## ui171 — admin satu akun, lewat Google (2027-01-02)
+
+Permintaan pemilik: hanya satu email yang boleh membuka panel admin. Sidik jari emailnya ditulis di `api/admin-accounts.js`, menggantikan `ADMIN_EMAILS` di Vercel, supaya tidak ada pengaturan di luar kode yang bisa menambah admin.
+
+Syarat tambahan: sesinya dibuka lewat Google, karena panel ini berisi data semua pengguna dan password saja lebih mudah bocor.

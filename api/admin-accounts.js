@@ -1,9 +1,17 @@
 // Daftar akun yang terdaftar, hanya untuk admin. Hanya membaca: tidak ada yang bisa diubah dari sini.
-// GET ?check=1 -> 200 { admin: true | false } | 401 | 429 | 502; dipakai aplikasi untuk menampilkan menunya
+// GET ?check=1 -> 200 { admin, needGoogle } | 401 | 429 | 502; dipakai aplikasi untuk menampilkan menunya
 // GET          -> 200 { accounts, more } | 401 belum login | 403 bukan admin | 429 | 502
-// Admin adalah akun yang email terverifikasinya tertulis di ADMIN_EMAILS (pengaturan Vercel, dipisah koma).
-// Bila ADMIN_EMAILS kosong, tidak ada admin. Jangan menentukan admin dari user_metadata: isinya bisa
-// diubah sendiri oleh pemilik akun.
+// Admin adalah akun yang email terverifikasinya ada di ADMIN_EMAIL_HASHES dan sesinya dibuka lewat Google.
+// Password saja tidak cukup, supaya password Miaw yang bocor tidak membuka data semua pengguna.
+// Jangan menentukan admin dari user_metadata: isinya bisa diubah sendiri oleh pemilik akun.
+
+import { createHash } from 'node:crypto';
+
+// Repo ini publik, jadi yang ditulis sidik jari emailnya (SHA-256, huruf kecil), bukan emailnya.
+// Membuatnya: printf '%s' 'nama@contoh.com' | sha256sum
+const ADMIN_EMAIL_HASHES = [
+  '66351bfa35e40369e65d049669a954e360d8bd173424175a371f1f66eeb9d61e',
+];
 
 const MINUTE = 60 * 1000;
 const PER_PAGE = 1000;
@@ -26,10 +34,6 @@ function tooMany(key, max, span) {
   return false;
 }
 
-function adminEmails() {
-  return String(process.env.ADMIN_EMAILS || '').toLowerCase().split(/[\s,;"']+/).filter((email) => email.includes('@'));
-}
-
 // Ditanyakan ke Supabase setiap kali, jadi sesi yang sudah dicabut atau dipalsukan tidak lolos.
 async function callerOf(req, base, key) {
   const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
@@ -40,12 +44,21 @@ async function callerOf(req, base, key) {
   });
   if (r.status === 429 || r.status >= 500) throw new Error(`auth ${r.status}`);
   const user = r.ok ? await r.json() : null;
-  return user && user.id ? user : null;
+  return user && user.id ? { user, google: openedWithGoogle(token) } : null;
 }
 
-function isAdmin(user) {
+// Cara sesi ini dibuka, dari klaim `amr`. Hanya dipanggil sesudah Supabase menerima tokennya, jadi isinya
+// bisa dipercaya. Google satu-satunya login OAuth di aplikasi ini.
+function openedWithGoogle(token) {
+  try {
+    const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'));
+    return Array.isArray(claims.amr) && claims.amr.some((a) => a && a.method === 'oauth');
+  } catch (e) { return false; }
+}
+
+function adminEmail(user) {
   const email = String(user.email || '').trim().toLowerCase();
-  return Boolean(email && user.email_confirmed_at) && adminEmails().includes(email);
+  return Boolean(email && user.email_confirmed_at) && ADMIN_EMAIL_HASHES.includes(createHash('sha256').update(email).digest('hex'));
 }
 
 // user_metadata diisi sendiri oleh pemilik akun: ambil teksnya saja dan batasi panjangnya.
@@ -101,10 +114,11 @@ export default async function handler(req, res) {
   if (!base || !key) return json(res, 500, { error: 'unconfigured' });
 
   try {
-    const user = await callerOf(req, base, key);
-    if (!user) return json(res, 401, { error: 'unauthorized' });
-    const admin = isAdmin(user);
-    if (new URL(req.url, 'http://localhost').searchParams.get('check') === '1') return json(res, 200, { admin });
+    const caller = await callerOf(req, base, key);
+    if (!caller) return json(res, 401, { error: 'unauthorized' });
+    const listed = adminEmail(caller.user);
+    const admin = listed && caller.google;
+    if (new URL(req.url, 'http://localhost').searchParams.get('check') === '1') return json(res, 200, { admin, needGoogle: listed && !admin });
     if (!admin) return json(res, 403, { error: 'forbidden' });
     return json(res, 200, await listAccounts(base, key));
   } catch (err) {
