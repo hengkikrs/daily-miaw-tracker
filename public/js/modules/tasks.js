@@ -114,11 +114,11 @@ function taskMinutesLabel(mins) {
 function taskRelTime(ts) {
   const diff = Date.now() - ts;
   const m = Math.round(diff / 60000);
-  if (m < 1) return 'baru saja';
-  if (m < 60) return `${m} mnt lalu`;
+  if (m < 1) return justNowText();
+  if (m < 60) return agoText(m, 'mnt');
   const h = Math.round(m / 60);
-  if (h < 24) return `${h} jam lalu`;
-  return `${Math.round(h / 24)} hari lalu`;
+  if (h < 24) return agoText(h, 'jam');
+  return agoText(Math.round(h / 24), 'hari');
 }
 
 function taskFocusElapsedMin(t) {
@@ -459,8 +459,7 @@ function taskDateRead(iso) {
   if (!iso) return 'Pilih tanggal';
   if (iso === taskTodayIso()) return 'Hari ini';
   const [y, m, d] = iso.split('-').map(Number);
-  const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-  return `${d} ${bulan[(m || 1) - 1]} ${y}`;
+  return new Date(y, (m || 1) - 1, d || 1).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function taskTimeRead(v) {

@@ -83,10 +83,10 @@ function docFmtBytes(b) {
 
 function docTimeLabel(ts) {
   const s = Math.max(1, Math.floor((Date.now() - ts) / 1000));
-  if (s < 60) return 'baru saja';
-  const m = Math.floor(s / 60); if (m < 60) return `${m} menit lalu`;
-  const h = Math.floor(m / 60); if (h < 24) return `${h} jam lalu`;
-  const d = Math.floor(h / 24); if (d < 30) return `${d} hari lalu`;
+  if (s < 60) return justNowText();
+  const m = Math.floor(s / 60); if (m < 60) return agoText(m, 'menit');
+  const h = Math.floor(m / 60); if (h < 24) return agoText(h, 'jam');
+  const d = Math.floor(h / 24); if (d < 30) return agoText(d, 'hari');
   return new Date(ts).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
@@ -192,7 +192,7 @@ function docFieldRow(label, inner) { return `<label class="doc-field"><span>${la
 function renderDocModal() {
   const edit = docModal === 'edit' ? docFind(docEditingId) : null;
   const cats = docCatsAll().map((c) => `<option value="${escapeHtml(c)}"${(edit?.category || 'Project') === c ? ' selected' : ''}>${escapeHtml(c)}</option>`).join('');
-  const isFile = (edit ? edit.kind : docFormType) === 'file';
+  const isFile = docFormType === 'file'; // saat mengubah dokumen, awalnya jenis dokumen itu
   const picked = docPickedFile;
   return `<div class="doc-modal-wrap" data-doc-closeform>
     <form class="doc-modal" id="docForm" autocomplete="off">
@@ -391,7 +391,7 @@ function handleDocAction(btn) {
       docPickedFile = null;
       dom.content.querySelector('.docs-page').outerHTML = renderDocListPage();
       const nf = dom.content.querySelector('#docForm');
-      if (nf) { nf.docName.value = vals.name; nf.docDesc.value = vals.desc; nf.docTags.value = vals.tags; if (nf.docUrl) nf.docUrl.value = vals.url; nf.docFav.checked = vals.fav; }
+      if (nf) { nf.docName.value = vals.name; nf.docDesc.value = vals.desc; nf.docCategory.value = vals.category; nf.docTags.value = vals.tags; if (nf.docUrl) nf.docUrl.value = vals.url; nf.docFav.checked = vals.fav; }
     }
     return true;
   }

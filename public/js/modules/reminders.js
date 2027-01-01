@@ -148,6 +148,21 @@ function remindStatus() {
   return remindDeviceOn() && Notification.permission === 'granted' ? 'on' : 'off';
 }
 
+// Server hanya menyimpan 100 baris per bulan (cleanPlan di cloudflare/pengingat-worker.js).
+// Yang tidak muat disebutkan, supaya tidak ditunggu-tunggu.
+const REMIND_MONTH_MAX = 100;
+
+function remindOverHtml() {
+  const rows = Object.values(remindPlan().plan)[0] || [];
+  const names = [...new Set(rows.slice(REMIND_MONTH_MAX).map((row) => `${row.name} ${row.time}`))];
+  if (!names.length) return '';
+  const list = names.slice(0, 5).map(escapeHtml).join(', ') + (names.length > 5 ? sdT([`, dan ${names.length - 5} lainnya`, `, and ${names.length - 5} more`]) : '');
+  return `<p class="remind-note" data-no-i18n>${sdT([
+    `Jam pengingatmu bulan ini ${rows.length}, sedangkan yang bisa dikirim ${REMIND_MONTH_MAX}. Yang tidak akan berbunyi: ${list}.`,
+    `You have ${rows.length} reminder times this month, and ${REMIND_MONTH_MAX} can be sent. These will not ring: ${list}.`,
+  ])}</p>`;
+}
+
 function remindPanelHtml() {
   if (nativeApp() && isLoggedIn()) return nativePanelHtml();
   const status = remindStatus();
@@ -162,6 +177,7 @@ function remindPanelHtml() {
         <button type="button" class="small-button" data-remind="test" ${remindBusy ? 'disabled' : ''}>${sdT(['Kirim contoh', 'Send a sample'])}</button>
         <button type="button" class="small-button" data-remind="off" ${remindBusy ? 'disabled' : ''}>${sdT(['Matikan', 'Turn off'])}</button>
       </div>
+      ${remindOverHtml()}
       <details><summary>${sdT(['Notifikasinya tidak muncul?', 'Not seeing notifications?'])}</summary>
         <p>${sdT(['Pastikan mode Jangan Ganggu mati dan notifikasi untuk browser atau Miaw Tracker diizinkan di pengaturan HP. Di beberapa HP Android, matikan juga penghemat baterai untuk browsernya.', 'Make sure Do Not Disturb is off and notifications for your browser or Miaw Tracker are allowed in the phone settings. On some Android phones, also turn off battery saving for the browser.'])}</p>
         ${iosNote}
@@ -555,7 +571,7 @@ async function remindTest() {
 
 // Berhenti di perangkat ini. all = hapus semua data pengingat akun ini di server.
 async function remindStop(all = false) {
-  if (!canSyncRemote() || (!state.remindOn && !remindDeviceOn())) return;
+  if (!remoteEnabled || !authSession || (!state.remindOn && !remindDeviceOn())) return;
   const subscription = await remindSubscription();
   localStorage.removeItem(scopedKey(REMIND_STORE_KEY));
   remindDeviceSent = false;

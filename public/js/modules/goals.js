@@ -236,7 +236,7 @@ function renderGoalDetailPage() {
             <span class="goal-chip-status ${g.status === 'selesai' ? 'fin' : 'act'}">${g.status === 'selesai' ? 'Selesai' : 'Aktif'}</span>
           </span>
         </div>
-        <div class="goal-detail-meta"><span class="goal-term-chip t-${goalTermOf(g)}" style="--tc:${GOAL_TERMS[goalTermOf(g)].color}">${GOAL_TERMS[goalTermOf(g)].label}</span> Deadline <strong>${escapeHtml(taskDateRead(g.deadline || ''))}</strong> · ${escapeHtml(g.category)}</div>
+        <div class="goal-detail-meta"><span class="goal-term-chip t-${goalTermOf(g)}" style="--tc:${GOAL_TERMS[goalTermOf(g)].color}">${GOAL_TERMS[goalTermOf(g)].label}</span> ${g.deadline ? `Deadline <strong>${escapeHtml(taskDateRead(g.deadline))}</strong>` : 'Tanpa deadline'} · ${escapeHtml(g.category)}</div>
         <div class="goal-bar big"><span style="width:${p.pct}%"></span></div>
         <div class="goal-detail-sub">${p.total ? `${p.done}/${p.total} langkah · ${p.pct}%` : g.status === 'selesai' ? 'Goal sudah selesai' : 'Tambahkan langkah supaya kemajuannya terlihat'}</div>
         <div class="goal-detail-sec">Deskripsi</div>
@@ -270,7 +270,7 @@ function renderGoalAddPage() {
         <label class="goal-field"><span>Judul</span><input name="title" type="text" maxlength="90" placeholder="cth. Bisa lari 5 km tanpa berhenti" required value="${escapeHtml(goalsAddDraft.title)}" /></label>
         <label class="goal-field"><span>Deskripsi</span><textarea name="description" rows="3" maxlength="240" placeholder="Kenapa goal ini penting buatmu? (opsional)">${escapeHtml(goalsAddDraft.description)}</textarea></label>
         <div class="goal-field"><span>Jangka Waktu</span><div class="goal-cat-row">${terms}</div></div>
-        <label class="goal-field"><span>Deadline</span><input name="deadline" type="date" value="${escapeHtml(goalsAddDraft.deadline || goalSuggestDeadline(goalsAddTerm))}" /></label>
+        <label class="goal-field"><span>Deadline</span><input name="deadline" type="date" value="${escapeHtml(goalsAddDraft.deadline)}" /></label>
         <div class="goal-field"><span>Kategori</span><div class="goal-cat-row">${chips}</div></div>
         <p class="goal-form-hint">${uiIcon('bulb')} Setelah disimpan, buka goal ini untuk menambah langkah atau membuat proyeknya.</p>
         <button class="primary-button goal-save" type="submit">${editing ? 'Simpan Perubahan' : 'Simpan'}</button>
@@ -360,8 +360,8 @@ function handleGoalAction(btn) {
   if (btn.matches('[data-goal-term]')) { 
     captureGoalAdd();
     goalsAddTerm = btn.dataset.goalTerm;
-    // deadline mengikuti jangka waktu, kecuali tanggal yang sudah diisi memang cocok
-    if (goalTermOf({ deadline: goalsAddDraft.deadline }) !== goalsAddTerm) goalsAddDraft.deadline = goalSuggestDeadline(goalsAddTerm);
+    // deadline mengikuti jangka waktu, kecuali dikosongkan atau tanggal yang sudah diisi memang cocok
+    if (goalsAddDraft.deadline && goalTermOf({ deadline: goalsAddDraft.deadline }) !== goalsAddTerm) goalsAddDraft.deadline = goalSuggestDeadline(goalsAddTerm);
     renderShell();
     return true;
   }
@@ -437,7 +437,7 @@ function submitGoalForm(form, again) {
     if (g) {
       g.title = title;
       g.description = val('description');
-      g.deadline = val('deadline') || g.deadline;
+      g.deadline = val('deadline'); // boleh kosong: goal tanpa deadline
       g.category = goalsAddCat;
       g.term = goalsAddTerm;
       saveGoals(items);
@@ -451,7 +451,7 @@ function submitGoalForm(form, again) {
   }
 
   const item = {
-    id: `g${Date.now()}`, title, description: val('description'), deadline: val('deadline') || taskTodayIso(),
+    id: `g${Date.now()}`, title, description: val('description'), deadline: val('deadline'),
     term: goalsAddTerm, project: '', category: goalsAddCat, status: 'aktif', createdAt: taskTodayIso(), milestones: [],
   };
   items.push(item);

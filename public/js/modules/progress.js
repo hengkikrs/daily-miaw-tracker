@@ -8,14 +8,19 @@ function progTaskDone(t) { return t.done === true || t.status === 'done' || t.st
 
 // Hari berturut-turut SEMUA kebiasaan harian yang aktif tercentang, menembus batas
 // bulan dan tahun. Hari ini yang belum lengkap tidak memutus hitungan.
+// Bulan berjalan yang daftarnya belum diisi juga tidak: harinya dilewati sampai pengguna memilih.
 function habitStreakNow() {
   const now = new Date();
+  const waiting = Boolean(habitLeftBehind(now.getFullYear(), now.getMonth()));
   let streak = 0;
   for (let i = 0; i < 3650; i += 1) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
     const month = ((state.years[String(d.getFullYear())] || {}).months || {})[String(d.getMonth())];
     const all = ((month && month.categories && month.categories.daily) || []).filter((h) => h.active !== false);
-    if (!all.length) break;
+    if (!all.length) {
+      if (waiting && i < now.getDate()) continue;
+      break;
+    }
     const iso = localIso(d);
     const slot = d.getDate() - 1;
     // kebiasaan yang baru dibuat setelah hari itu tidak ikut dituntut
@@ -37,9 +42,22 @@ function progDoneCount(prefix) {
     + Object.keys(log).filter((k) => log[k] && k.startsWith(prefix)).length;
 }
 
+// Kebiasaan aktif yang selesai pada tanggal itu, semua jenis. Mingguan dan bulanan masuk ke tanggal
+// jadwalnya; yang sudah dicentang sebelum jadwalnya tiba masuk ke hari ini.
+function progHabitsDoneOn(dt) {
+  const iso = localIso(dt);
+  const ahead = iso === localIso(new Date());
+  const date = dt.getDate();
+  return getAllHabits(ensureMonth(dt.getFullYear(), dt.getMonth())).reduce((sum, h) => {
+    const at = habitAt(h.categoryKey, iso);
+    return sum + habitDates(h, at.cat, at.slot, at.year, at.monthIndex)
+      .filter((d) => (d === date || (ahead && d > date)) && habitIsDone(h, { ...at, date: d })).length;
+  }, 0);
+}
+
 function progHabitStats() {
   const month = ensureMonth(activeYear, activeMonth);
-  const habits = getAllHabits(month, true);
+  const habits = getAllHabits(month);
   let done = 0;
   let total = 0;
   let earned = 0;
@@ -136,21 +154,17 @@ function renderProgressView(embed = false) {
   const overall = embed ? 0 : dashScore(dashScoreParts(dashCompute()));
 
   // 7 hari terakhir dan 6 bulan terakhir, selalu dihitung mundur dari hari ini
-  const DAYNAMES = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
   const now = new Date();
   const days = [];
   for (let i = 6; i >= 0; i -= 1) {
     const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-    const habitsDone = getAllHabits(ensureMonth(dt.getFullYear(), dt.getMonth()), true)
-      .filter((h) => h.categoryKey === 'daily' && h.slots[dt.getDate() - 1]).length;
-    days.push({ label: DAYNAMES[dt.getDay()], value: habitsDone + progDoneCount(localIso(dt)) });
+    days.push({ label: weekdayName(dt.getDay(), 'short'), value: progHabitsDoneOn(dt) + progDoneCount(localIso(dt)) });
   }
-  const MONTHS_S = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   const months = [];
   for (let i = 5; i >= 0; i -= 1) {
     const dt = new Date(now.getFullYear(), now.getMonth() - i, 1);
     const habitsDone = calculateMonthStats(dt.getFullYear(), dt.getMonth()).checkedSlots;
-    months.push({ label: MONTHS_S[dt.getMonth()], value: habitsDone + progDoneCount(localIso(dt).slice(0, 7)) });
+    months.push({ label: dt.toLocaleDateString(dateLocale(), { month: 'short' }), value: habitsDone + progDoneCount(localIso(dt).slice(0, 7)) });
   }
 
   const catSegs = Object.keys(GOAL_CATS).filter((c) => G.byCat[c]).map((c) => ({ color: GOAL_CATS[c], value: G.byCat[c], label: c }));

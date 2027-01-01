@@ -60,16 +60,22 @@ function handleBackupFile(input) {
 }
 
 // Isi file belum tentu asli. Kolom teknis (id, jam, ikon, warna, status) dipakai apa adanya
-// di HTML, jadi tandanya dibuang di sini. Judul dan catatan tidak diubah: keduanya sudah
-// disaring saat ditampilkan.
-const BACKUP_PLAIN_KEY = /(^id|Id|time|icon|color|priority|kind|status|term|type|date|deadline|due|start|end|from|to|target|createdAt|updatedAt|updated|created|at|days)$/;
+// di HTML, jadi tandanya dibuang di sini. Judul, catatan, dan isian lembar tidak diubah: semuanya
+// sudah disaring saat ditampilkan. Nama kolom dicocokkan utuh, karena isian lembar Pengembangan
+// Diri juga bernama seperti "relevant" atau "threat".
+const BACKUP_PLAIN_KEY = /^(id|at|kind|status|term|type|time|times|date|dates|day|days|start|end|from|to|due|deadline|target|created|updated|icon|color|priority|repeat|reminder|estimate)$|(Id|At|Date)$/;
 
-function backupClean(value, key = '') {
-  if (Array.isArray(value)) return value.map((v) => backupClean(v, key));
+// sheet = sedang di dalam isian lembar Pengembangan Diri: yang teknis di sana hanya id.
+function backupClean(value, key = '', sheet = false) {
+  if (Array.isArray(value)) return value.map((v) => backupClean(v, key, sheet));
   if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k.replace(/[<>"'`]/g, ''), backupClean(v, k)]));
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [
+      k.replace(/[<>"'`]/g, ''),
+      backupClean(v, k, sheet || (k === 'data' && typeof value.method === 'string')),
+    ]));
   }
   if (typeof value !== 'string') return value;
+  if (sheet) return /^id$|Id$/.test(key) ? value.replace(/[<>"'`]/g, '') : value;
   if (key === 'url') return /^https?:\/\//i.test(value.trim()) ? value.trim() : '';
   if (key === 'data') return value.startsWith('data:') ? value : '';
   if (key === 'priority') return ['high', 'med', 'low'].includes(value) ? value : 'med';
@@ -79,6 +85,8 @@ function backupClean(value, key = '') {
 
 function restoreBackup(raw) {
   const data = backupClean(raw);
+  const notes = data.__stores?.notes;
+  if (Array.isArray(notes)) notes.forEach((n) => { if (n && n.body) n.body = sanitizeNoteHtml(n.body); });
   const local = syncSnapshot();
   const merged = syncMerge(undefined, syncShared(local), syncShared(data));
   applyStoresPayload(merged.__stores);

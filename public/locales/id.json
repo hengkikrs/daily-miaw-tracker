@@ -2325,5 +2325,6 @@
   "ui167_username_atau_password_salah": "Username atau password salah. Coba masuk dengan email.",
   "ui167_masuk_username_tidak_bisa": "Masuk dengan username sedang tidak bisa. Coba masuk dengan email.",
   "ui167_hari_sudah_berganti": "Hari sudah berganti. Centang sekali lagi untuk hari ini.",
-  "ui167_penuh_dan_offline": "Penyimpanan browser penuh dan belum tersambung ke server. Jangan tutup halaman ini dulu."
+  "ui167_penuh_dan_offline": "Penyimpanan browser penuh dan belum tersambung ke server. Jangan tutup halaman ini dulu.",
+  "ui168_belum_ada_langkah_proyek": "Belum ada langkah. Langkah adalah tahap besar proyek ini, sedangkan pekerjaan kecilnya dicatat di tab Tugas."
 }

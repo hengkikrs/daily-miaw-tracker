@@ -123,19 +123,19 @@ function noteTimeLabel(ts) {
   if (!ts) return '';
   const diff = Date.now() - ts;
   const m = Math.floor(diff / 60000);
-  if (m < 1) return 'baru saja';
-  if (m < 60) return `${m} mnt lalu`;
+  if (m < 1) return justNowText();
+  if (m < 60) return agoText(m, 'mnt');
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h} jam lalu`;
+  if (h < 24) return agoText(h, 'jam');
   const d = Math.floor(h / 24);
-  if (d === 1) return 'kemarin';
-  if (d < 7) return `${d} hari lalu`;
-  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(ts));
+  if (d === 1) return sdT(['kemarin', 'yesterday']);
+  if (d < 7) return agoText(d, 'hari');
+  return new Intl.DateTimeFormat(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(ts));
 }
 
 function noteFullDate(ts) {
   if (!ts) return '—';
-  return new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(ts));
+  return new Intl.DateTimeFormat(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(ts));
 }
 
 function noteFind(list, id) { return list.find((x) => x.id === id) || null; }
@@ -281,8 +281,8 @@ function renderNoteDetailPage() {
         <span class="proj-detail-title"><b>${n.pinned ? `${uiIcon('pin')} ` : ''}${escapeHtml(n.title || 'Tanpa judul')}</b><span><span class="note-cat ${escapeHtml(n.category)}">${escapeHtml(n.category)}</span>${n.favorite ? uiIcon('star') : ''}</span></span>
         <button type="button" class="icon-button proj-menu-btn" data-note-dmenu aria-label="Menu aksi">⋮</button>
       </div>
-      <p class="note-detail-time">Dibuat ${noteFullDate(n.created)} · Diperbarui ${noteTimeLabel(n.updated)}</p>
-      <div class="goal-detail-card note-body">${n.body || '<p class="note-card-prev dim">(catatan kosong)</p>'}</div>
+      <p class="note-detail-time" data-no-i18n>${sdT(['Dibuat', 'Created'])} ${noteFullDate(n.created)} · ${sdT(['Diperbarui', 'Updated'])} ${noteTimeLabel(n.updated)}</p>
+      <div class="goal-detail-card note-body">${sanitizeNoteHtml(n.body) || '<p class="note-card-prev dim">(catatan kosong)</p>'}</div>
       ${(n.tags || []).length ? `<div class="note-detail-tags">Tag: ${noteRenderTags(n)}</div>` : ''}
       <button type="button" class="primary-button goal-save" data-note-edit2="${n.id}">${uiIcon('edit')} Edit Catatan</button>
       ${sheet}
@@ -315,7 +315,7 @@ function renderNoteEditorPage() {
       </div>
       <input class="note-e-title" id="noteETitle" data-note-title placeholder="Judul catatan…" value="${escapeHtml(n.title)}" maxlength="120" autocomplete="off" />
       <div class="note-toolbar" role="toolbar">${tb('bold', '<b>B</b>', 'Tebal')}${tb('italic', '<i>I</i>', 'Miring')}${tb('h3', '<span class="nb">H</span>', 'Judul')}<span class="note-tb-sep"></span>${tb('insertUnorderedList', '•≡', 'Daftar butir')}${tb('insertOrderedList', '1≡', 'Daftar nomor')}${tb('checklist', '☑', 'Checklist')}<span class="note-tb-sep"></span>${tb('formatBlock', '❝', 'Kutipan', 'blockquote')}${tb('link', '🔗', 'Tautan')}<span class="note-tb-sep"></span>${tb('undo', '↩', 'Batal')}${tb('redo', '↪', 'Ulangi')}</div>
-      <div class="goal-detail-card note-editor" id="noteEBody" contenteditable="true" data-note-body data-placeholder="Tulis catatan…">${n.body || ''}</div>
+      <div class="goal-detail-card note-editor" id="noteEBody" contenteditable="true" data-note-body data-placeholder="Tulis catatan…">${sanitizeNoteHtml(n.body)}</div>
       <div class="note-e-meta">
         <div class="goal-chips">${cats}</div>
         <input class="note-e-tags" id="noteETags" data-note-tags placeholder="Tag, pisahkan dengan koma (mis. ide, kerja)" value="${escapeHtml((n.tags || []).join(', '))}" maxlength="80" autocomplete="off" />

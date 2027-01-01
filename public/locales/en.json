@@ -2325,5 +2325,6 @@
   "ui167_username_atau_password_salah": "Wrong username or password. Try signing in with your email.",
   "ui167_masuk_username_tidak_bisa": "Username sign-in isn’t available right now. Try signing in with your email.",
   "ui167_hari_sudah_berganti": "It’s a new day. Tick it once more for today.",
-  "ui167_penuh_dan_offline": "Browser storage is full and the server can’t be reached. Keep this page open for now."
+  "ui167_penuh_dan_offline": "Browser storage is full and the server can’t be reached. Keep this page open for now.",
+  "ui168_belum_ada_langkah_proyek": "No steps yet. Steps are the big stages of this project, while the small work is recorded in the Tasks tab."
 }

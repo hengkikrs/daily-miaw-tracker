@@ -1363,6 +1363,7 @@ const I18N_EN = {
  "Masuk dengan username sedang tidak bisa. Coba masuk dengan email.": "Username sign-in isn’t available right now. Try signing in with your email.",
  "Hari sudah berganti. Centang sekali lagi untuk hari ini.": "It’s a new day. Tick it once more for today.",
  "Penyimpanan browser penuh dan belum tersambung ke server. Jangan tutup halaman ini dulu.": "Browser storage is full and the server can’t be reached. Keep this page open for now.",
+ "Belum ada langkah. Langkah adalah tahap besar proyek ini, sedangkan pekerjaan kecilnya dicatat di tab Tugas.": "No steps yet. Steps are the big stages of this project, while the small work is recorded in the Tasks tab.",
  "Bangun presence Google Bisnis": "Build Google Business presence",
  "Langkah pertama:": "First step:",
  "Yang perlu dipelajari:": "What to learn:",

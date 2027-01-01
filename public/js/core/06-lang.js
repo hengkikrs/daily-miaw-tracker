@@ -150,6 +150,10 @@ const I18N_RULES = [
   [/^Pulihkan cadangan tanggal (.+)\? Isinya digabung dengan data yang ada sekarang\.$/i, (m) => `Restore the backup from ${m[1]}? It is merged with your current data.`],
   [/^(\d+) kegiatan dipindah ke hari ini\.$/i, (m) => `${m[1]} activit${m[1] === '1' ? 'y' : 'ies'} moved to today.`],
   [/^(\d+) kebiasaan disalin dari (.+)\.$/i, (m) => `${m[1]} habits copied from ${m[2]}.`],
+  // riwayat proyek tersimpan dalam bahasa Indonesia
+  [/^(Task|Milestone|Langkah|Link) "(.+)" (ditambahkan|dihapus|diubah|selesai|dibuka lagi)$/i, (m) => `${{ langkah: 'Step' }[m[1].toLowerCase()] || m[1]} "${m[2]}" ${{ ditambahkan: 'added', dihapus: 'deleted', diubah: 'edited', selesai: 'done' }[m[3].toLowerCase()] || 'reopened'}`],
+  [/^Mulai (\d.+)$/i, (m) => `From ${m[1]}`],
+  [/^Status diubah ke (.+)$/i, (m) => `Status changed to ${translateString(m[1])}`],
   [/^Status proyek: (.+)$/i, (m) => `Project status: ${translateString(m[1])}`],
   [/^(\d+) lagi$/i, (m) => `${m[1]} to go`],
   [/^(\d+)\/(\d+) centang$/i, (m) => `${m[1]}/${m[2]} ticks`],
@@ -185,6 +189,7 @@ const I18N_RULES = [
   [/^(\d+) hari lalu$/i, (m) => `${m[1]} day${m[1] === '1' ? '' : 's'} ago`],
   [/^(\d+) hari sebelum$/i, '$1 day before'],
   [/^(\d+) jam(?: (\d+) mnt)?$/i, (m) => (m[2] ? `${m[1]}h ${m[2]}m` : `${m[1]}h`)],
+  [/^(\d+) mnt$/i, (m) => `${m[1]}m`],
   [/^(\d+) menit sebelum$/i, '$1 minutes before'],
   [/^(\d+) dari (\d+)$/, '$1 of $2'],
   [/^Sisa (\d+) hari$/i, '$1 days left'],
@@ -469,6 +474,14 @@ function translateDom(root) {
 
 // Format tanggal mengikuti bahasa yang sedang aktif.
 function dateLocale() { return APP_LANG === 'en' ? 'en-GB' : 'id-ID'; }
+
+// "5 mnt lalu", "1 hari lalu" / "5 minutes ago", "1 day ago"
+function agoText(count, unit) {
+  if (APP_LANG !== 'en') return `${count} ${unit} lalu`;
+  return `${count} ${{ jam: 'hour', hari: 'day' }[unit] || 'minute'}${count === 1 ? '' : 's'} ago`;
+}
+
+function justNowText() { return APP_LANG === 'en' ? 'just now' : 'baru saja'; }
 
 // Dialog konfirmasi memakai bahasa yang sedang aktif.
 function askConfirm(text) {

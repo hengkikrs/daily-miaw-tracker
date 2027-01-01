@@ -213,9 +213,9 @@ function projLog(p, text) {
 
 function projTimeAgo(at) {
   const diff = Date.now() - at;
-  if (diff < 3600000) return `${Math.max(1, Math.round(diff / 60000))} mnt lalu`;
-  if (diff < 86400000) return `${Math.round(diff / 3600000)} jam lalu`;
-  if (diff < 7 * 86400000) return `${Math.round(diff / 86400000)} hari lalu`;
+  if (diff < 3600000) return agoText(Math.max(1, Math.round(diff / 60000)), 'mnt');
+  if (diff < 86400000) return agoText(Math.round(diff / 3600000), 'jam');
+  if (diff < 7 * 86400000) return agoText(Math.round(diff / 86400000), 'hari');
   return taskDateRead(localIso(new Date(at)));
 }
 
