@@ -265,6 +265,7 @@ function addHabit(form) {
 
   const hp = habitPeriod();
   const monthData = ensureMonth(hp.year, hp.monthIndex);
+  habitKeepAsking(hp.year, hp.monthIndex);
   monthData.categories[categoryKey].push(createHabit(name, categoryKey, hp.year, hp.monthIndex, points, when));
   form.reset();
   saveState();
@@ -309,8 +310,8 @@ function deleteHabit(categoryKey, habitId) {
   if (!askConfirm(`Hapus "${habit.name}" dari ${MONTHS[hp.monthIndex]} ${hp.year}?`)) return;
 
   monthData.categories[categoryKey] = monthData.categories[categoryKey].filter((item) => item.id !== habitId);
-  // sengaja dikosongkan, bukan bulan baru yang belum diisi (lihat remindPlan di reminders.js)
-  if (!getAllHabits(monthData, true).length) monthData.emptied = true;
+  // sengaja dikosongkan, bukan bulan baru yang daftar lamanya belum dipilih (lihat remindPlan di reminders.js)
+  if (!getAllHabits(monthData, true).length && monthData.copyAsk !== true) monthData.emptied = true;
   habitEdit = null;
   saveState();
   renderShell();

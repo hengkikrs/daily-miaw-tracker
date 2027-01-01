@@ -137,6 +137,7 @@ async function habitCopyExecute() {
     created.active = item.active;
     copiedCount += 1;
   });
+  targetMonthData.copyAsk = false;
 
   saveState();
 
@@ -164,26 +165,61 @@ function habitCopyPrevSource(year, monthIndex) {
   return null;
 }
 
-// Bulan masih kosong → isi dari bulan terakhir, tanpa centang. Penyimpanannya diurus pemanggil.
+function habitNameKey(habit) { return `${habit.categoryKey}::${habit.name.toLowerCase()}`; }
+
+// Kebiasaan bulan terakhir yang belum ada di bulan ini, selama penggunanya belum memilih.
+// monthData.copyAsk: true = belum memilih (pengingat daftar lama tetap jalan), false = sudah memilih.
+function habitLeftBehind(year, monthIndex) {
+  const monthData = ensureMonth(year, monthIndex);
+  if (monthData.emptied || monthData.copyAsk === false) return null;
+  const prev = habitCopyPrevSource(year, monthIndex);
+  if (!prev) return null;
+  const here = new Set(getAllHabits(monthData, true).map(habitNameKey));
+  const habits = prev.habits.filter((habit) => !here.has(habitNameKey(habit)));
+  // bulan yang diisi sebelum ada copyAsk: satu nama yang sama berarti daftarnya memang sudah dipindahkan
+  const settled = here.size && monthData.copyAsk !== true && habits.length < prev.habits.length;
+  return habits.length && !settled ? { ...prev, habits } : null;
+}
+
+// Dipanggil sebelum menambah kebiasaan. Yang pertama di bulan kosong belum berarti daftar bulan lalu
+// ditinggalkan, jadi tawaran menyalin dan pengingatnya dipertahankan sampai pengguna memilih.
+function habitKeepAsking(year, monthIndex) {
+  const monthData = ensureMonth(year, monthIndex);
+  const now = currentTrackingDate();
+  if (year * 12 + monthIndex < now.year * 12 + now.monthIndex) return;
+  if (!getAllHabits(monthData, true).length && habitLeftBehind(year, monthIndex)) monthData.copyAsk = true;
+}
+
+// "Tidak usah": bulan ini memakai daftar baru saja.
+function habitCopySkip(year, monthIndex) {
+  ensureMonth(year, monthIndex).copyAsk = false;
+  saveState();
+  renderShell();
+}
+
+// Isi dari bulan terakhir, tanpa centang. Penyimpanannya diurus pemanggil.
 function habitFillFromPrev(year, monthIndex) {
   const prev = habitCopyPrevSource(year, monthIndex);
   if (!prev) return null;
   const target = ensureMonth(year, monthIndex);
+  let copied = 0;
   prev.habits.forEach((habit) => {
     const list = target.categories[habit.categoryKey];
     if (list.some((x) => x.name.toLowerCase() === habit.name.toLowerCase())) return;
+    copied += 1;
     const created = createHabit(habit.name, habit.categoryKey, year, monthIndex, habit.points, habitWhen(habit));
     created.active = habit.active;
     list.push(created);
   });
-  return prev;
+  target.copyAsk = false;
+  return { ...prev, copied };
 }
 
 function habitCopyFromPrev(year, monthIndex) {
   const prev = habitFillFromPrev(year, monthIndex);
   if (!prev) return;
   saveState();
-  showToast(`${prev.habits.length} kebiasaan disalin dari ${MONTHS[prev.monthIndex]} ${prev.year}.`);
+  showToast(`${prev.copied} kebiasaan disalin dari ${MONTHS[prev.monthIndex]} ${prev.year}.`);
   renderShell();
 }
 

@@ -283,6 +283,11 @@ function bindEvents() {
       habitCopyFromPrev(period.year, period.monthIndex);
       return;
     }
+    if (action === 'habit-copy-skip') {
+      const period = activeView === 'habits' ? habitPeriod() : habitIsoParts(taskTodayIso());
+      habitCopySkip(period.year, period.monthIndex);
+      return;
+    }
     if (action === 'habit-copy-all') { habitCopySetAll(); return; }
     if (action === 'habit-copy-none') { habitCopySetNone(); return; }
     if (action === 'habit-copy-run') { habitCopyExecute(); return; }

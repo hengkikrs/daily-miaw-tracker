@@ -32,6 +32,7 @@ label.habit-today-main { cursor: pointer; }
 .habit-edit-btn .ui-ico { width: 19px; height: 19px; }
 .habit-new-month { display: grid; justify-items: start; gap: 10px; padding: 14px 16px; border-radius: 15px; background: var(--p-butter); }
 .habit-new-month p { margin: 0; }
+.habit-new-month-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .task-name .task-art { display: inline-block; width: 20px; height: 20px; margin-right: 6px; vertical-align: -4px; }
 
 /* ---------- Strip bulan ---------- */

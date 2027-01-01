@@ -145,6 +145,7 @@ function habitTplAdd() {
   const taken = habitTplTaken();
   const items = [...habitTplPicked].map(habitTplOf).filter((item) => item && !item.name.some((name) => taken.has(name.toLowerCase())));
   if (!items.length) return;
+  habitKeepAsking(year, monthIndex);
   items.forEach((item) => {
     month.categories[item.often].push(createHabit(sdT(item.name), item.often, year, monthIndex, null, { times: item.times, days: item.days }));
   });

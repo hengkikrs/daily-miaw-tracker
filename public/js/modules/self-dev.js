@@ -549,6 +549,7 @@ function sdMakeHabit() {
   if (daily.some((h) => h.name.toLowerCase() === name.toLowerCase())) {
     showToast(sdT(['Kebiasaan itu sudah ada di tab Kebiasaan.', 'That habit is already in the Habits tab.']));
   } else {
+    habitKeepAsking(now.year, now.monthIndex);
     daily.push(createHabit(name, 'daily', now.year, now.monthIndex, null, { time }));
     saveState();
     showToast(sdT(['Kebiasaan harian ditambahkan. Centang di tab Kebiasaan.', 'Daily habit added. Tick it in the Habits tab.']));

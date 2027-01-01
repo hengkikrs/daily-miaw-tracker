@@ -118,18 +118,22 @@ function habitTodayHtml(year, monthIndex) {
     </section>`;
 }
 
-// Bulan baru selalu mulai kosong: tawarkan daftar bulan lalu di mana pun "Hari ini" tampil.
-function habitNewMonthHtml() {
-  const { year, monthIndex } = habitIsoParts(taskTodayIso());
-  const monthData = ensureMonth(year, monthIndex);
-  if (monthData.emptied || getAllHabits(monthData, true).length) return '';
-  const prev = habitCopyPrevSource(year, monthIndex);
+// Bulan baru selalu mulai kosong: tawarkan daftar bulan lalu di mana pun "Hari ini" tampil,
+// juga sesudah kebiasaan baru ditambahkan, sampai pengguna memilih.
+function habitNewMonthHtml({ year, monthIndex } = habitIsoParts(taskTodayIso())) {
+  const prev = habitLeftBehind(year, monthIndex);
   if (!prev) return '';
   const n = prev.habits.length;
   const from = MONTHS[prev.monthIndex];
+  const empty = !getAllHabits(ensureMonth(year, monthIndex), true).length;
   return `<div class="habit-new-month" data-no-i18n>
-      <p>${sdT(['Bulan baru, jadi daftar kebiasaanmu masih kosong.', 'It’s a new month, so your habit list is still empty.'])}</p>
-      <button class="primary-button" type="button" data-action="habit-copy-prev">${sdT([`Pakai lagi ${n} kebiasaan dari ${from}`, `Reuse ${n} habit${n === 1 ? '' : 's'} from ${from}`])}</button>
+      <p>${empty
+        ? sdT(['Bulan baru, jadi daftar kebiasaanmu masih kosong.', 'It’s a new month, so your habit list is still empty.'])
+        : sdT([`${n} kebiasaan dari ${from} belum ikut ke ${MONTHS[monthIndex]}.`, `${n} habit${n === 1 ? '' : 's'} from ${from} ${n === 1 ? 'is' : 'are'} not in ${MONTHS[monthIndex]} yet.`])}</p>
+      <div class="habit-new-month-actions">
+        <button class="primary-button" type="button" data-action="habit-copy-prev">${sdT([`Pakai lagi ${n} kebiasaan dari ${from}`, `Reuse ${n} habit${n === 1 ? '' : 's'} from ${from}`])}</button>
+        ${empty ? '' : `<button class="secondary-button" type="button" data-action="habit-copy-skip">${sdT(['Tidak usah', 'No thanks'])}</button>`}
+      </div>
     </div>`;
 }
 

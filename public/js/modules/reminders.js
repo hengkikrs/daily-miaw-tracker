@@ -200,6 +200,17 @@ async function remindAsk(body, keepalive = false) {
   return response.json();
 }
 
+// Daftar bulan lalu yang belum dipilih nasibnya (lihat habitLeftBehind), sebagai kebiasaan bulan ini tanpa centang.
+function remindLeftBehind(monthData, year, monthIndex) {
+  const left = monthData.copyAsk === true ? habitLeftBehind(year, monthIndex) : null;
+  return (left ? left.habits : []).map((habit) => ({
+    ...createHabit(habit.name, habit.categoryKey, year, monthIndex, habit.points, habitWhen(habit)),
+    id: habit.id,
+    active: habit.active,
+    categoryKey: habit.categoryKey,
+  }));
+}
+
 // Kebiasaan bulan ini dan bulan depan. Bulan yang belum diisi memakai daftar bulan
 // terakhir, supaya pengingat tidak berhenti tiap tanggal 1.
 function remindPlan() {
@@ -208,7 +219,7 @@ function remindPlan() {
   const add = (year, monthIndex) => {
     const monthData = state.years[String(year)]?.months?.[String(monthIndex)];
     if (!monthData?.categories) return false;
-    const habits = getAllHabits(monthData, true);
+    const habits = [...getAllHabits(monthData, true), ...remindLeftBehind(monthData, year, monthIndex)];
     if (!habits.length && !monthData.emptied) return false;
     plan[`${year}-${String(monthIndex + 1).padStart(2, '0')}`] = habits
       .filter((habit) => habit.active && habitTime(habit))
@@ -378,7 +389,7 @@ function remindBeforeHide() {
 
 /* ================= Centang dari notifikasi ================= */
 // check.habit = "<id>", "<id>@JJ:MM", atau "<id>@JJ:MM@<hari>" (lihat remindPlanRows).
-// { habit, unfilled }: unfilled = bulannya belum diisi, jadi pengingat memakai daftar bulan lalu.
+// { habit, unfilled }: unfilled = bulannya belum diisi dari bulan lalu, jadi pengingat memakai daftar bulan lalu.
 function remindFindHabit(check) {
   const [year, month] = String(check.day).split('-').map(Number);
   if (!CATEGORY_CONFIG[check.cat] || !(year > 2000) || !(month >= 1 && month <= 12)) return {};
@@ -386,7 +397,9 @@ function remindFindHabit(check) {
   const list = monthData.categories[check.cat];
   const id = String(check.habit).split('@')[0];
   const habit = list.find((h) => h.id === id) || list.find((h) => h.name.toLowerCase() === String(check.name).toLowerCase());
-  return { habit, unfilled: !habit && !monthData.emptied && !getAllHabits(monthData, true).length };
+  const unfilled = !habit && !monthData.emptied && (!getAllHabits(monthData, true).length
+    || remindLeftBehind(monthData, year, month - 1).some((h) => h.id === id));
+  return { habit, unfilled };
 }
 
 // Jam yang dimaksud pengingat; kosong bila kebiasaannya kini hanya punya satu jam.
