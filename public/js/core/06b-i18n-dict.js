@@ -1359,7 +1359,6 @@ const I18N_EN = {
  "Dicentang pada tanggal yang kamu pilih.": "Ticked on the dates you pick.",
  "Pilih dari contoh di bawah ini, atau tulis kebiasaanmu sendiri.": "Pick from the samples below, or write your own habit.",
  "Tulis kebiasaan sendiri": "Write my own habit",
- "Persentase dihitung dari semua kebiasaan yang terjadwal sampai hari ini.": "The percentage counts every habit scheduled up to today.",
  "cth. Minum air putih setelah bangun": "e.g. Drink water after waking up",
  "Bangun presence Google Bisnis": "Build Google Business presence",
  "Langkah pertama:": "First step:",

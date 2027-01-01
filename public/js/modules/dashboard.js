@@ -42,7 +42,7 @@ function dashCompute() {
   const projects = loadProjects();
   const projActive = projects.filter((p) => p.status === 'active').length;
   const monthStats = calculateMonthStats(y, activeMonth);
-  const habitAvg = Math.round(monthStats.pace);
+  const habitAvg = monthStats.average;
   // ORGANIZATION
   ensureDocStore();
   const notes = loadNotes().filter((n) => !n.archived);
@@ -58,7 +58,7 @@ function dashScoreParts(d) {
   return [
     { label: 'Kegiatan hari ini', pct: d.activityPct, has: d.activityTotal > 0 },
     { label: 'Goals', pct: d.avgGoal, has: d.goals.length > 0 },
-    { label: 'Kebiasaan', pct: d.habitAvg, has: d.monthStats.hasPace },
+    { label: 'Kebiasaan', pct: d.habitAvg, has: d.monthStats.started },
   ].filter((p) => p.has);
 }
 
@@ -128,7 +128,7 @@ function dashMoreHtml(d, year) {
     icon: art('d-mountain'), title: 'Goals &amp; Kebiasaan', pct: goalHabit.length ? dashScore(goalHabit) : null, tone: 'goals', view: 'goals', cta: 'Buka Goals',
     stats: `
       <div class="dash-stat"><span>Kemajuan goals</span><b>${d.goals.length ? `${d.avgGoal}%` : '–'}</b></div>
-      <div class="dash-stat"><span>Kebiasaan ${MONTHS[activeMonth]}</span><b>${d.monthStats.hasPace ? `${d.habitAvg}%` : '–'}</b></div>
+      <div class="dash-stat"><span>Kebiasaan ${MONTHS[activeMonth]}</span><b>${d.monthStats.started ? habitPercent(d.habitAvg) : '–'}</b></div>
       <div class="dash-stat"><span>Goals aktif</span><b>${d.goals.filter((g) => g.status !== 'selesai').length}</b></div>
       <div class="dash-stat"><span>Proyek aktif</span><b>${d.projActive}</b></div>`,
   });
@@ -151,7 +151,7 @@ function dashMoreHtml(d, year) {
       <div class="dash-cat">
         <span>${CATEGORY_CONFIG[c.categoryKey].shortLabel}</span>
         <div class="dash-cat-bar"><span style="width:${clamp(c.average, 0, 100)}%"></span></div>
-        <b>${compactPercent(c.average)}</b>
+        <b>${habitPercent(c.average)}</b>
       </div>`).join('');
 
   // Ranking habit bulan berjalan: 5 paling sering & 5 paling jarang dikerjakan.
@@ -232,7 +232,7 @@ function dashHeroHtml(d, overdue) {
   const chips = [
     overdue ? `<button type="button" class="dash-chip" data-sec="activity" data-dash-go="task">${uiIcon('clock')} ${overdue} ${sdT(['terlewat', 'missed'])}</button>` : '',
     d.goals.length ? `<button type="button" class="dash-chip" data-sec="goals" data-dash-go="goals">${uiIcon('target')} ${sdT(['Goals', 'Goals'])} ${d.avgGoal}%</button>` : '',
-    d.monthStats.hasPace ? `<button type="button" class="dash-chip" data-sec="goals" data-dash-go="habits">${uiIcon('heart')} ${sdT(['Kebiasaan bulan ini', 'Habits this month'])} ${d.habitAvg}%</button>` : '',
+    d.monthStats.started ? `<button type="button" class="dash-chip" data-sec="goals" data-dash-go="habits">${uiIcon('heart')} ${sdT(['Kebiasaan bulan ini', 'Habits this month'])} ${habitPercent(d.habitAvg)}</button>` : '',
   ].join('');
   return `<section class="dash-hero${total ? '' : ' no-ring'}" data-no-i18n>
         ${art('cat-peek', 'dash-hero-cat')}

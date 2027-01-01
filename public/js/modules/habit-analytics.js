@@ -29,14 +29,14 @@ const HABIT_MONTH_TONES = ['peach', 'lav', 'aqua', 'butter', 'rose', 'mint'];
 // Strip navigasi tahun + 12 bulan untuk halaman Kebiasaan (pengganti widget sidebar).
 function habitPeriodStripHtml() {
   const period = habitPeriod();
+  const shown = calculateMonthStats(period.year, period.monthIndex);
   const years = buildYearOptions();
   const months = MONTHS.map((month, monthIndex) => {
     const isOn = monthIndex === period.monthIndex;
-    // Angka yang sama dengan Dashboard dan laporan: dihitung dari yang sudah lewat, bukan sebulan penuh.
+    // Angka yang sama dengan Beranda, Perkembangan, dan laporan.
     const stats = calculateMonthStats(period.year, monthIndex);
-    const average = stats.pace;
     const tone = isOn ? 'mint' : HABIT_MONTH_TONES[monthIndex % HABIT_MONTH_TONES.length];
-    return `<button type="button" class="habit-period-month tone-${tone}${isOn ? ' on' : ''}" data-habit-period="${monthIndex}" aria-pressed="${isOn}"><span>${month.slice(0, 3)}</span><em>${stats.hasPace ? compactPercent(average) : '–'}</em><i class="habit-period-bar" aria-hidden="true"><i style="width:${clamp(average, 0, 100)}%"></i></i>${isOn ? art('sprig', 'habit-period-sprig') : ''}</button>`;
+    return `<button type="button" class="habit-period-month tone-${tone}${isOn ? ' on' : ''}" data-habit-period="${monthIndex}" aria-pressed="${isOn}"><span>${month.slice(0, 3)}</span><em>${stats.started ? habitPercent(stats.average) : '–'}</em><i class="habit-period-bar" aria-hidden="true"><i style="width:${clamp(stats.average, 0, 100)}%"></i></i>${isOn ? art('sprig', 'habit-period-sprig') : ''}</button>`;
   }).join('');
   return `
     <section class="panel habit-period-panel">
@@ -55,7 +55,7 @@ function habitPeriodStripHtml() {
         </label>
       </div>
       <div class="habit-period-months" role="group" aria-label="Pilih bulan">${months}</div>
-      <p class="habit-period-note">Persentase dihitung dari semua kebiasaan yang terjadwal sampai hari ini.</p>
+      <p class="habit-period-note" data-no-i18n>${shown.totalSlots ? sdT([`${shown.checkedSlots} dari ${shown.totalSlots} centang sudah terisi. `, `${shown.checkedSlots} of ${shown.totalSlots} ticks done. `]) : ''}${sdT(['Persentase dihitung dari jadwal sebulan penuh, dan kebiasaan dengan poin lebih besar lebih berpengaruh.', 'The percentage covers the whole month, and habits with more points count for more.'])}</p>
     </section>`;
 }
 
@@ -139,34 +139,17 @@ function dailyPointSummary(dailyRates, year, monthIndex) {
   };
 }
 
-// Capaian kebiasaan "sampai hari ini": yang sudah dicentang dibagi semua yang terjadwal sampai
-// hari ini, termasuk hari ini. Tanggal yang belum tiba tidak dihitung gagal, dan kebiasaan yang
-// baru dibuat di tengah bulan tidak dinilai untuk hari sebelum dibuat.
-function habitPace(year, monthIndex) {
-  const now = new Date();
-  const gap = (year * 12 + monthIndex) - (now.getFullYear() * 12 + now.getMonth());
-  if (gap > 0) return { pct: 0, has: false };
-  const today = gap < 0 ? 31 : now.getDate();
-  let got = 0;
-  let max = 0;
-  getAllHabits(ensureMonth(year, monthIndex)).forEach((habit) => {
-    const cat = habit.categoryKey;
-    const points = habitPoints(habit, cat);
-    const born = new Date(Number(habit.createdAt) || 0);
-    const start = born.getFullYear() === year && born.getMonth() === monthIndex ? born.getDate() : 1;
-    const count = slotCountFor(cat, year, monthIndex);
-    const current = gap < 0 ? count : habitAt(cat, localIso(now)).slot;
-    for (let slot = 0; slot < count && slot <= current; slot += 1) {
-      const done = habitSlotCount(habit, cat, slot, year, monthIndex).done * points;
-      const missed = habit.slots[slot] ? [] : habitDates(habit, cat, slot, year, monthIndex)
-        .filter((date) => date >= start && date <= today && !habitIsDone(habit, { slot, date }));
-      got += done;
-      max += done + missed.length * points;
-    }
-  });
-  return { pct: max ? (got / max) * 100 : 0, has: max > 0 };
+// Persen untuk dibaca: di bawah 10% memakai satu angka desimal supaya satu centang dari sebulan
+// tetap terlihat, dan 100% hanya bila semuanya benar-benar tercentang.
+function habitPercent(value) {
+  const pct = clamp(Number(value) || 0, 0, 100);
+  if (pct === 0 || pct === 100) return `${pct}%`;
+  const shown = pct < 10 ? Math.max(0.1, Math.round(pct * 10) / 10) : Math.min(99, Math.round(pct));
+  return `${shown.toLocaleString(dateLocale())}%`;
 }
 
+// `average` = centang dibagi semua jadwal dalam SEBULAN PENUH (berbobot poin), termasuk tanggal yang
+// belum tiba. `started` = bulannya sudah berjalan dan berisi kebiasaan.
 function calculateMonthStats(year, monthIndex) {
   const monthData = ensureMonth(year, monthIndex);
   const habits = getAllHabits(monthData);
@@ -185,11 +168,10 @@ function calculateMonthStats(year, monthIndex) {
   const checkedSlots = rows.reduce((sum, row) => sum + row.checkedSlots, 0);
   const totalSlots = rows.reduce((sum, row) => sum + row.totalSlots, 0);
   const activeDailyHabits = monthData.categories.daily.filter((habit) => habit.active).length;
-  const pace = habitPace(year, monthIndex);
+  const now = currentTrackingDate();
 
   return {
-    pace: pace.pct,
-    hasPace: pace.has,
+    started: totalSlots > 0 && year * 12 + monthIndex <= now.year * 12 + now.monthIndex,
     monthIndex,
     monthName: MONTHS[monthIndex],
     totalHabits,
@@ -207,12 +189,12 @@ function calculateYearStats(year) {
   ensureYear(year);
   const months = MONTHS.map((_, monthIndex) => calculateMonthStats(year, monthIndex));
   // hanya bulan yang sudah berjalan dan berisi kebiasaan yang ikut dirata-rata
-  const tracked = months.filter((month) => month.hasPace);
+  const tracked = months.filter((month) => month.started);
   const yearAverage = tracked.length === 0
     ? 0
-    : tracked.reduce((sum, month) => sum + month.pace, 0) / tracked.length;
+    : tracked.reduce((sum, month) => sum + month.average, 0) / tracked.length;
   const bestMonth = tracked.reduce((best, month) => (
-    month.pace > 0 && (!best || month.pace > best.pace) ? month : best
+    month.average > 0 && (!best || month.average > best.average) ? month : best
   ), null);
   const totalHabits = months.reduce((sum, month) => sum + month.totalHabits, 0);
   const checkedSlots = months.reduce((sum, month) => sum + month.checkedSlots, 0);
@@ -357,7 +339,7 @@ function renderTrendChart(monthStats, lastIndex = monthStats.length - 1) {
   const xStep = plotWidth / (monthStats.length - 1);
   const points = monthStats.map((month, index) => {
     const x = left + (index * xStep);
-    const y = top + plotHeight - ((clamp(month.pace, 0, 100) / 100) * plotHeight);
+    const y = top + plotHeight - ((clamp(month.average, 0, 100) / 100) * plotHeight);
     return { x, y, month };
   });
   const past = points.slice(0, lastIndex + 1);
@@ -381,7 +363,7 @@ function renderTrendChart(monthStats, lastIndex = monthStats.length - 1) {
         ${points.map((point, index) => `
           <g class="chart-point">
             ${index <= lastIndex ? `<circle cx="${point.x}" cy="${point.y}" r="5"></circle>` : ''}
-            ${index <= lastIndex && (!narrow || index % 2 === 0) ? `<text x="${point.x}" y="${point.y - 12}" text-anchor="middle">${compactPercent(point.month.pace)}</text>` : ''}
+            ${index <= lastIndex && (!narrow || index % 2 === 0) ? `<text x="${point.x}" y="${point.y - 12}" text-anchor="middle">${habitPercent(point.month.average)}</text>` : ''}
             <text class="chart-month" x="${point.x}" y="${height - 14}" text-anchor="middle">${MONTHS[index].slice(0, 3)}</text>
           </g>
         `).join('')}

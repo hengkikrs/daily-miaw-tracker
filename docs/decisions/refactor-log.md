@@ -243,3 +243,9 @@ Keputusan:
 Bug yang diperbaiki:
 - `habitPace` hanya memasukkan kebiasaan hari ini ke pembagi bila sudah dicentang. Tanggal 1, satu dari enam kebiasaan dicentang tetap menjadi 100%. Sekarang semua yang terjadwal hari ini ikut dihitung.
 - Kebiasaan mingguan muncul dan diingatkan pada tanggal 29–31 walaupun harinya tidak ada di sisa bulan itu.
+
+## ui166 — riwayat bulanan dihitung dari sebulan penuh (2027-01-01)
+
+Permintaan pemilik: satu centang di Januari menambah 8%, padahal seharusnya dibagi kebiasaan satu bulan itu. `habitPace` (sampai hari ini, ui165 dan sebelumnya) dihapus; semua halaman memakai `calculateMonthStats().average`. Satu dari 372 centang kini 0,3%.
+
+Akibat yang disengaja: persentase bulan berjalan selalu kecil di awal bulan, dan kebiasaan yang dibuat di tengah bulan tetap dibagi sebulan penuh, sama seperti hitungan centang di tabel.

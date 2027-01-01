@@ -56,7 +56,7 @@ function progHabitStats() {
       byCat[h.categoryKey].p += st.possiblePoints;
     }
   });
-  const pct = Math.round(habitPace(activeYear, activeMonth).pct);
+  const pct = calculateMonthStats(activeYear, activeMonth).average;
   const streak = habitStreakNow();
   return { pct, done, total, earned, possible, byCat, streak, count: habits.length };
 }
@@ -175,7 +175,7 @@ function renderProgressView(embed = false) {
       ${embed ? '' : `<div class="prog-hero">
         ${progRing(overall, 130, 'var(--green)', 'Skor')}
         <div class="prog-hero-stats">
-          <div class="prog-stat"><span class="prog-stat-num">${H.pct}%</span><span class="prog-stat-lbl">Kebiasaan</span></div>
+          <div class="prog-stat"><span class="prog-stat-num">${habitPercent(H.pct)}</span><span class="prog-stat-lbl">Kebiasaan</span></div>
           <div class="prog-stat"><span class="prog-stat-num">${T.pct}%</span><span class="prog-stat-lbl">Kegiatan selesai</span></div>
           <div class="prog-stat"><span class="prog-stat-num">${G.pct}%</span><span class="prog-stat-lbl">Goals</span></div>
         </div>

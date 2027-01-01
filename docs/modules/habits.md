@@ -18,8 +18,10 @@ Kotak centang di Kebiasaan, Kegiatan Harian, dan Beranda memakai atribut yang sa
 - `habitDates()` adalah satu-satunya penentu tanggal terjadwal; dipakai daftar hari ini, tabel, statistik, dan jadwal pengingat.
 - Sisa bulan tanggal 29–31 yang tidak memuat hari terpilih tidak dihitung dan tidak diingatkan.
 
-## Persentase
-`habitPace()` = yang sudah dicentang dibagi semua yang terjadwal sampai hari ini, **termasuk hari ini**. Dipakai riwayat bulan, Beranda, Perkembangan, dan laporan. Sebelum ui165 kebiasaan hari ini baru dihitung bila sudah dicentang, sehingga satu centang di tanggal 1 langsung menjadi 100%.
+## Persentase (ui166)
+- Persentase bulan = centang dibagi **semua jadwal sebulan penuh**, termasuk tanggal yang belum tiba, berbobot poin (`calculateMonthStats().average`). Satu angka ini dipakai riwayat bulan, Beranda, Perkembangan, grafik tahunan, dan laporan. Jangan membuat hitungan kedua.
+- `started` = bulan sudah berjalan dan berisi kebiasaan; selain itu tampil "–" dan tidak ikut rata-rata.
+- Tampilkan lewat `habitPercent()`: di bawah 10% memakai satu desimal, dan 100% hanya bila semuanya tercentang.
 
 ## Ubah kebiasaan
 Satu dialog (`openHabitEdit`, `data-action="edit-habit"`) untuk nama, jam, hari, poin, jeda, dan hapus. Tombol pensilnya selalu terlihat, juga di HP.

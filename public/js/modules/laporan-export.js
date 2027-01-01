@@ -114,9 +114,9 @@ function lapGoalsBlocks(p) {
     return { key: lapMonthKey(mo), label: lapShortMonth(mo), st };
   });
   // bulan tanpa kebiasaan dan bulan yang belum tiba tidak ikut menurunkan rata-rata
-  const tracked = habitMonths.filter((h) => h.st.hasPace);
-  const habitAvg = tracked.length ? Math.round(tracked.reduce((s, h) => s + h.st.pace, 0) / tracked.length) : 0;
-  const habitRows = tracked.map((h) => [h.label, String(h.st.totalHabits), `${h.st.checkedSlots}/${h.st.totalSlots}`, `${Math.round(h.st.pace)}%`]);
+  const tracked = habitMonths.filter((h) => h.st.started);
+  const habitAvg = tracked.length ? tracked.reduce((s, h) => s + h.st.average, 0) / tracked.length : 0;
+  const habitRows = tracked.map((h) => [h.label, String(h.st.totalHabits), `${h.st.checkedSlots}/${h.st.totalSlots}`, habitPercent(h.st.average)]);
   const now = new Date();
   const passed = p.months.filter((mo) => mo.y * 12 + mo.m <= now.getFullYear() * 12 + now.getMonth());
   const lastMonth = passed[passed.length - 1] || p.months[p.months.length - 1];
@@ -134,7 +134,7 @@ function lapGoalsBlocks(p) {
         { label: 'Goals aktif', value: String(active.length), note: `${goals.length} total goals` },
         { label: 'Kemajuan goals', value: `${avgGoal}%`, note: 'dari langkah yang selesai' },
         { label: 'Proyek', value: String(projects.length), note: `${projects.filter((x) => x.status === 'active').length} aktif` },
-        { label: 'Capaian kebiasaan', value: `${habitAvg}%`, note: tracked.length > 1 ? `rata-rata ${tracked.length} bulan` : lastMonth ? lapShortMonth(lastMonth) : '-' },
+        { label: 'Capaian kebiasaan', value: habitPercent(habitAvg), note: tracked.length > 1 ? `rata-rata ${tracked.length} bulan` : lastMonth ? lapShortMonth(lastMonth) : '-' },
       ],
     },
     { type: 'table', head: [{ t: 'Goals', w: 0.34 }, { t: 'Kategori', w: 0.14 }, { t: 'Jangka', w: 0.16 }, { t: 'Deadline', w: 0.16 }, { t: 'Progres', w: 0.1, a: 'r' }, { t: 'Status', w: 0.1 }], rows: goalRows, empty: 'Belum ada goals.' },
@@ -235,7 +235,7 @@ function lapBuildModel() {
   const kpis = [
     { label: 'Kegiatan selesai', value: agg.activity ? `${agg.activity.done}/${agg.activity.tasks}` : '-', note: agg.activity ? `${agg.activity.pct}% dari periode ini` : 'Aktivitas tidak disertakan' },
     { label: 'Progres goals', value: agg.goals ? `${agg.goals.avgGoal}%` : '-', note: agg.goals ? `${agg.goals.activeGoals} goals aktif` : 'Goals & Kebiasaan tidak disertakan' },
-    { label: 'Capaian kebiasaan', value: agg.goals ? `${agg.goals.habitAvg}%` : '-', note: agg.goals ? 'rata-rata periode ini' : 'Goals & Kebiasaan tidak disertakan' },
+    { label: 'Capaian kebiasaan', value: agg.goals ? habitPercent(agg.goals.habitAvg) : '-', note: agg.goals ? 'rata-rata periode ini' : 'Goals & Kebiasaan tidak disertakan' },
     { label: 'Catatan & dokumen', value: `${agg.org ? agg.org.notes : 0}/${agg.org ? agg.org.docs : 0}`, note: agg.org ? 'catatan baru / dokumen baru' : 'Catatan & Dokumen tidak disertakan' },
   ];
   return {
