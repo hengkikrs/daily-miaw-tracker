@@ -261,3 +261,21 @@ Permintaan pemilik: perbaiki lima bug parah dari pemeriksaan 1 Januari 2027.
 5. **Obrolan MiawAI dan hasil AI terlihat oleh akun berikutnya.** `clearPrivateMemory()` di `03-state.js`; jawaban yang terlambat datang diabaikan.
 
 Kunci dan kolom baru bersifat tambahan, tidak perlu migrasi. Database, Worker, dan aplikasi Android tidak diubah.
+
+## ui168 — 16 bug sisa (2027-01-02)
+
+Permintaan pemilik: perbaiki 16 bug sisa dari pemeriksaan 1 Januari 2027 dan tayangkan. Nomornya mengikuti daftar pemeriksaan itu.
+
+- **7. Hapus akun tidak tuntas.** Data dihapus di server, cron harian menghapus identitasnya, masuk lagi menawarkan batal, dan perangkat lain tidak mengirim ulang. Akun yang dulu minta dihapus tetapi dipakai lagi tidak ikut terhapus; pemiliknya ditanya saat membuka aplikasi. Lihat `docs/auth.md`.
+- **8. Dua perangkat menyimpan bersamaan.** Kiriman bersyarat versi, diulang bila kalah cepat. Lihat `docs/storage.md`.
+- **9. Username kembar.** Diperiksa di server saat daftar dan ganti profil. Jaminan penuh masih perlu kolom unik di Supabase.
+- **10. Layar kosong saat sinyal macet.** Tampil dulu dari perangkat; semua permintaan punya batas waktu.
+- **11. MiawAI tanpa login.** Perlu token sesi, jatah per akun.
+- **12, 13, 14. Perkembangan.** Lihat `docs/modules/progress.md`.
+- **15, 16. Pesan login dan kode daftar.** Gangguan jaringan atau server tidak lagi disebut salah isi; isian tidak hilang.
+- **18. Goal tanpa deadline. 19. Nama dan username bisa dikosongkan. 20. Form Dokumen** menyimpan pilihan kategori, dan jenisnya bisa diganti saat mengubah.
+- **22. Sisa bahasa Indonesia di mode Inggris.** Tanggal dan "… lalu" lewat `dateLocale()` dan `agoText()`; riwayat proyek lewat aturan di `06-lang.js`.
+- **23. Lebih dari 100 jam pengingat sebulan.** Panel pengingat menyebutkan yang tidak akan berbunyi. Batasnya sendiri ada di Worker dan tidak diubah.
+- **24. Pulihkan cadangan.** Tanda kutip pada isian lembar tidak hilang; isi catatan disaring.
+
+Tidak ada kunci penyimpanan baru. Database, Worker, dan aplikasi Android tidak diubah.

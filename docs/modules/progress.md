@@ -55,6 +55,11 @@ Render → `renderProgressView`; aksi → `handleProgressAction`; helper → `pr
 ## Known risks
 Read-only terhadap modul lain (tidak menulis store). `in` hanya 2 → paling aman dipindah lebih awal.
 
+## ui168 — hitungan yang sama di semua halaman (2027-01-02)
+- Kebiasaan yang dijeda tidak dihitung, sama dengan Riwayat dan Beranda.
+- "Aktivitas 7 Hari" menghitung semua jenis lewat `progHabitsDoneOn()`; mingguan dan bulanan masuk ke tanggal jadwalnya. Jumlah per tanggal sama dengan `calculateMonthStats().checkedSlots`.
+- Beruntun melewati bulan berjalan yang daftarnya belum diisi (`habitLeftBehind`), jadi tidak kosong tiap tanggal 1.
+
 ## ui53 — perbaikan halaman Progress (2026-09-15)
 - Streak harian: sumber = centang slot `habit.slots` di habit store (sama dgn toggleSlot UI). Bug lama: (1) habit nonaktif ikut diminta tercentang → streak tak pernah jalan; (2) hari ini belum lengkap memutus streak → selalu '—'. Fix: hanya habit AKTIF; hari berjalan boleh belum lengkap (hitung mulai kemarin).
 - Baris "Mingguan" kartu Kebiasaan: dulu hanya kategori `weekly`; kebiasaan `specificWeekly` tidak terhitung sehingga tampak 0 walau sudah dicentang. Kini `weekly + specificWeekly` digabung.

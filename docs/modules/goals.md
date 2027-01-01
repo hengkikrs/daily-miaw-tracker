@@ -71,6 +71,9 @@ Render → `renderGoalsView`/`renderGoalDetailPage`/`renderGoalAddPage`/`renderG
 ## Known risks
 Jangan ubah kunci/bentuk data `miaw-tracker.goals.v1`; goal lama bisa masih membawa `savingsId` (tautan ke Tabungan yang sudah dihapus) dan nilainya dibiarkan. `GOAL_TERMS` & `GOAL_CATS` dipakai lintas modul (Projects menautkan goal ke project).
 
+## ui168 — goal tanpa deadline (2027-01-02)
+`deadline: ''` sah. Form baru tetap menyarankan tanggal, tetapi tanggal yang dikosongkan tidak diisi lagi.
+
 ## ui44 — edit/hapus goal + tambah sub goal (perbaikan bug)
 
 - **Edit Goal**: tombol `data-goal-edit` di halaman detail → `goalsEditId` + draft terisi dari goal → `renderGoalAddPage()` berjudul "Edit Goal" (tombol "Simpan Perubahan", "Simpan & Tambah Lagi" disembunyikan) → `submitGoalForm()` memperbarui title/deskripsi/deadline/kategori/jangka waktu (sub goal tidak diubah) lalu balik ke detail.

@@ -64,7 +64,8 @@ scopedKey(key) = authSession?.user?.id ? `${key}:${authSession.user.id}` : key
 | Fungsi | Perilaku |
 |---|---|
 | `queueRemoteSave()` | Dipanggil tiap `save*()`; debounce 150 ms; hanya lanjut bila memang ada perubahan (pindah halaman tidak dihitung) |
-| `syncWithRemote()` | Satu sinkronisasi dalam satu waktu. GET versi → bila berbeda GET penuh + `applyRemoteState` → POST bila ada perubahan lokal. Gagal: toast sekali, coba lagi tiap 30 dtk / saat online / saat kembali ke tab |
+| `syncWithRemote()` | Satu sinkronisasi dalam satu waktu. GET versi → bila berbeda GET penuh + `applyRemoteState` → kirim bila ada perubahan lokal. Gagal: toast sekali, coba lagi tiap 30 dtk / saat online / saat kembali ke tab |
+| `saveRemoteState(exists, seen)` | ui168: `PATCH` hanya bila versi di server masih yang tadi dilihat, atau `POST` tanpa menimpa bila barisnya belum ada. Bila perangkat lain lebih dulu menyimpan, `runRemoteSync()` mengulang dari GET (paling banyak 5 kali) |
 | `syncMerge(base, lokal, server)` | Gabung 3 arah: item ber-`id`, field objek, centang per hari, dan daftar teks. Bentrok pada field yang sama: `updatedAt`/`updated` terbaru, selain itu perangkat ini. Penghapusan diikuti kecuali sisi lain mengubah item itu |
 | `applyRemoteState()` | Tulis hasil gabungan; tampilan (`selectedView` dkk.) tetap milik perangkat; tidak menggambar ulang saat pengguna mengetik |
 | `sendPendingBeforeHide()` | Saat tab ditutup: `PATCH … &state->__stores->>savedAt=eq.<versi>` + `keepalive`, jadi server menolak bila datanya sudah berubah |
@@ -80,7 +81,7 @@ Perangkat tanpa catatan versi (baru, atau dari versi lama aplikasi) mengikuti da
 Keluar akun: perubahan tertunda dikirim dulu. Bila gagal, data akun **tidak** dihapus dari perangkat dan digabung saat masuk lagi.
 
 ## Cadangan manual (`js/modules/backup.js`)
-Tab Ekspor & Laporan: **Unduh cadangan** menulis `syncSnapshot()` ke berkas JSON. **Pulihkan dari file** memeriksa bentuknya, meminta konfirmasi, lalu menggabung lewat `syncMerge(undefined, sekarang, cadangan)`: item yang hilang kembali, data yang ada tidak dihapus. Kolom teknis dari file disaring dulu oleh `backupClean()` karena kolom itu dipakai langsung di HTML.
+Tab Ekspor & Laporan: **Unduh cadangan** menulis `syncSnapshot()` ke berkas JSON. **Pulihkan dari file** memeriksa bentuknya, meminta konfirmasi, lalu menggabung lewat `syncMerge(undefined, sekarang, cadangan)`: item yang hilang kembali, data yang ada tidak dihapus. Kolom teknis dari file disaring dulu oleh `backupClean()` karena kolom itu dipakai langsung di HTML; nama kolomnya dicocokkan utuh, dan isian lembar Pengembangan Diri dibiarkan apa adanya. Isi catatan disaring `sanitizeNoteHtml()` saat dipulihkan dan saat ditampilkan.
 
 Klien versi lama yang belum mengenal `selfDev` tidak menghapusnya: kunci yang tidak ada di server dianggap "belum tahu", bukan "dihapus".
 
