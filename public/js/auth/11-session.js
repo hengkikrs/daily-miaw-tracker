@@ -4,8 +4,13 @@
 'use strict';
 
 
+// Akun yang menunggu dihapus belum dianggap masuk: layar masuk menanyakan dulu mau dibatalkan atau tidak.
 function isLoggedIn() {
-  return Boolean(authSession?.access_token && authSession?.user?.id);
+  return Boolean(authSession?.access_token && authSession?.user?.id) && !deletionPending();
+}
+
+function deletionPending() {
+  return Boolean(authSession?.user?.user_metadata?.deletion_requested_at);
 }
 
 function loadAuthSession() {
@@ -77,6 +82,7 @@ function completeLogin(session) {
   clearInterval(authCooldownTimer);
   authIsBusy = false;
   authRecovery = null;
+  authVerified = null;
   authResetExpired = false;
   resetRemoteSync();
   // Pindahkan lingkup storage ke data milik akun ini (terisolasi per user)

@@ -156,8 +156,21 @@ function miawFail(text) {
 }
 
 function miawErrorText(status, code) {
+  if (status === 401) return sdT(['Sesi login-mu berakhir. Masuk lagi, lalu coba lagi.', 'Your session has ended. Sign in again and retry.']);
   if (status === 429) return 'Terlalu banyak pertanyaan dalam waktu singkat. Tunggu sebentar lalu coba lagi.';
   return code && /\s/.test(code) ? code : 'MiawAI sedang tidak tersedia. Coba lagi.';
+}
+
+// MiawAI hanya untuk pengguna yang login, jadi tiap permintaan membawa bukti sesinya.
+async function miawAsk(model, messages) {
+  const token = await getAccessToken();
+  const response = await fetch('/api/miawai-chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token || ''}` },
+    body: JSON.stringify({ model, messages }),
+    cache: 'no-store',
+  });
+  return { ok: response.ok, status: response.status, data: await response.json().catch(() => null) };
 }
 
 async function miawSend(text) {
@@ -175,16 +188,10 @@ async function miawSend(text) {
   miawScrollBottom();
   try {
     const payload = miawPayload();
-    const res = await fetch('/api/miawai-chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: miawModel, messages: payload }),
-      cache: 'no-store',
-    });
-    const data = await res.json().catch(() => null);
+    const { ok, status, data } = await miawAsk(miawModel, payload);
     if (miawMessages !== chat) return;
-    if (!res.ok || !data || typeof data.reply !== 'string') {
-      miawFail(miawErrorText(res.status, data && data.error));
+    if (!ok || !data || typeof data.reply !== 'string') {
+      miawFail(miawErrorText(status, data && data.error));
     } else {
       miawMessages[miawMessages.length - 1].content = data.reply;
     }

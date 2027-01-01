@@ -13,6 +13,9 @@ const REMOTE_SYNC_DEBOUNCE_MS = 150;
 const REMOTE_RETRY_MS = 30000;      // coba lagi setelah gagal tersambung
 const REMOTE_REFRESH_MS = 1000;     // jeda minimal memeriksa server saat kembali ke tab
 const KEEPALIVE_MAX_CHARS = 50000;  // batas browser untuk kiriman saat halaman ditutup: 64 KB
+const NET_LIMIT_MS = 10000;         // batas menunggu jawaban server
+const LOAD_LIMIT_MS = 60000;        // batas mengunduh seluruh data akun
+const SAVE_TRIES = 5;               // ulangan bila perangkat lain terus lebih dulu menyimpan
 const OTP_RESEND_SECONDS = 60;
 // Nama bulan: dua bahasa (lihat 06-lang.js — applyLang menukar isi MONTHS).
 const MONTHS_ID = [

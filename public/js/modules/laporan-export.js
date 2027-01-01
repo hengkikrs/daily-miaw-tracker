@@ -281,17 +281,12 @@ async function lapRunAi() {
   renderShell();
   const model = lapBuildModel();
   try {
-    const res = await fetch('/api/miawai-chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: lapAiModel, messages: [{ role: 'user', content: lapAiDigest(model) }] }),
-    });
-    const data = await res.json().catch(() => null);
+    const { ok, status, data } = await miawAsk(lapAiModel, [{ role: 'user', content: lapAiDigest(model) }]);
     if (lapAiJob !== job) return; // akun sudah berganti
-    if (!res.ok || !data || !data.reply) {
+    if (!ok || !data || !data.reply) {
       lapAiText = '';
       const code = String((data && data.error) || '');
-      const friendly = code === 'timeout'
+      const friendly = status === 401 ? miawErrorText(status) : code === 'timeout'
         ? 'Server AI melebihi batas waktu (data terlalu besar). Coba lagi sebentar lagi.'
         : code === 'too_many_requests'
           ? 'Terlalu banyak permintaan ke AI. Tunggu 1 menit lalu coba lagi.'

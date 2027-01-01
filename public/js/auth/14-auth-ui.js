@@ -222,10 +222,51 @@ function authPwRulesHtml() {
     <p class="auth-pw-ok" id="authPwOk" ${allPwChecksPass(authPwChecks) ? '' : 'hidden'}>✓ ${PW_RULE_OK}</p>`;
 }
 
+// Kembali dari Google atau dari tautan email: login-nya masih ditukar dengan server.
+function renderLoginWait() {
+  document.body.classList.add('auth-required');
+  dom.authScreen.innerHTML = `
+    <div class="auth-hero">
+      ${art('cat-laptop', 'auth-cat')}
+      <div class="auth-copy"><h1>${sdT(['Sedang masuk...', 'Signing in...'])}</h1></div>
+    </div>`;
+}
+
+// Masuk ke akun yang sudah diminta dihapus: pemiliknya memilih dulu sebelum datanya dipakai lagi.
+function deletionNoticeHtml() {
+  const asked = new Date(authSession.user.user_metadata.deletion_requested_at);
+  const date = Number.isNaN(asked.getTime()) ? '' : asked.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric' });
+  const email = escapeHtml(authEmail());
+  return `
+    <div class="auth-hero">
+      ${art('cat-sleep', 'auth-cat')}
+      <div class="auth-brand">
+        ${art('cat-logo')}
+        <span>Miaw Tracker</span>
+        ${authLangToggleHtml()}
+      </div>
+      <div class="auth-copy">
+        <h1>${sdT(['Akun ini akan dihapus', 'This account will be deleted'])}</h1>
+        <p data-no-i18n>${sdT([
+          `Kamu meminta akun ${email} dihapus${date ? ` pada ${date}` : ''}. Batalkan kalau kamu masih mau memakainya.`,
+          `You asked to delete the account ${email}${date ? ` on ${date}` : ''}. Cancel it if you still want to use the account.`,
+        ])}</p>
+      </div>
+      <button class="auth-primary" type="button" data-auth-action="deletion-cancel" ${authIsBusy ? 'disabled' : ''}>${authIsBusy ? sdT(['Memproses...', 'Processing...']) : sdT(['Batalkan penghapusan', 'Cancel the deletion'])}</button>
+      <button class="auth-text-button" type="button" data-auth-action="deletion-keep" ${authIsBusy ? 'disabled' : ''}>${sdT(['Tetap hapus akun ini', 'Delete this account anyway'])}</button>
+    </div>`;
+}
+
 function renderAuthScreen() {
   if (!dom.authScreen) return;
 
   document.body.classList.add('auth-required');
+
+  if (deletionPending() && !authRecovery) {
+    dom.authScreen.classList.remove('landing');
+    dom.authScreen.innerHTML = deletionNoticeHtml();
+    return;
+  }
 
   if (authMode === 'landing') {
     dom.authScreen.classList.add('landing');
@@ -552,7 +593,10 @@ function renderAccountTab() {
         <div class="section-heading">
           <div>
             <h2>Hapus Akun</h2>
-            <p>Menghapus akun akan menghapus semua data tracker dari perangkat dan database website. Penghapusan identitas akan otomatis berlangsung 24 jam sejak akun dihapus.</p>
+            <p>${sdT([
+              'Menghapus akun akan menghapus semua data tracker dari perangkat ini dan database website. Identitas akunmu ikut terhapus otomatis dalam 1 sampai 2 hari. Masuk lagi sebelum itu kalau ingin membatalkannya.',
+              'Deleting the account removes all tracker data from this device and the website database. Your identity is deleted automatically within 1 to 2 days. Sign in again before then if you want to cancel.',
+            ])}</p>
           </div>
         </div>
         <button class="danger-button" type="button" data-action="delete-account-data">Hapus Akun</button>
@@ -564,7 +608,10 @@ function renderAccountTab() {
         <div class="doc-modal-head"><b id="acctDeleteTitle">Hapus Akun?</b>
           <button class="ghost-button" type="button" data-action="account-delete-cancel">✕</button>
         </div>
-        <p>Konfirmasi sekali lagi. Ini akan menghapus <strong>semua data tracker</strong> dari perangkat dan database website. Penghapusan identitas akun berlangsung otomatis <strong>24 jam</strong> setelah akun dihapus.</p>
+        <p>${sdT([
+          'Konfirmasi sekali lagi. Ini akan menghapus <strong>semua data tracker</strong> dari perangkat ini dan database website. Datanya tidak bisa dikembalikan.',
+          'Please confirm once more. This deletes <strong>all tracker data</strong> from this device and the website database. The data cannot be restored.',
+        ])}</p>
         <label class="acct-del-confirm">
           <span>Ketik: <code>ya, saya ingin hapus akun</code></span>
           <input id="acctDelConfirm" type="text" autocomplete="off" placeholder="ya, saya ingin hapus akun" />
@@ -589,19 +636,51 @@ function savedUsernameEmail(username) {
 // Username lain dicocokkan di server (api/login-username.js): email pemiliknya tidak pernah
 // dikirim ke browser sebelum password-nya terbukti benar.
 async function usernameSession(username, password) {
-  const res = await fetch('/api/login-username', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password }),
-    cache: 'no-store',
-  }).catch((error) => { console.warn(error); return null; });
-  const session = res?.ok ? await res.json().catch(() => null) : null;
-  if (session?.access_token) return session;
-  const error = new Error(`login-username ${res ? res.status : 'offline'}`);
-  error.notice = res?.status === 401
-    ? 'Username atau password salah. Coba masuk dengan email.'
-    : 'Masuk dengan username sedang tidak bisa. Coba masuk dengan email.';
+  const { status, data } = await usernameAsk({ username, password });
+  if (status === 200 && data?.access_token) return data;
+  const error = new Error(`login-username ${status}`);
+  error.status = status;
+  if (status === 401) error.notice = 'Username atau password salah. Coba masuk dengan email.';
+  else if (status !== 429) error.notice = 'Masuk dengan username sedang tidak bisa. Coba masuk dengan email.';
   throw error;
+}
+
+async function usernameAsk(body, token) {
+  const { response, text } = await fetchWithin('/api/login-username', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify(body),
+    cache: 'no-store',
+  }, 20000);
+  return { status: response.status, data: parseJson(text) };
+}
+
+// Tiap username satu akun. null = server tidak bisa memastikannya.
+async function usernameFree(username, token) {
+  try {
+    const { status, data } = await usernameAsk({ username, check: true }, token);
+    return status === 200 && typeof data?.available === 'boolean' ? data.available : null;
+  } catch (error) {
+    console.warn(error);
+    return null;
+  }
+}
+
+function usernameTakenText(username) {
+  return sdT([`Username @${username} sudah dipakai. Coba yang lain.`, `The username @${username} is taken. Try another one.`]);
+}
+
+// Email yang diingat perangkat ini bisa milik pemakai lama username itu, jadi bila ditolak
+// username-nya tetap dicocokkan di server.
+async function identifierSession(identifier, password) {
+  const email = identifier.includes('@') ? identifier : savedUsernameEmail(identifier);
+  if (!email) return usernameSession(identifier, password);
+  try {
+    return await authFetch('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) });
+  } catch (error) {
+    if (email === identifier || netProblem(error)) throw error;
+    return usernameSession(identifier, password);
+  }
 }
 
 async function loginWithPassword(form) {
@@ -611,31 +690,26 @@ async function loginWithPassword(form) {
   if (!identifier || !password) return;
 
   authIsBusy = true;
+  authOtpEmail = String(data.get('email') || '').trim(); // isian tetap terlihat bila login-nya gagal
   renderAuthScreen();
 
+  let notMyFault = '';
   try {
-    const email = identifier.includes('@') ? identifier : savedUsernameEmail(identifier);
-    const session = email
-      ? await authFetch('/auth/v1/token?grant_type=password', {
-        method: 'POST',
-        body: JSON.stringify({
-          email,
-          password,
-        }),
-      })
-      : await usernameSession(identifier, password);
-
-    completeLogin(session);
+    completeLogin(await identifierSession(identifier, password));
     renderShell();
+    if (deletionPending()) return;
     await hydrateRemoteState();
     showToast('Miaw-velous! Kamu sudah masuk.');
     maybeStartOnboarding();
   } catch (error) {
     console.warn(error);
-    showToast(error.notice || 'Email atau password salah, atau akun belum diverifikasi.');
+    notMyFault = netProblem(error);
+    showToast(error.notice || notMyFault || 'Email atau password salah, atau akun belum diverifikasi.');
   } finally {
     authIsBusy = false;
     if (!isLoggedIn()) renderAuthScreen();
+    const field = notMyFault && dom.authScreen.querySelector('#authLoginForm #authPassword');
+    if (field) field.value = password;
   }
 }
 
@@ -713,6 +787,7 @@ async function submitNewPassword(form) {
   authPwVisible = false;
   completeLogin(recovery);
   renderShell();
+  if (deletionPending()) return;
   await hydrateRemoteState();
   showToast('Password baru tersimpan. Kamu sudah masuk.');
 }
@@ -742,6 +817,26 @@ async function signupWithPassword(form) {
     return;
   }
 
+  // Form dibiarkan terisi selama nama diperiksa. Bila server tidak bisa memastikan, pendaftaran tetap jalan.
+  if (authIsBusy) return;
+  authIsBusy = true;
+  const submit = form.querySelector('.auth-primary');
+  submit.disabled = true;
+  submit.textContent = sdT(['Memproses...', 'Processing...']);
+  const free = await usernameFree(username);
+  authIsBusy = false;
+  if (!form.isConnected) { // pengguna sudah pindah layar
+    if (!isLoggedIn()) renderAuthScreen();
+    return;
+  }
+  if (free === false) {
+    submit.disabled = false;
+    submit.textContent = sdT(['Buat akun', 'Create account']);
+    showToast(sdT([`Username @${username} sudah dipakai. Ganti namanya, atau masuk kalau itu akunmu.`, `The username @${username} is taken. Change the name, or sign in if it is your account.`]));
+    form.querySelector('#authName')?.focus();
+    return;
+  }
+
   authIsBusy = true;
   authPendingName = name.slice(0, 40);
   authOtpEmail = email;
@@ -767,7 +862,7 @@ async function signupWithPassword(form) {
     showToast('Kode dikirim. Cek emailmu, termasuk folder spam.');
   } catch (error) {
     console.warn(error);
-    showToast('Gagal daftar. Email mungkin sudah terdaftar, atau kodenya baru saja dikirim. Coba lagi sebentar lagi.');
+    showToast((!error.status && netProblem(error)) || 'Gagal daftar. Email mungkin sudah terdaftar, atau kodenya baru saja dikirim. Coba lagi sebentar lagi.');
   } finally {
     authIsBusy = false;
     if (!isLoggedIn()) renderAuthScreen();
@@ -804,6 +899,27 @@ async function resendSignupOtp() {
   }
 }
 
+let authVerified = null; // { email, session }: kodenya sudah diterima, profilnya belum tersimpan
+
+// Salah bila server menolak password-nya; mencoba lagi dengan password yang sama percuma.
+async function saveSignupProfile(token) {
+  const data = {
+    username: authPendingUsername || canonicalUsername(authPendingName),
+    full_name: authPendingName,
+    display_name: authPendingName,
+  };
+  const save = (body) => authFetch('/auth/v1/user', { method: 'PUT', body: JSON.stringify(body) }, token);
+  try {
+    await save({ password: authPendingPassword, data });
+    return true;
+  } catch (error) {
+    if (error.status !== 422) throw error;
+    console.warn(error);
+    await save({ data });
+    return error.code === 'same_password'; // akun lama yang mendaftar lagi dengan password yang sama
+  }
+}
+
 async function verifyAuthOtp(form) {
   const data = new FormData(form);
   const token = String(data.get('token') || '').trim();
@@ -812,27 +928,24 @@ async function verifyAuthOtp(form) {
   authIsBusy = true;
   renderAuthScreen();
 
+  let codeOk = false;
   try {
-    const session = await authFetch('/auth/v1/verify', {
-      method: 'POST',
-      body: JSON.stringify({
-        email: authOtpEmail,
-        token,
-        type: 'email',
-      }),
-    });
-
-    await authFetch('/auth/v1/user', {
-      method: 'PUT',
-      body: JSON.stringify({
-        password: authPendingPassword,
-        data: {
-          username: authPendingUsername || canonicalUsername(authPendingName),
-          full_name: authPendingName,
-          display_name: authPendingName,
-        },
-      }),
-    }, session.access_token);
+    // Kode hanya berlaku sekali. Bila langkah sesudahnya gagal, yang diulang hanya langkah itu.
+    if (authVerified?.email !== authOtpEmail) {
+      const verified = await authFetch('/auth/v1/verify', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: authOtpEmail,
+          token,
+          type: 'email',
+        }),
+      });
+      if (!verified?.access_token) throw new Error('Sesi login tidak diterima.');
+      authVerified = { email: authOtpEmail, session: verified };
+    }
+    codeOk = true;
+    const { session } = authVerified;
+    const passwordSaved = await saveSignupProfile(session.access_token);
 
     // Simpan pemetaan username→email lokal supaya login username instan tanpa lookup.
     try {
@@ -845,12 +958,18 @@ async function verifyAuthOtp(form) {
 
     completeLogin(session);
     renderShell();
+    if (deletionPending()) return;
     await hydrateRemoteState();
-    showToast('Miaw-velous! Email terverifikasi.');
+    showToast(passwordSaved
+      ? 'Miaw-velous! Email terverifikasi.'
+      : sdT(['Kamu sudah masuk, tapi password-nya ditolak server. Buat password di halaman Akun.', 'You are signed in, but the server rejected the password. Create one on the Account page.']));
     maybeStartOnboarding();
   } catch (error) {
     console.warn(error);
-    showToast('Kodenya salah atau sudah tidak berlaku.');
+    if (codeOk) {
+      if (error.status === 401 || error.status === 403) authVerified = null; // sesinya kedaluwarsa, perlu kode baru
+      showToast(sdT(['Kodenya benar, tapi akunmu belum selesai dibuat. Tekan Verifikasi sekali lagi.', 'The code is right, but your account is not finished yet. Press Verify once more.']));
+    } else showToast(netProblem(error) || 'Kodenya salah atau sudah tidak berlaku.');
   } finally {
     authIsBusy = false;
     if (!isLoggedIn()) renderAuthScreen();
@@ -904,34 +1023,66 @@ async function logoutAuth() {
 
 async function updateAccountProfile(form) {
   const data = new FormData(form);
-  const username = canonicalUsername(String(data.get('username') || ''));
+  const typed = String(data.get('username') || '').trim();
+  const username = canonicalUsername(typed);
+  const before = authSession?.user?.user_metadata?.username || '';
   const fullName = String(data.get('fullName') || '').trim().slice(0, 60);
   const phone = String(data.get('phone') || '').replace(/[^\d+\-\s()]/g, '').trim().slice(0, 20);
 
-  const meta = {};
-  if (username) meta.username = username;
-  if (fullName) { meta.display_name = fullName; meta.full_name = fullName; }
-  meta.phone = phone;
+  if (typed && !username) {
+    showToast(sdT(['Username hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda hubung.', 'A username can only contain letters, numbers, dots, underscores, or hyphens.']));
+    return;
+  }
+
+  // Kolom yang dikosongkan ikut disimpan kosong.
+  const meta = { username, display_name: fullName, full_name: fullName, phone };
 
   authIsBusy = true;
-  renderShell();
+  form.querySelector('.primary-button').disabled = true;
 
   try {
     const token = await getAccessToken();
+    if (username && username !== before) {
+      const free = await usernameFree(username, token);
+      if (free !== true) {
+        showToast(free === false ? usernameTakenText(username) : sdT(['Username belum bisa diperiksa. Coba lagi sebentar lagi.', 'The username could not be checked. Try again shortly.']));
+        profileFormReady(form);
+        return;
+      }
+    }
     const response = await authFetch('/auth/v1/user', {
       method: 'PUT',
       body: JSON.stringify({ data: meta }),
     }, token);
 
     mergeAuthUser(response?.user || response);
+    if (before !== username) forgetUsername(before);
+    authIsBusy = false;
+    renderShell();
     showToast('Profil akun diperbarui.');
   } catch (error) {
     console.warn(error);
-    showToast('Gagal memperbarui profil.');
-  } finally {
-    authIsBusy = false;
-    renderShell();
+    profileFormReady(form);
+    if (authSession) showToast(netProblem(error) || 'Gagal memperbarui profil.');
   }
+}
+
+// Belum tersimpan: isiannya dibiarkan supaya bisa diperbaiki.
+function profileFormReady(form) {
+  authIsBusy = false;
+  form.querySelector('.primary-button').disabled = false;
+  if (!form.isConnected) renderShell();
+}
+
+// Username lama tidak lagi menunjuk ke akun ini di perangkat ini.
+function forgetUsername(username) {
+  try {
+    const key = 'miaw-tracker.username-map.v1';
+    const map = JSON.parse(localStorage.getItem(key) || '{}');
+    if (!username || map[username] !== authSession?.user?.email) return;
+    delete map[username];
+    localStorage.setItem(key, JSON.stringify(map));
+  } catch { /* penyimpanan lokal bersifat opsional */ }
 }
 
 async function changeAccountPassword(form) {
@@ -979,17 +1130,26 @@ async function confirmAccountDeletion() {
     return;
   }
 
+  await deleteAccount();
+}
+
+async function deleteAccount() {
   authIsBusy = true;
   renderShell();
 
   const leavingUid = authSession?.user?.id || '';
+  // Hentikan sinkronisasi dulu, supaya data yang dihapus server tidak terkirim lagi dari sini.
+  if (remoteSyncRunning) await withTimeout(remoteSyncRunning, 8000);
+  clearTimeout(syncTimer);
+  isApplyingRemoteState = true;
 
-  // Jadwalkan penghapusan identitas (24 jam) lebih dulu. Bila gagal, berhenti di sini
-  // supaya pengguna tidak diberi tahu akunnya terhapus padahal belum.
+  // Server menghapus data lalu menjadwalkan identitasnya. Bila salah satunya gagal, berhenti di
+  // sini supaya pengguna tidak diberi tahu akunnya terhapus padahal belum.
   try {
     if (leavingUid && remoteEnabled) {
       const token = await getAccessToken();
-      const response = await fetch('/api/schedule-deletion', {
+      if (!token) throw new Error('Sesi tidak tersedia.');
+      const { response } = await fetchWithin('/api/schedule-deletion', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -997,36 +1157,23 @@ async function confirmAccountDeletion() {
         },
         body: JSON.stringify({ userId: leavingUid }),
         cache: 'no-store',
-      });
+      }, 45000);
       if (!response.ok) throw new Error(`schedule-deletion ${response.status}`);
     }
   } catch (error) {
     console.warn('schedule-deletion failed:', error);
+    isApplyingRemoteState = false;
     authIsBusy = false;
     renderShell();
-    showToast('Akun belum terhapus karena server tidak merespons. Coba lagi sebentar lagi.');
+    if (authSession) showToast('Akun belum terhapus karena server tidak merespons. Coba lagi sebentar lagi.');
+    if (canSyncRemote()) syncWithRemote();
     return;
   }
 
   await withTimeout(remindStop(true).catch((error) => console.warn(error)), 8000);
   nativeStop();
 
-  // Jangan sampai simpan otomatis menulis ulang data yang baru dihapus.
-  if (remoteSyncRunning) await withTimeout(remoteSyncRunning, 8000);
-  resetRemoteSync();
-  isApplyingRemoteState = true;
-
-  try {
-    if (canSyncRemote()) {
-      const clientId = encodeURIComponent(getRemoteClientId());
-      await supabaseFetch(`/rest/v1/${encodeURIComponent(supabaseConfig.table)}?client_id=eq.${clientId}`, {
-        method: 'DELETE',
-      });
-    }
-  } catch (error) {
-    console.warn(error);
-  }
-
+  // Perangkat lain ikut keluar, supaya tidak mengirim datanya lagi.
   try {
     const token = authSession?.access_token;
     if (token) await authFetch('/auth/v1/logout', { method: 'POST' }, token);
@@ -1046,5 +1193,28 @@ async function confirmAccountDeletion() {
   clearPrivateMemory();
   authIsBusy = false;
   renderShell();
-  showToast('Akun dihapus. Identitas dimusnahkan otomatis dalam 24 jam.');
+  showToast(sdT(['Data akunmu sudah dihapus. Identitasnya ikut terhapus dalam 1 sampai 2 hari.', 'Your data is deleted. Your identity will be deleted within 1 to 2 days.']));
+}
+
+async function cancelAccountDeletion() {
+  authIsBusy = true;
+  renderShell();
+  try {
+    const token = await getAccessToken();
+    if (!token) return; // sesinya berakhir; layar masuk sudah menjelaskan
+    // Nilai null menghapus tanda itu dari akun.
+    await authFetch('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ data: { deletion_requested_at: null } }) }, token);
+    const meta = { ...authSession.user.user_metadata };
+    delete meta.deletion_requested_at;
+    saveAuthSession({ ...authSession, user: { ...authSession.user, user_metadata: meta } });
+    showToast(sdT(['Penghapusan dibatalkan. Akunmu aktif lagi.', 'Deletion canceled. Your account is active again.']));
+  } catch (error) {
+    console.warn(error);
+    if (error.status === 401 || error.status === 403) endExpiredSession();
+    else showToast(sdT(['Penghapusan belum bisa dibatalkan. Periksa internetmu, lalu coba lagi.', 'The deletion could not be canceled. Check your internet and try again.']));
+  } finally {
+    authIsBusy = false;
+    renderShell();
+  }
+  await hydrateRemoteState();
 }

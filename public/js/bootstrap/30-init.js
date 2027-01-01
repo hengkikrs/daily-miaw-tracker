@@ -9,8 +9,10 @@ async function init() {
   initTheme();
   const brandMark = document.getElementById('brandMark');
   if (brandMark) brandMark.innerHTML = art('cat-logo');
+  // Data di perangkat ditampilkan tanpa menunggu server; sesinya diperbarui saat sinkron.
+  // Yang ditunggu hanya login yang sedang diselesaikan lewat alamat ini.
+  if (/[?&#](code|access_token)=/.test(location.search + location.hash)) renderLoginWait();
   await consumeOAuthCallback();
-  if (authSession) await getAccessToken();
   ensureYear(activeYear);
   saveState();
   bindEvents();

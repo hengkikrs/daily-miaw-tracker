@@ -16,14 +16,37 @@ function getRemoteClientId() {
   return clientId;
 }
 
+// Akun yang sedang menunggu dihapus tidak dianggap login, jadi datanya tidak dikirim lagi.
 function canSyncRemote() {
-  return Boolean(remoteEnabled && authSession?.access_token && authSession?.user?.id);
+  return Boolean(remoteEnabled && isLoggedIn());
+}
+
+// Sinyal yang macet tidak pernah menjawab maupun gagal, jadi semua permintaan punya batas waktu.
+// Jawabannya dibaca di dalam batas itu, karena macet bisa terjadi di tengah unduhan.
+async function fetchWithin(url, options, ms) {
+  const stopper = new AbortController();
+  const timer = setTimeout(() => stopper.abort(), ms);
+  try {
+    const response = await fetch(url, { ...options, signal: stopper.signal });
+    return { response, text: await response.text() };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Isi yang besar butuh waktu lebih: dihitung untuk sinyal sekitar 200 kbps.
+function sendLimitMs(body) {
+  return NET_LIMIT_MS + Math.round(String(body || '').length / 25);
+}
+
+function parseJson(text) {
+  try { return text.trim() ? JSON.parse(text) : null; } catch { return null; } // halaman galat dari perantara bukan JSON
 }
 
 async function authFetch(path, options = {}, token = supabaseConfig.key) {
   if (!remoteEnabled) throw new Error('Konfigurasi Supabase belum tersedia.');
 
-  const response = await fetch(`${supabaseConfig.url}${path}`, {
+  const { response, text } = await fetchWithin(`${supabaseConfig.url}${path}`, {
     ...options,
     headers: {
       apikey: supabaseConfig.key,
@@ -31,10 +54,8 @@ async function authFetch(path, options = {}, token = supabaseConfig.key) {
       'Content-Type': 'application/json',
       ...options.headers,
     },
-  });
-
-  const text = await response.text();
-  const data = text.trim() ? JSON.parse(text) : null;
+  }, NET_LIMIT_MS);
+  const data = parseJson(text);
 
   if (!response.ok) {
     const error = new Error(data?.msg || data?.message || data?.error_description || data?.error || response.statusText);
@@ -44,6 +65,13 @@ async function authFetch(path, options = {}, token = supabaseConfig.key) {
   }
 
   return data;
+}
+
+// Penyebab di luar isian pengguna. Kosong bila servernya memang menolak isiannya.
+function netProblem(error) {
+  if (!error?.status) return sdT(['Tidak tersambung ke server. Periksa internetmu, lalu coba lagi.', 'Not connected to the server. Check your internet and try again.']);
+  if (error.status === 429) return sdT(['Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.', 'Too many attempts. Wait a moment and try again.']);
+  return error.status >= 500 ? sdT(['Server sedang bermasalah. Coba lagi sebentar lagi.', 'The server is having trouble. Try again shortly.']) : '';
 }
 
 let refreshRunning = null;
@@ -101,7 +129,9 @@ function authTokenExpiring() {
 
 async function getAccessToken() {
   if (!authSession?.access_token) return null;
-  if (authTokenExpiring()) await refreshAuthSession();
+  const renewed = !authTokenExpiring() || await refreshAuthSession();
+  // Tidak tersambung: token yang sudah lewat masanya pasti ditolak, jadi tidak perlu dicoba.
+  if (!renewed && authSession && Number(authSession.expires_at) * 1000 <= Date.now()) throw new Error('Sesi belum bisa diperbarui.');
   return authSession?.access_token || null;
 }
 
@@ -117,19 +147,12 @@ async function supabaseFetch(path, options = {}) {
     ...options.headers,
   };
 
-  const response = await fetch(`${supabaseConfig.url}${path}`, {
+  const { response, text } = await fetchWithin(`${supabaseConfig.url}${path}`, {
     ...options,
     headers,
-  });
+  }, options.body ? sendLimitMs(options.body) : LOAD_LIMIT_MS);
 
-  if (!response.ok) {
-    const message = await response.text().catch(() => response.statusText);
-    throw new Error(`Supabase ${response.status}: ${message}`);
-  }
-
-  if (response.status === 204) return null;
-
-  const text = await response.text();
+  if (!response.ok) throw new Error(`Supabase ${response.status}: ${text || response.statusText}`);
   if (!text.trim()) return null;
 
   return JSON.parse(text);
@@ -137,7 +160,8 @@ async function supabaseFetch(path, options = {}) {
 
 // ===== Sinkronisasi =====
 // Urutan tetap: lihat versi server → bila berubah, gabungkan → kirim bila ada perubahan lokal.
-// Tidak pernah mengirim sebelum tahu isi server, jadi tab lama tidak bisa menimpa data baru.
+// Kiriman hanya diterima bila versi server masih sama dengan yang tadi dilihat. Bila perangkat lain
+// lebih dulu menyimpan, urutannya diulang, jadi tidak ada perubahan yang tertimpa.
 
 function remoteTablePath(query) {
   return `/rest/v1/${encodeURIComponent(supabaseConfig.table)}?${query}`;
@@ -167,6 +191,7 @@ function syncWithRemote() {
   const userId = authSession.user.id;
   remoteSyncRunning = runRemoteSync(userId)
     .then(() => {
+      if (!canSyncRemote()) return; // sesi berakhir atau akunnya sedang dihapus
       remoteSyncFailed = false;
       remoteSyncedAt = Date.now();
       remindAfterSync();
@@ -194,28 +219,53 @@ function syncWithRemote() {
 }
 
 async function runRemoteSync(userId) {
-  const firstLoad = !remoteHydrated;
+  let firstLoad = !remoteHydrated;
   // Perangkat baru: acuannya data saat ini, jadi yang dianggap perubahan lokal
   // hanya yang dibuat pengguna selagi data server dimuat.
   const knownDevice = Boolean(syncBase);
   if (!syncBase) syncBase = syncShrink(syncShared(syncSnapshot()));
 
-  let row = null;
-  let changed = firstLoad || !syncRev;
-  if (!changed) {
-    row = await fetchRemoteRow('rev:state->__stores->savedAt');
-    changed = !row || row.rev !== syncRev;
-  }
-  if (changed) row = await fetchRemoteRow('state');
-  if (authSession?.user?.id !== userId) return; // akun berganti selagi menunggu
+  let load = firstLoad || !syncRev;
+  for (let tries = 0; tries < SAVE_TRIES; tries += 1) {
+    let row = null;
+    if (!load) {
+      row = await fetchRemoteRow('rev:state->__stores->savedAt');
+      load = !row || row.rev !== syncRev;
+    }
+    if (load) row = await fetchRemoteRow('state');
+    if (authSession?.user?.id !== userId) return; // akun berganti selagi menunggu
 
-  if (changed && isValidRemoteState(row?.state)) {
-    applyRemoteState(row.state, { firstLoad, knownDevice });
-    changed = false;
-  }
-  remoteHydrated = true;
+    const usable = !load || isValidRemoteState(row?.state);
+    if (load && usable) {
+      applyRemoteState(row.state, { firstLoad, knownDevice });
+      firstLoad = false;
+    }
+    if (!row && knownDevice && !(await accountStillOpen(userId))) return;
+    remoteHydrated = true;
 
-  if (changed || syncHasLocalChanges()) await saveRemoteState();
+    if (usable && !syncHasLocalChanges()) return;
+    const seen = load ? row?.state?.__stores?.savedAt || null : syncRev;
+    if (await saveRemoteState(Boolean(row), seen)) return;
+    load = true;
+  }
+  throw new Error('Versi di server terus berubah.');
+}
+
+// Data di server hilang padahal perangkat ini pernah memuatnya: mungkin akunnya dihapus dari
+// perangkat lain. Tanyakan dulu, supaya data yang sudah dihapus tidak terkirim lagi.
+async function accountStillOpen(userId) {
+  const token = await getAccessToken();
+  if (!token || authSession?.user?.id !== userId) return false;
+  try {
+    mergeAuthUser(await authFetch('/auth/v1/user', { method: 'GET' }, token));
+  } catch (error) {
+    if (error.status !== 401 && error.status !== 403 && error.status !== 404) throw error;
+    if (authSession?.user?.id === userId) endExpiredSession();
+    return false;
+  }
+  if (authSession?.user?.id === userId && !deletionPending()) return true;
+  renderShell();
+  return false;
 }
 
 // Gabungkan data server ke perangkat ini. Yang tidak muat di browser tetap utuh di memori (storePut).
@@ -287,24 +337,39 @@ function remotePayload(snapshot) {
   return JSON.stringify({ client_id: getRemoteClientId(), user_id: authSession.user.id, state: snapshot });
 }
 
-async function saveRemoteState() {
-  if (!canSyncRemote()) return;
+// exists dan seen menggambarkan baris server yang terakhir dilihat.
+// Salah bila perangkat lain lebih dulu menyimpan, jadi barisnya harus dilihat lagi.
+async function saveRemoteState(exists, seen) {
+  if (!canSyncRemote()) return true;
 
   const userId = authSession.user.id;
   const snapshot = syncSnapshot();
+  const body = remotePayload(snapshot);
+  const saved = exists
+    ? await supabaseFetch(remoteTablePath(`${remoteRowAt(seen)}&select=client_id`), {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body,
+    })
+    : await supabaseFetch(remoteTablePath('on_conflict=client_id&select=client_id'), {
+      method: 'POST',
+      headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
+      body,
+    });
 
-  await supabaseFetch(remoteTablePath('on_conflict=client_id'), {
-    method: 'POST',
-    headers: {
-      Prefer: 'resolution=merge-duplicates,return=minimal',
-    },
-    body: remotePayload(snapshot),
-  });
-
-  if (authSession?.user?.id !== userId) return;
+  if (authSession?.user?.id !== userId) return true;
+  if (!Array.isArray(saved)) throw new Error('Sesi tidak tersedia.');
+  if (!saved.length) return false;
   syncBase = syncShrink(syncShared(snapshot));
   syncRev = snapshot.__stores.savedAt;
   persistSyncBase();
+  return true;
+}
+
+// Saringan baris: milik akun ini dan versinya masih yang tadi dilihat.
+function remoteRowAt(seen) {
+  const version = seen ? `eq.${encodeURIComponent(seen)}` : 'is.null';
+  return `client_id=eq.${encodeURIComponent(getRemoteClientId())}&state->__stores->>savedAt=${version}`;
 }
 
 // Halaman ditutup/disembunyikan: tidak sempat memeriksa server dulu, jadi server
@@ -314,8 +379,7 @@ function sendPendingBeforeHide() {
   if (!canSyncRemote() || !remoteHydrated || !syncRev || !syncHasLocalChanges()) return;
   const body = remotePayload(syncSnapshot());
   if (body.length > KEEPALIVE_MAX_CHARS) return;
-  const clientId = encodeURIComponent(getRemoteClientId());
-  fetch(`${supabaseConfig.url}${remoteTablePath(`client_id=eq.${clientId}&state->__stores->>savedAt=eq.${encodeURIComponent(syncRev)}`)}`, {
+  fetch(`${supabaseConfig.url}${remoteTablePath(remoteRowAt(syncRev))}`, {
     method: 'PATCH',
     keepalive: true,
     headers: {

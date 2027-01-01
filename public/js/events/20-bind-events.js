@@ -138,6 +138,8 @@ function bindEvents() {
 
     if (button.dataset.authAction === 'resend-signup') resendSignupOtp();
     if (button.dataset.authAction === 'google') startGoogleLogin();
+    if (button.dataset.authAction === 'deletion-cancel') cancelAccountDeletion();
+    if (button.dataset.authAction === 'deletion-keep' && window.confirm(sdT(['Hapus akun ini dan semua datanya sekarang? Datanya tidak bisa dikembalikan.', 'Delete this account and all its data now? The data cannot be restored.']))) deleteAccount();
   });
 
   dom.authPanel.addEventListener('click', (event) => {
