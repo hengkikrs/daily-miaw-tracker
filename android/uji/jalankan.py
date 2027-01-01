@@ -87,9 +87,8 @@ def kebiasaan(nama):
     baris = keadaan()['baris'].get('akun-uji')
     if not baris:
         return {}
-    tahun = baris['state']['years']
-    bulan = tahun[max(tahun, key=int)]['months']
-    return next((h for h in bulan[max(bulan, key=int)]['categories']['daily'] if h['name'] == nama), {})
+    bulan = baris['state']['years'][str(satu.year)]['months'][str(satu.month - 1)]
+    return next((h for h in bulan['categories']['daily'] if h['name'] == nama), {})
 
 
 def tunggu_centang(nama, detik):
