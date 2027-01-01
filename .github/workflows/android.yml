@@ -49,11 +49,19 @@ jobs:
       - name: Uji alarm dan notifikasi
         run: |
           "$ANDROID_HOME/emulator/emulator" -avd uji -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 -timezone Asia/Jakarta > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
-          adb shell input keyevent 82
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          "$ADB" start-server
+          timeout 300 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          "$ADB" shell input keyevent 82
           sleep 15
-          python3 android/uji/jalankan.py android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/hasil" | tee "$RUNNER_TEMP/uji.txt"
+          python3 android/uji/jalankan.py android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/hasil" 2>&1 | tee "$RUNNER_TEMP/uji.txt"
           exit "${PIPESTATUS[0]}"
+      - name: Ringkasan uji
+        if: always()
+        run: |
+          ISI=$( (cat "$RUNNER_TEMP/uji.txt" || echo 'Uji belum sempat berjalan.'; echo; echo 'Emulator:'; tail -n 12 "$RUNNER_TEMP/emulator.log") 2>&1 | tail -c 6000)
+          ISI="${ISI//'%'/'%25'}"; ISI="${ISI//$'\r'/}"
+          echo "::notice title=Hasil uji Android::${ISI//$'\n'/'%0A'}"
       - name: Simpan gambar dan catatan uji
         if: always()
         run: mkdir -p "$RUNNER_TEMP/hasil" && cp "$RUNNER_TEMP"/uji.txt "$RUNNER_TEMP"/emulator.log "$RUNNER_TEMP/hasil/" || true
