@@ -1,11 +1,17 @@
 // Account deletion, server-side only (24h grace window for the identity).
 // POST { userId } -> delete the tracker data now, then mark user_metadata.deletion_requested_at
-// GET             -> purge expired accounts; called once a day by the cron in vercel.json
+// GET             -> purge expired accounts; ON HOLD, see PURGE_ON_HOLD (no cron in vercel.json)
 // Expired = requested more than 24h ago and the owner has not come back since (no newer sign-in,
 // no newer data). Coming back keeps the account until the owner answers the question in the app.
 // The Supabase admin credential never reaches the browser.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Ditahan pemilik situs sejak 2 Januari 2027: tidak ada akun yang dihapus otomatis, lewat jalur
+// mana pun. Permintaan hapus tetap diterima, datanya tetap dihapus, dan akunnya tetap ditandai.
+// Menyalakannya lagi butuh persetujuan pemilik: ubah ke false dan pasang lagi cron-nya di
+// vercel.json ({ "path": "/api/schedule-deletion", "schedule": "0 18 * * *" }).
+const PURGE_ON_HOLD = true;
 
 function json(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -108,6 +114,7 @@ let lastSweepAt = 0; // throttle sweep per instance fungsi (state hangat modul)
 // Maksimal sekali per 5 menit per instance supaya hit rutin tidak memicu paginasi
 // seluruh daftar user berulang-ulang.
 async function sweep(ctx) {
+  if (PURGE_ON_HOLD) return;
   if (Date.now() - lastSweepAt < SWEEP_MIN_INTERVAL_MS) return;
   lastSweepAt = Date.now();
   try { await purgeExpired(ctx); } catch (e) { console.error('schedule-deletion sweep', e && e.message); }

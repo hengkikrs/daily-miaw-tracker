@@ -1,7 +1,7 @@
 # Account (Akun)
 
 ## Purpose
-Tab Akun: profil, ganti password, halaman password, dan hapus akun (data langsung, identitas 1 sampai 2 hari; lihat `docs/auth.md`).
+Tab Akun: profil, ganti password, halaman password, dan hapus akun (data langsung, identitas sedang ditahan; lihat `docs/auth.md`).
 
 ## Main files
 - Asal (sebelum refactor): `public/app.js` baris 6597-6740 (144 baris, 4 fungsi, 0 var)

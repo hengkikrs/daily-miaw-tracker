@@ -2,7 +2,6 @@
   "framework": null,
   "buildCommand": "npm run vercel:prebuild",
   "outputDirectory": "public",
-  "crons": [{ "path": "/api/schedule-deletion", "schedule": "0 18 * * *" }],
   "headers": [
     {
       "source": "/(.*)",

@@ -56,7 +56,7 @@ Helper validasi password (murni, tanpa state): `evaluatePassword` (L1136), `allP
 | `api/lookup-user.js` | Sengaja mati sejak ui167 (selalu `404 not_found`): dulu menjawab email pemilik username kepada siapa pun. Jangan dihidupkan lagi |
 | `api/miawai-chat.js` | Perlu token login; 12 per menit dan 150 per hari per akun, dihitung per instance. Proxy chat AI (whitelist model; system prompt scope tracker) → Worker `cloudflare/miawai-worker.js` |
 | `api/push.js` | Pengingat kebiasaan: `sync`/`test`/`off` perlu token login, `check` memakai token bertanda tangan → Worker `cloudflare/pengingat-worker.js` |
-| `api/schedule-deletion.js` | `POST {userId}` menghapus data lalu menandai `deletion_requested_at`. `GET` (cron harian di `vercel.json`, 18.00 UTC) menghapus akun yang tandanya lebih dari 24 jam, kecuali pemiliknya sudah masuk lagi atau datanya lebih baru dari tandanya |
+| `api/schedule-deletion.js` | `POST {userId}` menghapus data lalu menandai `deletion_requested_at`. **Penghapusan otomatisnya ditahan pemilik** (`PURGE_ON_HOLD`, tanpa cron di `vercel.json`). Kalau dinyalakan, `GET` menghapus akun yang tandanya lebih dari 24 jam, kecuali pemiliknya sudah masuk lagi atau datanya lebih baru dari tandanya |
 
 ## Aturan refactor
 - PKCE, OAuth, OTP, refresh token, `getAccessToken`, `authFetch`, `supabaseFetch`, `consumeOAuthCallback`, `startGoogleLogin`, `logoutAuth`, dan user-scoping dianggap **dependency inti**.

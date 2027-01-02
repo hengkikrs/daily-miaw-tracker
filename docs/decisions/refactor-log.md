@@ -310,3 +310,9 @@ Keputusan:
 Permintaan pemilik: hanya satu email yang boleh membuka panel admin. Sidik jari emailnya ditulis di `api/admin-accounts.js`, menggantikan `ADMIN_EMAILS` di Vercel, supaya tidak ada pengaturan di luar kode yang bisa menambah admin.
 
 Syarat tambahan: sesinya dibuka lewat Google, karena panel ini berisi data semua pengguna dan password saja lebih mudah bocor.
+
+## Penghapusan akun otomatis ditahan (2027-01-02)
+
+Permintaan pemilik: akun yang dulu minta dihapus jangan dihapus dulu. Cron di `vercel.json` dilepas dan `PURGE_ON_HOLD` di `api/schedule-deletion.js` menutup jalur lainnya (`GET` dan sapuan sesudah `POST`).
+
+Meminta hapus akun tetap menghapus datanya langsung dan menandai akunnya. Selama ditahan, tulisan "1 sampai 2 hari" di tab Akun belum berlaku. Menyalakannya lagi butuh persetujuan pemilik, karena akun yang terhapus tidak bisa kembali.
