@@ -4,50 +4,89 @@
     android:layout_height="wrap_content"
     android:layout_marginTop="8dp"
     android:background="@drawable/baris"
-    android:gravity="center_vertical"
-    android:minHeight="72dp"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:padding="12dp">
 
-    <ImageView
-        android:id="@+id/gambar"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:background="@drawable/alas_gambar"
-        android:importantForAccessibility="no"
-        android:padding="8dp"
-        android:scaleType="fitCenter" />
-
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/nama"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="3"
-            android:textColor="@color/teks"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+        <ImageView
+            android:id="@+id/gambar"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/alas_gambar"
+            android:importantForAccessibility="no"
+            android:padding="8dp"
+            android:scaleType="fitCenter" />
 
-        <TextView
-            android:id="@+id/keterangan"
-            android:layout_width="match_parent"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:textColor="@color/teks_pudar"
-            android:textSize="14sp" />
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/nama"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="3"
+                android:textColor="@color/teks"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/keterangan"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/teks_pudar"
+                android:textSize="14sp" />
+        </LinearLayout>
     </LinearLayout>
 
-    <View
-        android:id="@+id/kotak"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
-        android:layout_marginStart="12dp"
-        android:background="@drawable/kotak"
-        android:duplicateParentState="true" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <Chronometer
+            android:id="@+id/detik"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFeatureSettings="tnum"
+            android:gravity="center"
+            android:textColor="@color/teks"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/mulai"
+            style="@style/Tombol"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/tombol_hijau"
+            android:text="@string/mulai"
+            android:textColor="@color/di_atas_hijau" />
+
+        <Button
+            android:id="@+id/selesai"
+            style="@style/Tombol"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/tombol_selesai"
+            android:text="@string/selesai"
+            android:textColor="@color/teks_selesai" />
+    </LinearLayout>
 </LinearLayout>

@@ -16,6 +16,8 @@ final class Catatan {
     /** Tersisa sebagai notifikasi senyap karena jendelanya ditutup tanpa dicentang. */
     static final String SENYAP = "senyap";
     static final String TUNDA = "tunda";
+    /** Sudah dimulai dan belum selesai; detiknya berjalan di notifikasi. */
+    static final String JALAN = "jalan";
     /** Centang yang belum diambil situs. */
     static final String CENTANG = "centang";
     /** Sudah dicentang di sini; mencegah alarm muncul lagi sebelum situs mengirim jadwal baru. */
@@ -44,7 +46,7 @@ final class Catatan {
 
     /** Centang yang belum diambil tetap disimpan untuk akunnya. */
     void matikan() {
-        isi.edit().remove("nyala").remove("akun").remove("jadwal").remove("coba").remove(TAMPIL).remove(SENYAP).remove(TUNDA).remove(SELESAI).commit();
+        isi.edit().remove("nyala").remove("akun").remove("jadwal").remove("coba").remove(TAMPIL).remove(SENYAP).remove(TUNDA).remove(JALAN).remove(SELESAI).commit();
     }
 
     void terakhir(long waktu) { isi.edit().putLong("terakhir", waktu).commit(); }

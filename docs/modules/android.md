@@ -1,7 +1,7 @@
 # Aplikasi Android dan jendela alarm
 
 ## Purpose
-Browser di HP tidak boleh membuka jendela di atas aplikasi lain. Aplikasi Android membungkus situs (WebView) dan menambah alarm: saat jam sebuah kebiasaan tiba, jendela dengan bunyi, getar, dan tombol centang muncul di layar, juga saat HP terkunci.
+Browser di HP tidak boleh membuka jendela di atas aplikasi lain. Aplikasi Android membungkus situs (WebView) dan menambah alarm: saat jam sebuah kebiasaan tiba, jendela dengan bunyi, getar, serta tombol Mulai dan Selesai muncul di layar, juga saat HP terkunci.
 
 ## Main files
 | File | Isi |
@@ -21,7 +21,7 @@ Browser di HP tidak boleh membuka jendela di atas aplikasi lain. Aplikasi Androi
 1. Pengguna mengetuk **Nyalakan alarm** → `MiawAndroid.pasang(akun, jadwal)`. Jadwalnya `remindPlan().plan`, bentuk yang sama dengan yang dikirim ke server pengingat. Kebiasaan dengan beberapa jam menjadi beberapa baris (`<id>@JJ:MM`).
 2. `Alarm.jadwalkan` memasang satu `AlarmManager.setAlarmClock` untuk jatuh tempo terdekat. HP menyala ulang, jam diubah, atau aplikasi diperbarui: `AlarmReceiver` memasangnya lagi.
 3. `Alarm.periksa` mencari semua yang jatuh tempo sejak pemeriksaan terakhir, lalu `bunyikan`: notifikasi berbunyi (berulang, 1 menit) dan `AlarmActivity`.
-4. **Selesai** dicatat di HP, lalu `SinkronJob` membuka situs di latar. Situs mengambilnya lewat `nativePull()` → `remindApply()` → sinkron biasa. Aplikasi baru melupakannya setelah `terima()`, dan situs baru memanggil `terima()` setelah centangnya sampai di server (`nativeForget`).
+4. **Mulai** mencatat jam mulainya dan menampilkan notifikasi dengan detik berjalan (`setUsesChronometer`). **Selesai** terkunci sebelum Mulai ditekan. Selesai dicatat di HP bersama lamanya (`secs`), lalu `SinkronJob` membuka situs di latar. Situs mengambilnya lewat `nativePull()` → `remindApply()` → sinkron biasa. Aplikasi baru melupakannya setelah `terima()`, dan situs baru memanggil `terima()` setelah centangnya sampai di server (`nativeForget`).
 5. **10 menit lagi** memasang alarm ulang. **Tutup** menyisakan notifikasi senyap yang masih bisa dicentang.
 
 `SinkronJob` juga berjalan tiap 6 jam, supaya jam yang diubah dari komputer sampai ke HP.
@@ -36,7 +36,13 @@ Browser di HP tidak boleh membuka jendela di atas aplikasi lain. Aplikasi Androi
 - Sentuhan 0,7 detik pertama diabaikan, supaya ketikan di aplikasi lain tidak menekan Selesai tanpa sengaja.
 
 ## Membangun
-Butuh JDK 17+, Android SDK 35, dan Gradle 8.13+.
+**Lewat GitHub** (`.github/workflows/android.yml`): kirim perubahan ke cabang `android-*`, atau tekan Run workflow di tab Actions.
+1. `uji`: membangun aplikasinya, lalu `android/uji/jalankan.py` menjalankannya di emulator dengan situs dan akun karangan dari `android/uji/server.js`. Hasilnya ada di catatan pemeriksaan, gambarnya di berkas `hasil-uji`.
+2. `rilis`: menandatangani dengan rahasia repo `MIAW_KEYSTORE_BASE64` (isi berkas `.jks` dalam base64) dan `MIAW_KEYSTORE_PASS`, lalu mencocokkan sidik jarinya dengan `assetlinks.json`. Hasilnya berkas `miaw-tracker`. Tanpa rahasia itu, langkah ini dilewati.
+
+Sesudah dicoba di HP, taruh APK-nya di `public/unduh/miaw-tracker.apk` dan naikkan `ANDROID_APP_VERSION` dalam satu commit. Alur ini hanya boleh membaca repo dan tidak berjalan untuk pull request, supaya rahasianya tidak bisa dipakai orang lain.
+
+**Di komputer sendiri:** butuh JDK 17+, Android SDK 35, dan Gradle 8.13+.
 
 ```bash
 cd android
