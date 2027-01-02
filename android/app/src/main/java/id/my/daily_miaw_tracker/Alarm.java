@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 final class Alarm {
     static final String KANAL_ALARM = "alarm";
     private static final String KANAL_SENYAP = "senyap";
+    private static final String KANAL_JALAN = "jalan";
     private static final int NOTIF_ALARM = 1;
     private static final int NOTIF_SENYAP = 2;
     private static final int NOTIF_JALAN = 3;
@@ -206,7 +207,7 @@ final class Alarm {
         catatan.buang(Catatan.JALAN, basi);
         Context t = Catatan.bertema(c);
         for (Janji j : Catatan.tanpa(semua, basi)) {
-            notif(c).notify(j.kunci(), NOTIF_JALAN, dasar(c, KANAL_SENYAP)
+            notif(c).notify(j.kunci(), NOTIF_JALAN, dasar(c, KANAL_JALAN)
                 .setContentTitle(j.nama)
                 .setContentText(j.rata > 0 ? rataRata(t, j.rata) : t.getString(R.string.sedang))
                 .setCategory(Notification.CATEGORY_PROGRESS)
@@ -317,7 +318,12 @@ final class Alarm {
         alarm.setVibrationPattern(new long[] {0, 600, 300, 600, 1500});
         alarm.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         NotificationChannel senyap = new NotificationChannel(KANAL_SENYAP, t.getString(R.string.kanal_senyap), NotificationManager.IMPORTANCE_LOW);
+        // tanpa bunyi, tetapi bukan di kelompok senyap: di sana tombol Selesai tersembunyi sampai notifikasinya dibuka
+        NotificationChannel jalan = new NotificationChannel(KANAL_JALAN, t.getString(R.string.sedang), NotificationManager.IMPORTANCE_DEFAULT);
+        jalan.setSound(null, null);
+        jalan.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         notif(c).createNotificationChannel(alarm);
+        notif(c).createNotificationChannel(jalan);
         notif(c).createNotificationChannel(senyap);
     }
 

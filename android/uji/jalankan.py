@@ -1,7 +1,7 @@
 """Menguji jendela alarm dan notifikasinya di emulator, dengan server.js dan versi debug aplikasi.
 
 Yang diperiksa: Selesai terkunci sebelum Mulai, detik berjalan di jendela dan di notifikasi, lalu
-centang dan lamanya sampai ke tabel data. Butuh emulator yang sudah menyala, adb, dan node.
+centang dan lamanya sampai ke tabel data. Butuh emulator yang sudah menyala, adb, node, dan tesseract.
 Jalankan: python3 android/uji/jalankan.py <berkas apk debug> <folder hasil>
 """
 import json
@@ -119,18 +119,35 @@ def tunggu_centang(nama, detik):
     return kebiasaan(nama)
 
 
-def detik_tampil(simpul):
-    for n in simpul:
-        if re.fullmatch(r'\d+:\d\d(:\d\d)?', n.get('text', '')) and 'Chronometer' in n.get('class', '') or n.get('resource-id', '') == 'android:id/chronometer':
-            return n.get('text')
-    return ''
+def baca(nama):
+    """Potret layar lalu baca tulisannya: [(kata, x, y)]. Untuk notifikasi, karena detiknya membuat uiautomator menolak."""
+    gambar(nama)
+    tsv = subprocess.run(['tesseract', str(HASIL / f'{nama}.png'), '-', '--psm', '11', 'tsv'], capture_output=True, text=True, timeout=60).stdout
+    kata = []
+    for baris in tsv.splitlines()[1:]:
+        k = baris.split('\t')
+        if len(k) == 12 and k[11].strip() and float(k[10]) > 30:
+            kata.append((k[11].strip(), int(k[6]) + int(k[8]) // 2, int(k[7]) + int(k[9]) // 2))
+    print(f'      {nama}:', ' '.join(k[0] for k in kata), flush=True)
+    return kata
 
 
-def ke_detik(teks):
-    jumlah = 0
-    for bagian in teks.split(':'):
-        jumlah = jumlah * 60 + int(bagian)
-    return jumlah
+def letak(teks, kata, dekat=None):
+    """Tempat sebuah kata; bila ada beberapa, yang pertama di bawah ketinggian `dekat`."""
+    ada = [k for k in kata if k[0].strip('.,·•').lower() == teks.lower() and (dekat is None or k[2] > dekat)]
+    return min(ada, key=lambda k: k[2])[1:] if ada else None
+
+
+def hitungan(kata):
+    """Detik yang berjalan, mis. 00:12 (jam HP di uji ini selalu lewat pukul 1)."""
+    ada = [k[0] for k in kata if re.fullmatch(r'0?0:[0-5]\d', k[0])]
+    return int(ada[0].split(':')[1]) if ada else -1
+
+
+def laci(nama):
+    sh('cmd statusbar expand-notifications')
+    time.sleep(2)
+    return baca(nama)
 
 
 server = subprocess.Popen(['node', str(Path(__file__).with_name('server.js'))])
@@ -185,27 +202,21 @@ try:
     # ---- Notifikasi dengan detik ----
     sh('input keyevent KEYCODE_HOME')
     time.sleep(1)
-    sh('cmd statusbar expand-notifications')
-    time.sleep(2)
-    gambar('4-notifikasi-berjalan')
-    isi = layar()
-    b = detik_tampil(isi)
-    time.sleep(4)
-    c = detik_tampil(layar())
-    gambar('5-notifikasi-beberapa-detik-kemudian')
-    cek('detik berjalan di notifikasi', bool(b) and bool(c) and ke_detik(c) > ke_detik(b), f'{b} lalu {c}')
-    catatan = catatan_notifikasi()
-    cek('notifikasinya memakai detik yang berjalan sendiri', 'android.showChronometer=Boolean (true)' in catatan)
-    (HASIL / 'notifikasi.txt').write_text('\n'.join(x for x in catatan.splitlines() if re.search(r'NotificationRecord|showChronometer|android.title=|android.text=|actions=|flags=', x)))
-    selesai = cari('Selesai')
-    cek('notifikasi punya tombol Selesai', selesai is not None)
-    if selesai is not None:
-        ketuk(tengah(selesai))
-    h = tunggu_centang('Olahraga', 90)
+    satu_isi = laci('4-notifikasi-berjalan')
+    time.sleep(3)
+    dua_isi = baca('5-notifikasi-beberapa-detik-kemudian')
+    a, b = hitungan(satu_isi), hitungan(dua_isi)
+    cek('detik berjalan di notifikasi', 0 <= a < b, f'{a} lalu {b}')
+    cek('notifikasinya memakai detik yang berjalan sendiri', 'android.showChronometer=Boolean (true)' in catatan_notifikasi())
+    cek('rata-rata tertulis di notifikasi', letak('Rata-rata', dua_isi) is not None)
+    selesai = letak('Selesai', dua_isi)
+    cek('tombol Selesai langsung terlihat di notifikasi', selesai is not None)
+    if selesai:
+        ketuk(selesai)
+    h = tunggu_centang('Olahraga', 60)
     lama = next(iter((h.get('spent') or {}).values()), 0)
     cek('centang dan lamanya tersimpan di akun', any(h.get('slots', [])) and 5 <= lama <= 200, f'{lama} detik')
-    time.sleep(1)
-    cek('notifikasi hilang setelah Selesai', 'showChronometer=Boolean (true)' not in catatan_notifikasi())
+    cek('notifikasi hilang setelah Selesai', 'android.showChronometer=Boolean (true)' not in catatan_notifikasi())
     sh('cmd statusbar collapse')
 
     # ---- Tanpa jendela: hanya notifikasi ----
@@ -215,26 +226,19 @@ try:
     while time.time() < akhir and 'Membaca buku' not in catatan_notifikasi():
         time.sleep(1)
     time.sleep(1)
-    gambar('6-notifikasi-baru-berbunyi')
-    sh('cmd statusbar expand-notifications')
-    time.sleep(2)
-    isi = layar()
-    gambar('7-notifikasi-sebelum-mulai')
-    mulai = cari('Mulai', isi)
-    cek('notifikasi alarm punya Mulai dan belum punya Selesai', mulai is not None and cari('Selesai', isi) is None)
-    if mulai is not None:
-        ketuk(tengah(mulai))
-    time.sleep(4)
-    sh('cmd statusbar expand-notifications')
-    time.sleep(2)
-    gambar('8-notifikasi-sesudah-mulai')
-    isi = layar()
-    d = detik_tampil(isi)
-    selesai = cari('Selesai', isi)
-    cek('setelah Mulai, notifikasinya menghitung dan punya Selesai', bool(d) and selesai is not None, d)
-    if selesai is not None:
-        ketuk(tengah(selesai))
-    h = tunggu_centang('Membaca buku', 90)
+    baca('6-notifikasi-baru-berbunyi')
+    isi = laci('7-notifikasi-sebelum-mulai')
+    mulai = letak('Mulai', isi)
+    cek('notifikasi alarm punya Mulai dan belum punya Selesai', mulai is not None and letak('Selesai', isi) is None)
+    if mulai:
+        ketuk(mulai)
+    time.sleep(3)
+    isi = laci('8-notifikasi-sesudah-mulai')
+    selesai = letak('Selesai', isi)
+    cek('setelah Mulai, notifikasinya menghitung dan punya Selesai', hitungan(isi) >= 0 and selesai is not None, f'{hitungan(isi)} detik')
+    if selesai:
+        ketuk(selesai)
+    h = tunggu_centang('Membaca buku', 60)
     lama = next(iter((h.get('spent') or {}).values()), 0)
     cek('centang dari notifikasi tersimpan di akun', any(h.get('slots', [])) and 2 <= lama <= 120, f'{lama} detik')
     sh('cmd statusbar collapse')
@@ -242,7 +246,7 @@ try:
     # ---- Hasilnya di tracker ----
     sh(f"am start -n {PAKET}/.MainActivity -d 'http://10.0.2.2:4001/?buka=habits'")
     time.sleep(12)
-    gambar('9-tracker')
+    baca('9-tracker')
     cek('halaman tanpa galat', not keadaan()['galat'], ' | '.join(keadaan()['galat'])[:300])
     galat = [x for x in adb('logcat', '-d', wajib=False).splitlines() if 'AndroidRuntime' in x or ('FATAL' in x and PAKET in x)]
     (HASIL / 'galat-aplikasi.txt').write_text('\n'.join(galat))

@@ -47,6 +47,7 @@ jobs:
           echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
           ALAT="$ANDROID_HOME/cmdline-tools/latest/bin"
           GAMBAR='system-images;android-34;google_apis;x86_64'
+          sudo apt-get install -y -q tesseract-ocr > /dev/null
           (yes || true) | "$ALAT/sdkmanager" --install platform-tools emulator "$GAMBAR" > /dev/null
           echo no | "$ALAT/avdmanager" create avd -n uji -k "$GAMBAR" -d pixel_5
           "$ANDROID_HOME/emulator/emulator" -list-avds | grep -qx uji
