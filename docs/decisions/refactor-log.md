@@ -316,3 +316,7 @@ Syarat tambahan: sesinya dibuka lewat Google, karena panel ini berisi data semua
 Permintaan pemilik: akun yang dulu minta dihapus jangan dihapus dulu. Cron di `vercel.json` dilepas dan `PURGE_ON_HOLD` di `api/schedule-deletion.js` menutup jalur lainnya (`GET` dan sapuan sesudah `POST`).
 
 Meminta hapus akun tetap menghapus datanya langsung dan menandai akunnya. Selama ditahan, tulisan "1 sampai 2 hari" di tab Akun belum berlaku. Menyalakannya lagi butuh persetujuan pemilik, karena akun yang terhapus tidak bisa kembali.
+
+## ui172 — aplikasi Android versi 2 (2027-01-02)
+
+Permintaan pemilik: pengatur waktu dari ui170 juga ada di aplikasi Android. Kodenya dari cabang `android-versi-2`, diuji di emulator lewat GitHub Actions. APK di `public/unduh` ditandatangani dengan kunci yang sama dengan versi 1, jadi bisa dipasang sebagai pembaruan tanpa menghapus aplikasi lama. Aplikasi versi 1 menampilkan tautan unduh karena `ANDROID_APP_VERSION` naik menjadi 2.
