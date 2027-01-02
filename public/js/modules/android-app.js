@@ -17,7 +17,7 @@ let nativeHeld = []; // centang yang sudah diterapkan di sini tetapi belum sampa
 function nativeApp() { return window.MiawAndroid || null; }
 
 function nativeState() {
-  const status = JSON.parse(nativeApp().keadaan());
+  const status = JSON.parse(nativeApp().keadaan()) || {}; // kosong saat halaman latar sedang ditutup aplikasinya
   return { ...status, on: status.nyala && status.akun === authSession?.user?.id };
 }
 
